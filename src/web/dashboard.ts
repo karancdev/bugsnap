@@ -1,4 +1,5 @@
 import type { ProjectView, Report, ReportPage } from '../shared/model.js';
+import { markdown, reportMetadata } from './markdown.js';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const project = get<HTMLSelectElement>('project');
@@ -55,16 +56,10 @@ function button(label: string, action: () => Promise<void>) {
   return node;
 }
 
-function metadata(report: Report) {
-  const { url, viewport, userAgent, capturedAt } = report.context;
-  return `Page: ${url}\nViewport: ${viewport.width} × ${viewport.height}\nBrowser: ${userAgent}\nCaptured: ${capturedAt}\nStatus: ${report.status}${report.email ? `\nReporter: ${report.email}` : ''}`;
-}
-
-function markdown(report: Report) {
-  const content = `${report.description}\n\n${metadata(report)}\n\nConsole errors:\n${report.context.errors.join('\n') || 'None'}`;
-  const backticks = Math.max(2, ...[...content.matchAll(/`+/g)].map(match => match[0].length));
-  const fence = '`'.repeat(backticks + 1);
-  return `## BugSnap report (${report.category})\n\n${fence}text\n${content}\n${fence}\n`;
+function pill(label: string, active = false) {
+  const node = element('span', label);
+  node.className = active ? 'pill tone-open' : 'pill';
+  return node;
 }
 
 function show(report: Report) {
@@ -84,9 +79,15 @@ function show(report: Report) {
       await api(path, 'DELETE');
       if (project.value === reportProject) await refresh();
     }));
+  actions.querySelectorAll('button').forEach((node, index) => { if (index) node.classList.add('secondary'); });
+  const chips = element('div');
+  chips.className = 'chips';
+  chips.append(...reportMetadata(report).map(([name, value]) => element('span', `${name}: ${value}`)));
+  const errors = element('pre', report.context.errors.join('\n') || 'No recent errors captured.');
+  errors.className = 'console';
   detail.replaceChildren(element('h2', 'Report details'), element('p', report.description), actions,
-    element('h3', 'Browser details'), element('pre', metadata(report)),
-    element('h3', 'Recent errors'), element('pre', report.context.errors.join('\n') || 'No recent errors captured.'),
+    element('h3', 'Browser details'), chips,
+    element('h3', 'Recent errors'), errors,
     element('h3', 'Viewport snapshot'));
   if (report.context.screenshot?.startsWith('data:image/jpeg;base64,')) {
     const image = element('img');
@@ -126,7 +127,15 @@ async function refresh(): Promise<void> {
   if (offset > 0 && reports.length === 0) { offset = Math.max(0, Math.floor((total - 1) / limit) * limit); return refresh(); }
   for (const report of reports) {
     const entry = element('li');
-    const row = button(`${report.category.toUpperCase()} · ${report.description.slice(0, 100)}${report.hasScreenshot ? ' · snapshot' : ''}`, () => loadReport(report.id, version));
+    const row = button('', () => loadReport(report.id, version));
+    const rowMeta = element('span');
+    rowMeta.className = 'report-row-meta';
+    const time = element('time', new Date(report.createdAt).toLocaleString());
+    time.dateTime = report.createdAt;
+    rowMeta.append(pill(report.category.toUpperCase()), pill(report.status, report.status === 'open'), time);
+    if (report.hasScreenshot) rowMeta.append(pill('Snapshot'));
+    row.append(rowMeta, element('span', report.description.slice(0, 100)));
+    row.setAttribute('aria-pressed', String(report.id === selected));
     row.dataset.id = report.id;
     entry.append(row);
     list.append(entry);

@@ -6,36 +6,91 @@
   <meta name="description" content="Add one script tag to collect bug reports with browser details, console errors and a viewport snapshot. Copy them as Markdown for your AI coding tools.">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"/","applicationCategory":"BusinessApplication","operatingSystem":"Web","featureList":["Embeddable bug report widget","Viewport snapshots and recent console errors","Copy as Markdown for AI coding tools"]}]}</script>
   <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/landing.js"></script>
 </head>
-<body>
-  <header class="shell bar"><a class="brand" href="/">BugSnap</a><nav><a href="#pricing">Pricing</a> <a href="/dashboard">Inbox</a></nav></header>
-  <main class="shell">
-    <section class="hero">
-      <p class="eyebrow">Bug reports with context</p>
-      <h1>One <code>&lt;script&gt;</code> tag for bug reports with context.</h1>
-      <p class="lead">Visitors click Report Bug and write a short note. BugSnap collects the page URL, browser details, the last 20 errors, and an optional viewport snapshot in one inbox.</p>
-      <a class="button" href="/dashboard">Open inbox</a>
-      <!-- demo-start --><p>Try <strong>Report Bug</strong> in the corner, then open the inbox. Use fictional details: this demo has no sign-in.</p><!-- demo-end -->
-    </section>
-    <section class="panel" aria-labelledby="install"><h2 id="install">One line to get started</h2>
-      <ol><li>Copy the script tag from your inbox and paste it into your site.</li>
-        <li>Visitors pick Bug, UI, or Idea and describe what happened.</li>
-        <li>Review the report in your inbox and copy it as Markdown in one click.</li>
-      </ol>
-      <pre><code>&lt;script src="/widget.js" data-project-key="YOUR_PROJECT_KEY" defer&gt;&lt;/script&gt;</code></pre>
-      <p>The widget is under 20 KB and uses Shadow DOM to keep its styles separate from your site.</p>
-    </section>
-    <section class="panel"><h2>Copy as Markdown for AI coding tools</h2>
-      <p>Paste the description, page URL, viewport, browser, and recent errors into Cursor, Claude Code, Codex, GitHub, or Linear. BugSnap copies text only; it does not sync issues or send reports to AI tools.</p>
-    </section>
-    <section id="pricing"><h2>Launch pricing</h2>
-      <div class="plans">
-        <article class="panel"><h3>Free</h3><p class="price">$0/mo</p><ul><li>1 project</li><li>25 reports per month</li><li>Inbox and Copy as Markdown</li><li>Powered by BugSnap badge</li></ul></article>
-        <article class="panel"><h3>Pro</h3><p class="price">$19/mo flat</p><ul><li>Unlimited projects and reports</li><li>Slack, Discord, and webhook alerts on self-hosted Node only (not available on Cloudflare Workers)</li><li>Remove the badge</li></ul><p>Checkout is not available yet.</p></article>
+<body class="landing">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#b9f9db"/><path d="M9 12V9h3m8 0h3v3m0 8v3h-3m-8 0H9v-3m4-4 2 2 4-4" fill="none" stroke="#10392c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a>
+    <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#pricing">Pricing</a></nav>
+    <a class="button compact" href="/dashboard">Open Inbox <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="headline">
+    <div>
+      <p class="pill kicker"><span class="signal"></span> &lt; 8 KB · Shadow DOM · Built for AI coding</p>
+      <h1 id="headline">Bug reports your AI coder can fix <em>in one paste.</em></h1>
+      <p class="lead">Give visitors one button to report a bug. Get the page, browser, recent errors, and an optional viewport snapshot in your inbox. Copy the context as Markdown.</p>
+      <div class="actions"><a class="button" href="#demo">Try interactive demo <span aria-hidden="true">↘</span></a><a class="button secondary" href="/dashboard">Open Inbox</a></div>
+      <div class="install-strip"><span aria-hidden="true" class="prompt">›</span><code id="install-snippet">&lt;script src="/widget.js" data-project-key="YOUR_PROJECT_KEY" defer&gt;&lt;/script&gt;</code><button class="secondary compact" type="button" id="copy-install">Copy</button></div>
+      <p class="feedback" id="snippet-status" role="status"></p>
+      <!-- demo-start --><p class="muted">Try <strong>Report Bug</strong> in the corner, then open the inbox. Use fictional details: this demo has no sign-in.</p><!-- demo-end -->
+    </div>
+    <figure class="mock">
+      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>BUGSNAP / INBOX</span><span>EXAMPLE</span></div>
+      <div class="mock-body">
+        <div class="mock-top"><span class="mono muted">REPORT #024</span><span class="pill tone-open"><span class="signal"></span> Open</span></div>
+        <h2>Checkout stalls after Apply</h2>
+        <div class="chips"><span>shop.example/checkout</span><span>1440 × 900</span></div>
+        <div class="mini-shot" aria-label="Illustration of a checkout with a disabled payment button" role="img">
+          <div class="mini-top"><span>◈ &nbsp; STUDIO GOODS</span><span>Checkout</span></div>
+          <div class="mini-content"><div class="mini-product"><div class="product-art">◫</div><div><strong>Studio desk mat</strong><small>Graphite / 1 item</small></div><span>$48</span></div><div class="mini-error">! &nbsp; Discount could not be applied</div><div class="mini-pay">Pay $48.00</div></div>
+        </div>
+        <pre class="console"><code>TypeError: Cannot read properties of undefined
+POST /api/discount 500 (Internal Server Error)</code></pre>
+        <div class="mock-footer"><span class="muted">Ready for your AI coding tool</span><span class="button compact">Copy as Markdown</span></div>
       </div>
-    </section>
-  </main>
-  <footer class="shell">BugSnap · No checkout yet · <a href="/llms.txt">Product facts</a></footer>
-  <!-- demo-start --><script src="/widget.js" data-project-key="demo" defer></script><!-- demo-end -->
+    </figure>
+  </section>
+
+  <section class="landing-section" id="how" aria-labelledby="how-title">
+    <p class="eyebrow">01 / Workflow</p>
+    <h2 id="how-title">From bug to context in three steps.</h2>
+    <ol class="steps">
+      <li class="panel"><span class="step-icon">&lt;/&gt;</span><h3>Paste one script tag</h3><p>Copy your project’s snippet from the inbox. The small Shadow DOM widget keeps its styles separate from your app.</p></li>
+      <li class="panel"><span class="step-icon">◎</span><h3>Capture what happened</h3><p>Visitors leave a note. BugSnap adds the page, browser, viewport, and up to 20 recent errors. A viewport snapshot is optional.</p></li>
+      <li class="panel"><span class="step-icon">↗</span><h3>Paste Markdown into your tools</h3><p>Send the context to Cursor, Claude Code, Codex, or your issue tracker. BugSnap copies text; it doesn’t sync issues.</p></li>
+    </ol>
+    <div class="comparison panel"><div><p class="eyebrow">Before / Vague user email</p><blockquote>“Checkout broke. Can you take a look?”</blockquote></div><div><p class="eyebrow">After / BugSnap Markdown report</p><pre><code>## BugSnap report (bug)
+Checkout stalls after I apply a discount.
+Page: https://shop.example/checkout
+Viewport: 1440 × 900
+Console errors: POST /api/discount 500</code></pre></div></div>
+  </section>
+
+  <section class="landing-section" id="demo" aria-labelledby="demo-title">
+    <p class="eyebrow">02 / Live demo</p>
+    <h2 id="demo-title">Try the report, not a sales form.</h2>
+    <p class="section-intro">Generate the same Markdown the inbox copies. The demo uses your current page and browser details, adds one simulated error, and never sends or saves your note.</p>
+    <div class="demo-grid panel">
+      <form id="demo-form">
+        <h3>Write a report</h3>
+        <fieldset><legend>Category</legend><div class="choices">
+          <label><input type="radio" name="category" value="bug" checked><span>Bug</span></label>
+          <label><input type="radio" name="category" value="ui"><span>UI</span></label>
+          <label><input type="radio" name="category" value="idea"><span>Idea</span></label>
+        </div></fieldset>
+        <label for="demo-note">What happened?</label><textarea id="demo-note" maxlength="4000" rows="4" required>Checkout stalls after I apply a discount.</textarea>
+        <button type="submit">Generate Markdown Report</button>
+      </form>
+      <section class="demo-result" aria-labelledby="output-title">
+        <div class="mock-top"><h3 id="output-title">Markdown preview</h3><button id="copy-demo" class="secondary compact" type="button" disabled>Copy</button></div>
+        <pre id="demo-output" class="console" tabindex="0">Generate a report to see the Markdown here.</pre>
+        <p class="feedback" id="demo-status" role="status"></p>
+      </section>
+    </div>
+  </section>
+
+  <section class="landing-section" id="pricing" aria-labelledby="pricing-title">
+    <p class="eyebrow">03 / Pricing</p><h2 id="pricing-title">Start free. Upgrade when you need more.</h2>
+    <div class="plans">
+      <article class="panel plan"><h3>Free</h3><p class="price">$0 <small>/ mo</small></p><ul><li>1 project</li><li>25 reports per month</li><li>Inbox and Copy as Markdown</li><li>Powered by BugSnap badge</li></ul><a class="button secondary" href="/dashboard">Open Inbox</a></article>
+      <article class="panel plan featured"><div class="mock-top"><h3>Pro</h3><span class="pill tone-open">Most popular</span></div><p class="price">$19 <small>/ mo flat</small></p><ul><li>Unlimited projects and reports</li><li>Slack, Discord, and webhook alerts on self-hosted Node only</li><li>Remove the BugSnap badge</li></ul><p class="pill kicker">Early access · Pro launching soon</p></article>
+    </div>
+  </section>
+</main>
+<footer class="shell footer"><a class="brand" href="/"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#b9f9db"/><path d="M9 12V9h3m8 0h3v3m0 8v3h-3m-8 0H9v-3m4-4 2 2 4-4" fill="none" stroke="#10392c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a><a href="/llms.txt">Product facts</a></footer>
+<!-- demo-start --><script src="/widget.js" data-project-key="demo" defer></script><!-- demo-end -->
 </body>
 </html>
