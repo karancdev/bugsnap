@@ -26,15 +26,15 @@
     <div>
       <div class="hero-mascot"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg><span class="bubble">hi! i eat bugs.</span></div>
       <h1 id="headline">catch every bug. <span class="soft">one script tag. zero guesswork.</span></h1>
-      <p class="lead">Your users click <strong>Report Bug</strong> and write one sentence. BugSnap attaches the page URL, viewport, browser, the last 20 console errors and an optional snapshot, ready to paste into your AI coder as Markdown.</p>
+      <p class="lead">Paste one line. BugSnap stays out of sight until a bug hits, then a tiny popup lets visitors report it with the URL, viewport, console errors and a snapshot attached. It hides after they send, and you paste the report into your AI coder as Markdown.</p>
       <div class="actions">
         <a class="button" href="/signup">start free</a>
-        <a class="button secondary" href="#demo">try the live demo</a>
+        <a class="button secondary" href="#how">watch it work</a>
       </div>
-      <p class="proof-line"><b>7.9 KB</b> minified · Shadow DOM · 100% Free &amp; Open Source (MIT)</p>
+      <p class="proof-line"><b>~9 KB</b> minified · pops up only when a bug hits · 100% Free &amp; Open Source (MIT)</p>
       <div class="install-strip">
         <span aria-hidden="true" class="prompt">$</span>
-        <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" defer&gt;&lt;/script&gt;</code>
+        <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code>
         <button class="secondary compact" type="button" id="copy-install">Copy</button>
       </div>
       <p class="feedback" id="snippet-status" role="status"></p>
@@ -105,26 +105,105 @@ Checkout stalls after applying coupon.
   <section class="landing-section" id="how" aria-labelledby="how-title">
     <div class="section-head">
       <p class="eyebrow">how it works</p>
-      <h2 id="how-title">from "it's broken" to a fix in three steps.</h2>
+      <h2 id="how-title">from visitor bug to AI fix in 30 seconds.</h2>
+      <p class="section-intro">Watch one bug go from a frozen checkout to a Markdown report your AI coder can fix. No floating button cluttering the page: the popup shows up only when something breaks, and hides itself after the report is sent.</p>
     </div>
-    <ol class="steps">
-      <li class="panel">
-        <span class="step-icon" aria-hidden="true">1</span>
-        <h3>paste one script tag</h3>
-        <p class="muted">Copy your project snippet from the inbox and drop it before <code>&lt;/body&gt;</code>. That's the whole install.</p>
-      </li>
-      <li class="panel">
-        <span class="step-icon" aria-hidden="true">2</span>
-        <h3>users say what broke</h3>
-        <p class="muted">They write one sentence. BugSnap quietly adds the URL, viewport, browser, recent console errors and an optional snapshot.</p>
-      </li>
-      <li class="panel">
-        <span class="step-icon" aria-hidden="true">3</span>
-        <h3>copy markdown, ship the fix</h3>
-        <p class="muted">Hit Copy as Markdown in your inbox and paste it into Cursor, Claude Code, Codex or your issue tracker.</p>
-      </li>
-    </ol>
 
+    <div class="funnel card" id="funnel" aria-roledescription="carousel" aria-label="BugSnap walkthrough, 4 steps">
+      <div class="funnel-head">
+        <div class="funnel-steps" role="tablist" aria-label="Walkthrough steps">
+          <button type="button" role="tab" id="fstep-1" aria-controls="frame-1" aria-selected="true" style="--dur:3.6s"><span class="fs-num">1</span><span class="fs-label">Paste 1 line</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+          <button type="button" role="tab" id="fstep-2" aria-controls="frame-2" aria-selected="false" tabindex="-1" style="--dur:3.6s"><span class="fs-num">2</span><span class="fs-label">Error pops up</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+          <button type="button" role="tab" id="fstep-3" aria-controls="frame-3" aria-selected="false" tabindex="-1" style="--dur:4.8s"><span class="fs-num">3</span><span class="fs-label">Visitor submits</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+          <button type="button" role="tab" id="fstep-4" aria-controls="frame-4" aria-selected="false" tabindex="-1" style="--dur:3.6s"><span class="fs-num">4</span><span class="fs-label">Copy to AI</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+        </div>
+        <div class="funnel-controls">
+          <button type="button" class="secondary" id="funnel-prev" aria-label="Previous step"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H2zM3 5h1v1H3zM4 6h1v1H4zM5 7h1v1H5z"/></svg></button>
+          <button type="button" id="funnel-play" aria-label="Pause walkthrough"><svg class="i-pause" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h2v6H1zM5 1h2v6H5z"/></svg><svg class="i-play" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v6H2zM3 2h1v4H3zM4 3h1v2H4zM5 3h1v2H5z"/></svg></button>
+          <button type="button" class="secondary" id="funnel-next" aria-label="Next step"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM3 1h1v1H3zM4 2h1v1H4zM5 3h1v2H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2z"/></svg></button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="stage-url" id="stage-url">yourapp.com · index.html</span></div>
+        <div class="stage-body">
+          <div class="frame f1 is-active" id="frame-1" role="tabpanel" aria-labelledby="fstep-1" data-url="yourapp.com · index.html" data-lead="Paste one line" data-caption=" before &lt;/body&gt; and pick how it shows up. That's the whole install.">
+            <div class="f1-editor">
+              <div class="f1-tabs"><span>index.html</span></div>
+              <div class="f1-lines">
+                <div><span class="ln">40</span><code>  <span class="t-tag">&lt;footer&gt;</span>…<span class="t-tag">&lt;/footer&gt;</span></code></div>
+                <div class="f1-new"><span class="ln">41</span><code id="funnel-snippet">  <span class="t-tag">&lt;script</span> <span class="t-attr">src</span>=<span class="t-str">"__BUGSNAP_ORIGIN__/widget.js"</span> <span class="t-attr">data-project-key</span>=<span class="t-str">"YOUR_PROJECT_KEY"</span> <span class="t-attr">data-trigger</span>=<span class="t-str">"on-error"</span> <span class="t-attr">defer</span><span class="t-tag">&gt;&lt;/script&gt;</span></code></div>
+                <div><span class="ln">42</span><code><span class="t-tag">&lt;/body&gt;</span></code></div>
+              </div>
+            </div>
+            <div class="f1-row">
+              <div class="f1-modes" aria-label="Trigger choices"><small>data-trigger</small><span class="is-on">Popup on error</span><span>Page button</span><span>Floating</span></div>
+              <button class="compact" type="button" id="funnel-copy">Copy snippet</button>
+            </div>
+            <p class="frame-note"><span>~30 seconds</span><span>no build step</span><span>any site or framework</span></p>
+          </div>
+
+          <div class="frame f2" id="frame-2" role="tabpanel" aria-labelledby="fstep-2" data-url="shop.example/checkout" data-lead="A visitor hits a bug." data-caption=" The page had no extra button on it. BugSnap's popup slides in only now.">
+            <div class="app">
+              <div class="app-nav"><b>Acme Shop</b><span>checkout · step 2 of 2</span></div>
+              <div class="app-body">
+                <div class="mini-product"><div class="product-art" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8h14"/></svg></div><div><strong>Studio Desk Mat</strong><small>Graphite · Qty 1</small></div><span>$48.00</span></div>
+                <div class="app-line"><span>Total</span><b>$48.00</b></div>
+                <div class="app-pay">Pay $48.00</div>
+              </div>
+            </div>
+            <div class="err-toast"><span class="err-x" aria-hidden="true">✕</span><span><b>Uncaught TypeError</b>Cannot read properties of undefined (reading 'total')</span></div>
+            <div class="bs-pill"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/></svg><span>Something broke?</span><b>Report bug</b><i aria-hidden="true">×</i></div>
+          </div>
+
+          <div class="frame f3" id="frame-3" role="tabpanel" aria-labelledby="fstep-3" data-url="shop.example/checkout" data-lead="They write one sentence." data-caption=" No account, no login. Context attaches itself, and the popup hides after sending.">
+            <div class="app is-dim" aria-hidden="true">
+              <div class="app-nav"><b>Acme Shop</b><span>checkout · step 2 of 2</span></div>
+              <div class="app-body">
+                <div class="mini-product"><div class="product-art"></div><div><strong>Studio Desk Mat</strong><small>Graphite · Qty 1</small></div><span>$48.00</span></div>
+                <div class="app-line"><span>Total</span><b>$48.00</b></div>
+                <div class="app-pay">Pay $48.00</div>
+              </div>
+            </div>
+            <div class="bs-modal">
+              <div class="bs-modal-head"><b>Report a bug</b><span class="bs-tag">no account needed</span></div>
+              <div class="bs-field"><span class="bs-typed">Checkout button froze on mobile</span></div>
+              <div class="chips bs-chips"><span>URL</span><span>390×844</span><span>3 console errors</span><span>snapshot</span></div>
+              <div class="bs-send"><span class="s1">Send report</span><span class="s2">Sending…</span><span class="s3">✓ Sent</span></div>
+              <p class="bs-sent">Report sent. Thank you!</p>
+            </div>
+            <p class="bs-gone">Popup hidden. The visitor keeps shopping.</p>
+          </div>
+
+          <div class="frame f4" id="frame-4" role="tabpanel" aria-labelledby="fstep-4" data-url="bugsnap · inbox" data-lead="It lands in your inbox." data-caption=" One click copies clean Markdown for Cursor, Claude or Droid.">
+            <div class="inbox-list">
+              <div class="inbox-row is-new"><span class="pill tone-bug">BUG</span><b>Checkout button froze on mobile</b><small>just now · 390×844 · 3 errors</small><span class="new-dot">new</span></div>
+              <div class="inbox-row is-faded"><span class="pill">UI</span><b>Header overlaps pricing on Safari</b><small>2h ago · 1280×720</small></div>
+              <div class="inbox-row is-faded"><span class="pill">IDEA</span><b>Keyboard shortcut to copy reports</b><small>yesterday</small></div>
+            </div>
+            <div class="inbox-md">
+              <div class="inbox-md-head"><span>report.md</span><button type="button" class="compact md-copy" id="funnel-md-copy">Copy as Markdown</button></div>
+              <pre id="funnel-md">## BugSnap report (bug)
+Checkout button froze on mobile.
+
+- Page: https://shop.example/checkout
+- Viewport: 390 × 844
+
+### Recent console errors
+- TypeError: Cannot read properties of undefined (reading 'total')</pre>
+              <div class="ai-targets">paste into <span>Cursor</span><span>Claude</span><span>Droid</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-caption" id="funnel-caption"><b>Paste one line</b> before &lt;/body&gt; and pick how it shows up. That's the whole install.</p>
+    </div>
+
+    <div class="simulate">
+      <button type="button" class="sim-btn" id="simulate-bug"><svg viewBox="0 0 10 10" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM7 0h1v1H7zM3 1h1v1H3zM6 1h1v1H6zM2 2h6v1H2zM0 3h1v1H0zM9 3h1v1H9zM1 4h8v1H1zM2 3h6v1H2zM2 5h6v3H2zM0 6h2v1H0zM8 6h2v1H8zM3 8h4v1H3z"/></svg>Simulate a bug on this page</button>
+      <p>Fires a fake error right here and shows the real <code>on-error</code> popup flow: report it, see the thank-you, watch the popup hide itself. Nothing is sent or stored.</p>
+      <p class="feedback" id="simulate-status" role="status"></p>
+    </div>
     <div class="comparison card">
       <div>
         <p class="eyebrow">without bugsnap</p>
@@ -153,8 +232,8 @@ Console errors: POST /api/discount 500</code></pre>
       <article class="feature card"><span class="px-icon px-sky"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#075985" d="M3 1h3v1h-3zM1 2h8v1h-8zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM8 5h1v1h-1zM1 6h1v1h-1zM4 6h2v1h-2zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z"/><path fill="#38bdf8" d="M2 3h6v1h-6zM2 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h2v1h-2zM6 7h2v1h-2z"/><path fill="#fff" d="M4 4h2v1h-2zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM4 7h2v1h-2z"/></svg></span><h3>auto snapshots.</h3><p>An optional viewport snapshot shows roughly what the user saw. They can switch it off before sending.</p></article>
       <article class="feature card"><span class="px-icon px-violet"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b21b6" d="M1 0h6v1h-6zM1 1h1v1h-1zM6 1h2v1h-2zM1 2h1v1h-1zM7 2h2v1h-2zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1zM1 9h8v1h-8z"/><path fill="#fff" d="M2 1h4v1h-4zM2 2h5v1h-5zM2 3h1v1h-1zM6 3h2v1h-2zM2 4h6v1h-6zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h6v1h-6zM2 7h1v1h-1zM7 7h1v1h-1zM2 8h6v1h-6z"/><path fill="#a78bfa" d="M3 3h3v1h-3zM3 5h4v1h-4zM3 7h4v1h-4z"/></svg></span><h3>copy as markdown.</h3><p>One click turns a report into clean Markdown your AI coder can act on in a single paste.</p></article>
       <article class="feature card"><span class="px-icon px-emerald"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#047857" d="M4 0h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM0 3h3v1h-3zM7 3h3v1h-3zM1 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM8 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM1 9h2v1h-2zM7 9h2v1h-2z"/><path fill="#10b981" d="M4 1h2v1h-2zM4 2h2v1h-2zM3 3h4v1h-4zM2 4h6v1h-6zM3 5h4v1h-4zM2 6h6v1h-6zM2 7h2v1h-2zM6 7h2v1h-2zM1 8h2v1h-2zM7 8h2v1h-2z"/></svg></span><h3>mit open source.</h3><p>Use the free hosted inbox, or self-host on Node 24 or Cloudflare Workers + D1. Read every line.</p></article>
-      <article class="feature card"><span class="px-icon px-pink"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9d174d" d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2z"/><path fill="#f472b6" d="M2 1h6v1h-6zM2 2h5v1h-5zM2 3h4v1h-4zM7 3h1v1h-1zM3 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM5 5h3v1h-3zM3 6h4v1h-4zM3 7h4v1h-4zM4 8h2v1h-2z"/><path fill="#fff" d="M7 2h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM3 5h2v1h-2z"/></svg></span><h3>shadow dom isolation.</h3><p>The widget lives in its own shadow root, so it never touches your styles and yours never touch it.</p></article>
-      <article class="feature card"><span class="px-icon px-gold"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a16207" d="M5 0h3v1h-3zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h4v1h-4zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM2 9h3v1h-3z"/><path fill="#facc15" d="M5 1h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h6v1h-6zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2z"/></svg></span><h3>7.9 KB, zero deps.</h3><p>One deferred script tag with no runtime dependencies. Your page loads exactly like before.</p></article>
+      <article class="feature card"><span class="px-icon px-pink"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9d174d" d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2z"/><path fill="#f472b6" d="M2 1h6v1h-6zM2 2h5v1h-5zM2 3h4v1h-4zM7 3h1v1h-1zM3 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM5 5h3v1h-3zM3 6h4v1h-4zM3 7h4v1h-4zM4 8h2v1h-2z"/><path fill="#fff" d="M7 2h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM3 5h2v1h-2z"/></svg></span><h3>smart triggers, zero clutter.</h3><p>Only pops up when a bug hits, or attach it to any button on your page. It hides itself after a report is sent.</p></article>
+      <article class="feature card"><span class="px-icon px-gold"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a16207" d="M5 0h3v1h-3zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h4v1h-4zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM2 9h3v1h-3z"/><path fill="#facc15" d="M5 1h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h6v1h-6zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2z"/></svg></span><h3>~9 KB, zero deps.</h3><p>One deferred script tag, no runtime dependencies, isolated in its own shadow root so it never touches your styles.</p></article>
     </div>
   </section>
 
@@ -241,6 +320,18 @@ Console errors: POST /api/discount 500</code></pre>
   </div>
   <p class="footer-note">MIT licensed. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
 </footer>
-<!-- demo-start --><script src="/widget.js" data-project-key="demo" defer></script><!-- demo-end -->
+<div class="sim-toast" id="sim-toast" role="alert" hidden><span class="err-x" aria-hidden="true">✕</span><span><b>Uncaught TypeError (simulated)</b>Cannot read properties of undefined (reading 'total')</span></div>
+<div class="sim-pill" id="sim-pill" hidden><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/></svg><span>Something broke?</span><button type="button" class="compact" id="sim-report">Report bug</button><button type="button" class="sim-x" id="sim-dismiss" aria-label="Dismiss">×</button></div>
+<dialog class="sim-dialog" id="sim-dialog" aria-labelledby="sim-title">
+  <form id="sim-form">
+    <div class="mock-top"><h2 id="sim-title">Report a bug</h2><span class="pill tone-open">no account needed</span></div>
+    <label for="sim-note">What happened?</label>
+    <textarea id="sim-note" rows="3" maxlength="500" required>Checkout button froze on mobile</textarea>
+    <div class="chips" id="sim-context" aria-label="Context attached automatically"></div>
+    <div class="actions"><button type="submit" id="sim-send">Send report</button><button type="button" class="secondary" id="sim-close">Close</button></div>
+    <p class="feedback" id="sim-status" role="status"></p>
+    <p class="sim-badge">Homepage demo: nothing leaves your browser.</p>
+  </form>
+</dialog><!-- demo-start --><script src="/widget.js" data-project-key="demo" defer></script><!-- demo-end -->
 </body>
 </html>

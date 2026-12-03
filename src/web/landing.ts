@@ -17,9 +17,6 @@ const mockMdCode = document.querySelector<HTMLElement>('#mock-md-code');
 const copyMockMd = document.querySelector<HTMLButtonElement>('#copy-mock-md');
 const mockCopyStatus = document.querySelector<HTMLElement>('#mock-copy-status');
 
-if (snippet.textContent?.includes('__BUGSNAP_ORIGIN__')) {
-  snippet.textContent = `<script src="${location.origin}/widget.js" data-project-key="YOUR_PROJECT_KEY" defer></script>`;
-}
 
 function generatePreview() {
   if (!note.value.trim()) {
@@ -90,3 +87,178 @@ copyMockMd?.addEventListener('click', () => {
     void copy(mockMdCode.textContent ?? '', mockCopyStatus, 'Example Markdown copied to clipboard.', copyMockMd);
   }
 });
+
+const originSnippets = [snippet, document.querySelector<HTMLElement>('#funnel-snippet')];
+for (const node of originSnippets) {
+  if (!node) continue;
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    if (text.nodeValue?.includes('__BUGSNAP_ORIGIN__')) text.nodeValue = text.nodeValue.replaceAll('__BUGSNAP_ORIGIN__', location.origin);
+  }
+}
+
+const funnel = document.querySelector<HTMLElement>('#funnel');
+if (funnel) setupFunnel(funnel);
+
+function setupFunnel(root: HTMLElement) {
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const frames = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')!)!);
+  const caption = root.querySelector<HTMLElement>('#funnel-caption')!;
+  const url = root.querySelector<HTMLElement>('#stage-url')!;
+  const play = root.querySelector<HTMLButtonElement>('#funnel-play')!;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+  let playing = !reduceMotion;
+  let hovering = false;
+  let visible = !('IntersectionObserver' in window);
+
+  const restart = (node: Element, className: string) => {
+    node.classList.remove(className);
+    void (node as HTMLElement).offsetWidth;
+    node.classList.add(className);
+  };
+  const restartBar = () => {
+    const bar = tabs[index]!.querySelector('.fs-bar i') as HTMLElement;
+    bar.style.animation = 'none';
+    void bar.offsetWidth;
+    bar.style.animation = '';
+  };
+
+  function sync() {
+    root.classList.toggle('is-stopped', !playing);
+    root.classList.toggle('is-running', playing && !hovering && visible);
+    play.setAttribute('aria-label', playing ? 'Pause walkthrough' : 'Play walkthrough');
+  }
+
+  function show(next: number, focus = false) {
+    index = (next + tabs.length) % tabs.length;
+    tabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('is-done', i < index);
+      frames[i]!.inert = !active;
+      if (!active) frames[i]!.classList.remove('is-active');
+    });
+    const frame = frames[index]!;
+    restart(frame, 'is-active');
+    restartBar();
+    url.textContent = frame.dataset.url ?? '';
+    const lead = document.createElement('b');
+    lead.textContent = frame.dataset.lead ?? '';
+    caption.replaceChildren(lead, frame.dataset.caption ?? '');
+    if (focus) tabs[index]!.focus();
+  }
+
+  const takeControl = (next: number, focus = false) => { playing = false; sync(); show(next, focus); };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => takeControl(i));
+    tab.querySelector('.fs-bar i')!.addEventListener('animationend', () => {
+      if (i === index && playing) show(index + 1);
+    });
+  });
+  root.querySelector('[role=tablist]')!.addEventListener('keydown', event => {
+    const key = (event as KeyboardEvent).key;
+    const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
+    if (key === 'Home' || key === 'End') { event.preventDefault(); takeControl(key === 'Home' ? 0 : tabs.length - 1, true); }
+    else if (step) { event.preventDefault(); takeControl(index + step, true); }
+  });
+  root.querySelector('#funnel-prev')!.addEventListener('click', () => takeControl(index - 1));
+  root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(index + 1));
+  play.addEventListener('click', () => {
+    playing = !playing;
+    if (playing) restartBar();
+    sync();
+  });
+  root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovering = true; sync(); } });
+  root.addEventListener('pointerleave', () => { hovering = false; sync(); });
+  if (!visible) {
+    new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting);
+      sync();
+    }, { threshold: 0.35 }).observe(root);
+  }
+  show(0);
+  sync();
+}
+
+const funnelSnippet = document.querySelector<HTMLElement>('#funnel-snippet');
+const funnelCopy = document.querySelector<HTMLButtonElement>('#funnel-copy');
+const funnelMd = document.querySelector<HTMLElement>('#funnel-md');
+const funnelMdCopy = document.querySelector<HTMLButtonElement>('#funnel-md-copy');
+const funnelCaption = document.querySelector<HTMLElement>('#funnel-caption');
+if (funnelSnippet && funnelCopy && funnelCaption) {
+  funnelCopy.onclick = () => void copy(funnelSnippet.textContent?.trim() ?? '', funnelCaption, 'Snippet copied. Paste it before </body>.', funnelCopy);
+}
+if (funnelMd && funnelMdCopy && funnelCaption) {
+  funnelMdCopy.onclick = () => void copy(funnelMd.textContent ?? '', funnelCaption, 'Example Markdown copied.', funnelMdCopy);
+}
+
+const simulate = document.querySelector<HTMLButtonElement>('#simulate-bug');
+if (simulate) setupSimulation(simulate);
+
+function setupSimulation(trigger: HTMLButtonElement) {
+  const status = document.querySelector<HTMLElement>('#simulate-status')!;
+  const toast = document.querySelector<HTMLElement>('#sim-toast')!;
+  const pill = document.querySelector<HTMLElement>('#sim-pill')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#sim-dialog')!;
+  const simForm = document.querySelector<HTMLFormElement>('#sim-form')!;
+  const send = document.querySelector<HTMLButtonElement>('#sim-send')!;
+  const close = document.querySelector<HTMLButtonElement>('#sim-close')!;
+  const simStatus = document.querySelector<HTMLElement>('#sim-status')!;
+  const context = document.querySelector<HTMLElement>('#sim-context')!;
+  const timers: number[] = [];
+  const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)); };
+  const clearTimers = () => { timers.splice(0).forEach(id => window.clearTimeout(id)); };
+
+  trigger.addEventListener('click', () => {
+    clearTimers();
+    if (dialog.open) dialog.close();
+    status.textContent = '';
+    pill.hidden = true;
+    // A real console error, so the demo matches what the widget listens for.
+    console.error("[BugSnap homepage demo] Simulated TypeError: Cannot read properties of undefined (reading 'total')");
+    toast.hidden = false;
+    later(() => {
+      pill.classList.toggle('raised', Boolean(document.querySelector('[data-bugsnap-widget]')));
+      pill.hidden = false;
+    }, 700);
+    later(() => { toast.hidden = true; }, 4200);
+  });
+
+  document.querySelector('#sim-report')!.addEventListener('click', () => {
+    const chips = [location.pathname || '/', `${innerWidth}×${innerHeight}`, '1 console error', 'snapshot'].map(label => {
+      const chip = document.createElement('span');
+      chip.textContent = label;
+      return chip;
+    });
+    context.replaceChildren(...chips);
+    simStatus.textContent = '';
+    send.disabled = close.disabled = false;
+    send.textContent = 'Send report';
+    toast.hidden = true;
+    dialog.showModal();
+  });
+  document.querySelector('#sim-dismiss')!.addEventListener('click', () => {
+    clearTimers();
+    pill.hidden = toast.hidden = true;
+    status.textContent = 'Dismissed. On your site it stays hidden for the rest of the visit.';
+  });
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => { if (send.disabled) event.preventDefault(); });
+  simForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (send.disabled) return;
+    send.disabled = close.disabled = true;
+    send.textContent = 'Sending…';
+    later(() => {
+      send.textContent = '✓ Sent';
+      simStatus.textContent = 'Report sent. Thank you!';
+      later(() => {
+        dialog.close();
+        pill.hidden = true;
+        status.textContent = 'The popup hid itself after sending, exactly as your visitors will see it. Nothing was sent anywhere.';
+      }, 1400);
+    }, 700);
+  });
+}
