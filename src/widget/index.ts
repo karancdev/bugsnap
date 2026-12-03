@@ -16,18 +16,19 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
       const root = host.attachShadow({ mode: 'open' });
       const style = document.createElement('style');
       style.textContent = `
-        :host{all:initial;color-scheme:light;font:16px system-ui;color:#18232d}
+        :host{all:initial;color-scheme:light;font:16px system-ui;color:#0f172a}
         *,*::before,*::after{box-sizing:border-box}
         button,input,textarea,select{font:inherit}
-        button{cursor:pointer;border:0;border-radius:.55rem;padding:.65rem .9rem;background:#eaf0ee;color:#18232d}
-        button.primary{background:var(--bs-accent,#175846);color:white;font-weight:650}
-        .trigger{position:fixed;bottom:1rem;right:1rem;z-index:2147483647;box-shadow:0 .25rem 1rem #0003}
+        button{cursor:pointer;border:0;border-radius:99px;padding:.65rem 1rem;background:#f1f5f9;color:#0f172a}
+        button.primary{background:var(--bs-accent,#0f172a);color:#fff;font-weight:650}
+        .trigger{position:fixed;bottom:1rem;right:1rem;z-index:2147483647;display:flex;align-items:center;gap:.5rem;padding:.45rem 1rem .45rem .45rem;box-shadow:0 .5rem 1.5rem #0f172a40}
+        .trigger svg{width:28px;height:28px;padding:4px;background:#fff;border-radius:99px}
         .left{right:auto;left:1rem}
-        dialog{width:min(30rem,calc(100% - 2rem));max-height:calc(100% - 2rem);padding:1.25rem;border:1px solid #c4d4ce;border-radius:.8rem;background:#fff;color:#18232d}
-        dialog::backdrop{background:#132b29aa}
+        dialog{width:min(30rem,calc(100% - 2rem));max-height:calc(100% - 2rem);padding:1.5rem;border:1px solid #e2e8f0;border-radius:1.25rem;background:#fff;color:#0f172a}
+        dialog::backdrop{background:#0f172a66}
         h2{margin:0 0 1rem;font-size:1.25rem}
         label,summary{display:block;margin:.55rem 0;font-weight:600}
-        input:not([type=checkbox]),textarea,select{width:100%;display:block;padding:.45rem;border:1px solid #798d85;border-radius:.35rem}
+        input:not([type=checkbox]),textarea,select{width:100%;display:block;padding:.5rem .6rem;border:1px solid #cbd5e1;border-radius:.6rem}
         textarea{min-height:4.5rem;resize:vertical}
         pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:7rem;overflow:auto;font-size:.8rem}
         img{max-width:100%;max-height:10rem;display:block}
@@ -36,7 +37,8 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
       if (config.accent && /^#[\da-f]{6}$/i.test(config.accent)) host.style.setProperty('--bs-accent', config.accent);
       const trigger = document.createElement('button');
       trigger.className = `trigger primary${config.position === 'bottom-left' ? ' left' : ''}`;
-      trigger.textContent = 'Report Bug';
+      // Static pixel-art mascot markup; no user or host text is involved.
+      trigger.innerHTML = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/></svg>Report Bug';
       const dialog = document.createElement('dialog');
       dialog.setAttribute('aria-labelledby', 'bs-heading');
       // Static markup only. User and host text is assigned with textContent below.

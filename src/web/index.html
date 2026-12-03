@@ -4,6 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BugSnap | One-line bug reports for indie SaaS</title>
   <meta name="description" content="Add one script tag to collect bug reports with browser details, console errors and a viewport snapshot. Copy them as Markdown for your AI coding tools. Free and open source (MIT).">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Embeddable bug report widget","Viewport snapshots and recent console errors","Copy as Markdown for AI coding tools","Free and open source under the MIT License"]},{"@type":"SoftwareSourceCode","name":"BugSnap","codeRepository":"https://github.com/karancdev/bugsnap","license":"https://opensource.org/licenses/MIT","programmingLanguage":"TypeScript","runtimePlatform":["Node.js 24","Cloudflare Workers"]}]}</script>
   <link rel="stylesheet" href="/site.css">
   <script type="module" src="/landing.js"></script>
@@ -11,22 +13,25 @@
 <body class="landing">
 <header class="masthead">
   <div class="shell bar">
-    <a class="brand" href="/"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="bg-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bg-mark)"/><path d="M9 12.5V9h3.5m7 0H23v3.5m0 7V23h-3.5m-7 0H9v-3.5m4.2-3.5 2.1 2.1 4.2-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a>
-    <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#pricing">Open source</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
-    <div class="toolbar"><a class="nav-signin" href="/login">Sign in</a><a class="button compact" href="/signup">Start free</a></div>
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="#how">how it works</a><a href="#demo">live demo</a><a href="#pricing">open source</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
   </div>
 </header>
 
 <main class="shell">
-  <section class="hero" aria-labelledby="headline">
+  <div class="hero-wrap">
+  <div class="sky">
+  <section class="hero card" aria-labelledby="headline">
     <div>
-      <p class="pill kicker"><span class="signal"></span> Open source (MIT) · &lt; 8 KB · Zero dependencies</p>
-      <h1 id="headline">Bug reports your AI coder can fix <em>in one paste.</em></h1>
-      <p class="lead">Drop in one script tag. When users hit a bug, BugSnap captures the page URL, viewport, last 20 console errors, and an optional snapshot—ready to copy as Markdown.</p>
+      <div class="hero-mascot"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg><span class="bubble">hi! i eat bugs.</span></div>
+      <h1 id="headline">catch every bug. <span class="soft">one script tag. zero guesswork.</span></h1>
+      <p class="lead">Your users click <strong>Report Bug</strong> and write one sentence. BugSnap attaches the page URL, viewport, browser, the last 20 console errors and an optional snapshot, ready to paste into your AI coder as Markdown.</p>
       <div class="actions">
-        <a class="button" href="#demo">Try live demo</a>
-        <a class="button secondary" href="/dashboard">Open Inbox</a>
+        <a class="button" href="/signup">start free</a>
+        <a class="button secondary" href="#demo">try the live demo</a>
       </div>
+      <p class="proof-line"><b>7.9 KB</b> minified · Shadow DOM · 100% Free &amp; Open Source (MIT)</p>
       <div class="install-strip">
         <span aria-hidden="true" class="prompt">$</span>
         <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" defer&gt;&lt;/script&gt;</code>
@@ -93,48 +98,41 @@ Checkout stalls after applying coupon.
       </div>
     </figure>
   </section>
-
-  <aside class="proof-strip" aria-label="Compatibility and highlights">
-    <div class="proof-tools">
-      <span>Paste straight into</span>
-      <strong>Cursor</strong> · <strong>Claude Code</strong> · <strong>Codex</strong> · <strong>Windsurf</strong> · <strong>Linear</strong> · <strong>GitHub Issues</strong>
-    </div>
-    <div class="proof-stats">
-      <span><b>&lt; 8 KB</b> widget</span>
-      <span><b>20</b> recent errors</span>
-      <span><b>0</b> runtime deps</span>
-    </div>
-  </aside>
+  <svg class="sky-walker" viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg>
+  </div>
+  </div>
 
   <section class="landing-section" id="how" aria-labelledby="how-title">
-    <p class="eyebrow">01 / Workflow</p>
-    <h2 id="how-title">From vague bug to full context in three steps.</h2>
+    <div class="section-head">
+      <p class="eyebrow">how it works</p>
+      <h2 id="how-title">from "it's broken" to a fix in three steps.</h2>
+    </div>
     <ol class="steps">
       <li class="panel">
-        <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
-        <h3>1. Paste one script tag</h3>
-        <p class="muted">Copy your project snippet from the inbox. The Shadow DOM widget never leaks styles into your app.</p>
+        <span class="step-icon" aria-hidden="true">1</span>
+        <h3>paste one script tag</h3>
+        <p class="muted">Copy your project snippet from the inbox and drop it before <code>&lt;/body&gt;</code>. That's the whole install.</p>
       </li>
       <li class="panel">
-        <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></span>
-        <h3>2. Auto-capture context</h3>
-        <p class="muted">Users write one sentence. BugSnap attaches the URL, viewport, browser, last 20 console errors, and an optional snapshot.</p>
+        <span class="step-icon" aria-hidden="true">2</span>
+        <h3>users say what broke</h3>
+        <p class="muted">They write one sentence. BugSnap quietly adds the URL, viewport, browser, recent console errors and an optional snapshot.</p>
       </li>
       <li class="panel">
-        <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
-        <h3>3. Copy Markdown &amp; ship</h3>
-        <p class="muted">Click Copy as Markdown in your inbox and paste straight into Cursor, Claude Code, Codex, or your issue tracker.</p>
+        <span class="step-icon" aria-hidden="true">3</span>
+        <h3>copy markdown, ship the fix</h3>
+        <p class="muted">Hit Copy as Markdown in your inbox and paste it into Cursor, Claude Code, Codex or your issue tracker.</p>
       </li>
     </ol>
 
-    <div class="comparison panel">
+    <div class="comparison card">
       <div>
-        <p class="eyebrow">Without BugSnap</p>
-        <blockquote>“Hey, checkout broke for me. Can you take a look?”</blockquote>
+        <p class="eyebrow">without bugsnap</p>
+        <blockquote>"Hey, checkout broke for me. Can you take a look?"</blockquote>
         <div class="compare-tags bad"><span>No URL</span><span>No console log</span><span>No viewport</span><span>20 min back-and-forth</span></div>
       </div>
       <div>
-        <p class="eyebrow">With BugSnap</p>
+        <p class="eyebrow">with bugsnap</p>
         <pre><code>## BugSnap report (bug)
 Checkout stalls after I apply a discount.
 Page: https://shop.example/checkout
@@ -145,13 +143,31 @@ Console errors: POST /api/discount 500</code></pre>
     </div>
   </section>
 
+  <section class="landing-section" id="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <p class="eyebrow">what's inside</p>
+      <h2 id="features-title">small widget. all the context.</h2>
+    </div>
+    <div class="features">
+      <article class="feature card"><span class="px-icon px-orange"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9a3412" d="M2 0h1v1h-1zM7 0h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM2 2h6v1h-6zM0 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1z"/><path fill="#f97316" d="M2 3h6v1h-6zM2 4h6v1h-6zM2 5h6v1h-6zM2 6h6v1h-6zM2 7h6v1h-6zM3 8h4v1h-4z"/></svg></span><h3>console errors, caught.</h3><p>The last 20 errors and failed requests ride along with every report, so you never ask "what did the console say?" again.</p></article>
+      <article class="feature card"><span class="px-icon px-sky"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#075985" d="M3 1h3v1h-3zM1 2h8v1h-8zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM8 5h1v1h-1zM1 6h1v1h-1zM4 6h2v1h-2zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z"/><path fill="#38bdf8" d="M2 3h6v1h-6zM2 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h2v1h-2zM6 7h2v1h-2z"/><path fill="#fff" d="M4 4h2v1h-2zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM4 7h2v1h-2z"/></svg></span><h3>auto snapshots.</h3><p>An optional viewport snapshot shows roughly what the user saw. They can switch it off before sending.</p></article>
+      <article class="feature card"><span class="px-icon px-violet"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b21b6" d="M1 0h6v1h-6zM1 1h1v1h-1zM6 1h2v1h-2zM1 2h1v1h-1zM7 2h2v1h-2zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1zM1 9h8v1h-8z"/><path fill="#fff" d="M2 1h4v1h-4zM2 2h5v1h-5zM2 3h1v1h-1zM6 3h2v1h-2zM2 4h6v1h-6zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h6v1h-6zM2 7h1v1h-1zM7 7h1v1h-1zM2 8h6v1h-6z"/><path fill="#a78bfa" d="M3 3h3v1h-3zM3 5h4v1h-4zM3 7h4v1h-4z"/></svg></span><h3>copy as markdown.</h3><p>One click turns a report into clean Markdown your AI coder can act on in a single paste.</p></article>
+      <article class="feature card"><span class="px-icon px-emerald"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#047857" d="M4 0h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM0 3h3v1h-3zM7 3h3v1h-3zM1 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM8 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM1 9h2v1h-2zM7 9h2v1h-2z"/><path fill="#10b981" d="M4 1h2v1h-2zM4 2h2v1h-2zM3 3h4v1h-4zM2 4h6v1h-6zM3 5h4v1h-4zM2 6h6v1h-6zM2 7h2v1h-2zM6 7h2v1h-2zM1 8h2v1h-2zM7 8h2v1h-2z"/></svg></span><h3>mit open source.</h3><p>Use the free hosted inbox, or self-host on Node 24 or Cloudflare Workers + D1. Read every line.</p></article>
+      <article class="feature card"><span class="px-icon px-pink"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9d174d" d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2z"/><path fill="#f472b6" d="M2 1h6v1h-6zM2 2h5v1h-5zM2 3h4v1h-4zM7 3h1v1h-1zM3 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM5 5h3v1h-3zM3 6h4v1h-4zM3 7h4v1h-4zM4 8h2v1h-2z"/><path fill="#fff" d="M7 2h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM3 5h2v1h-2z"/></svg></span><h3>shadow dom isolation.</h3><p>The widget lives in its own shadow root, so it never touches your styles and yours never touch it.</p></article>
+      <article class="feature card"><span class="px-icon px-gold"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a16207" d="M5 0h3v1h-3zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h4v1h-4zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM2 9h3v1h-3z"/><path fill="#facc15" d="M5 1h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h6v1h-6zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2z"/></svg></span><h3>7.9 KB, zero deps.</h3><p>One deferred script tag with no runtime dependencies. Your page loads exactly like before.</p></article>
+    </div>
+  </section>
+
   <section class="landing-section" id="demo" aria-labelledby="demo-title">
-    <p class="eyebrow">02 / Interactive demo</p>
-    <h2 id="demo-title">Generate a real Markdown report right here.</h2>
-    <p class="section-intro">Runs 100% locally in your browser with your real viewport and browser details plus one simulated console error. Nothing is sent or stored.</p>
-    <div class="demo-grid panel">
+    <div class="section-head">
+      <p class="eyebrow">live demo</p>
+      <h2 id="demo-title">make a real report right here.</h2>
+      <p class="section-intro">Runs entirely in your browser with your real viewport and browser details plus one simulated console error. Nothing is sent or stored.</p>
+    </div>
+    <div class="sky">
+    <div class="demo-grid card">
       <form id="demo-form">
-        <h3>Simulate a user report</h3>
+        <h3>pretend you're a user</h3>
         <fieldset><legend>Category</legend><div class="choices">
           <label><input type="radio" name="category" value="bug" checked><span>Bug</span></label>
           <label><input type="radio" name="category" value="ui"><span>UI</span></label>
@@ -168,34 +184,38 @@ Console errors: POST /api/discount 500</code></pre>
       </form>
       <section class="demo-result" aria-labelledby="output-title">
         <div class="mock-top">
-          <h3 id="output-title">Markdown preview</h3>
+          <h3 id="output-title">markdown preview</h3>
           <button id="copy-demo" class="secondary compact" type="button" disabled>Copy Markdown</button>
         </div>
         <pre id="demo-output" class="console" tabindex="0">Click "Generate Markdown Report" to preview the exact output.</pre>
         <p class="feedback" id="demo-status" role="status"></p>
       </section>
     </div>
+    <svg class="sky-walker right" viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg>
+    </div>
   </section>
 
   <section class="landing-section" id="pricing" aria-labelledby="pricing-title">
-    <p class="eyebrow">03 / Free &amp; Open Source</p>
-    <h2 id="pricing-title">Free &amp; Open Source (MIT). $0, forever.</h2>
-    <p class="section-intro">No paid tiers, no seats, no credit card. Start on the free hosted inbox in 30 seconds, or run the whole thing yourself.</p>
+    <div class="section-head">
+      <p class="eyebrow">Free &amp; Open Source</p>
+      <h2 id="pricing-title">free &amp; open source (MIT). $0, forever.</h2>
+      <p class="section-intro">No paid tiers, no seats, no credit card. Start on the free hosted inbox in 30 seconds, or run the whole thing yourself.</p>
+    </div>
     <div class="plans">
-      <article class="panel plan featured">
-        <div class="mock-top"><h3>Free Hosted</h3><span class="pill tone-open">Fastest start</span></div>
+      <article class="panel card plan featured">
+        <div class="mock-top"><h3>Free Hosted</h3><span class="pill tone-open">fastest start</span></div>
         <p class="price">$0 <small>/ forever</small></p>
         <ul>
           <li>Create an account and start in 30 seconds</li>
           <li>Up to 5 projects</li>
           <li>100 reports per month (fair use)</li>
-          <li>Optional “Powered by BugSnap” badge</li>
+          <li>Optional "Powered by BugSnap" badge</li>
           <li>Inbox &amp; 1-click Copy as Markdown</li>
         </ul>
-        <a class="button" href="/signup">Start free</a>
+        <a class="button" href="/signup">start free</a>
       </article>
-      <article class="panel plan">
-        <div class="mock-top"><h3>Self-Host (MIT)</h3><span class="pill kicker">Open source</span></div>
+      <article class="panel card plan">
+        <div class="mock-top"><h3>Self-Host (MIT)</h3><span class="pill kicker">open source</span></div>
         <p class="price">$0 <small>/ forever</small></p>
         <ul>
           <li>Clone &amp; deploy on Node 24 or Cloudflare Workers + D1 in 2 minutes</li>
@@ -210,15 +230,16 @@ Console errors: POST /api/discount 500</code></pre>
 </main>
 
 <footer class="shell footer">
-  <a class="brand" href="/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="bg-mark-ft" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bg-mark-ft)"/><path d="M9 12.5V9h3.5m7 0H23v3.5m0 7V23h-3.5m-7 0H9v-3.5m4.2-3.5 2.1 2.1 4.2-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a>
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
   <div class="footer-links">
-    <a href="#how">How it works</a>
-    <a href="#demo">Live demo</a>
-    <a href="#pricing">Open source</a>
-    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a href="/dashboard">Open Inbox</a>
-    <a href="/llms.txt">Product facts</a>
+    <a href="#how">how it works</a>
+    <a href="#demo">live demo</a>
+    <a href="#pricing">open source</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/dashboard">open inbox</a>
+    <a href="/llms.txt">product facts</a>
   </div>
+  <p class="footer-note">MIT licensed. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
 </footer>
 <!-- demo-start --><script src="/widget.js" data-project-key="demo" defer></script><!-- demo-end -->
 </body>
