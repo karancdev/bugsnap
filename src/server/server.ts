@@ -6,12 +6,14 @@ import { maxBodyBytes, type Project, type ProjectView, type Report } from '../sh
 import type { Storage } from './storage.js';
 import { ApiError, object, projectKey, reportInput, reportStatus, string } from './validation.js';
 import { deliverWebhook, webhookTarget } from './webhook.js';
-import { hasSession, makeSession, matchesPassword, sessionSeconds } from './session.js';
+import { localDemoMode } from './demo.js';
+import { makeSession, matchesPassword, memorySessionRevocations, readSession, sessionSeconds, type SessionRevocations } from './session.js';
 
 type Config = {
   store: Storage; assets: string; publicOrigin?: string; production?: boolean;
   demoMode?: boolean; adminKey?: string; freeCap?: number; ipLimit?: number;
   edge?: boolean; loadAsset?: (file: string) => Promise<Uint8Array>;
+  revocations?: SessionRevocations;
 };
 const assets: Record<string, [string, string]> = {
   '/': ['index.html', 'text/html'], '/dashboard': ['dashboard.html', 'text/html'],
@@ -43,25 +45,33 @@ async function body(req: IncomingMessage): Promise<unknown> {
   catch { throw new ApiError(400, 'Invalid JSON.'); }
 }
 
-export function createBugSnapServer({
-  store, assets: assetDir, publicOrigin, production = true, demoMode = false, adminKey,
-  freeCap = 25, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
-}: Config) {
-  const configuredOrigin = publicOrigin ? new URL(publicOrigin).origin : undefined;
-  if (configuredOrigin && !/^https?:\/\//.test(configuredOrigin)) throw new Error('Invalid public origin.');
-  for (const limit of [freeCap, ipLimit]) if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Invalid limit.');
+function rateLimiter(limit: number) {
   const windows = new Map<string, number>();
   let minute = -1;
-  function throttle(key: string, limit: number, res: ServerResponse) {
-    const current = Math.floor(Date.now() / 60_000);
+  return (key: string, res: ServerResponse) => {
+    const now = Date.now();
+    const current = Math.floor(now / 60_000);
     if (current !== minute) { minute = current; windows.clear(); }
     const count = windows.get(key) ?? 0;
     if (count >= limit || (!count && windows.size >= 4096)) {
-      res.setHeader('Retry-After', '60');
+      res.setHeader('Retry-After', Math.ceil(((current + 1) * 60_000 - now) / 1000));
       throw new ApiError(429, 'Too many requests. Try again shortly.');
     }
     windows.set(key, count + 1);
-  }
+  };
+}
+
+export function createBugSnapServer({
+  store, assets: assetDir, publicOrigin, production = true, demoMode: demoRequested = false, adminKey,
+  freeCap = 25, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
+  revocations = memorySessionRevocations(),
+}: Config) {
+  const demoMode = localDemoMode(demoRequested, publicOrigin);
+  const configuredOrigin = publicOrigin ? new URL(publicOrigin).origin : undefined;
+  if (configuredOrigin && !/^https?:\/\//.test(configuredOrigin)) throw new Error('Invalid public origin.');
+  for (const limit of [freeCap, ipLimit]) if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Invalid limit.');
+  const throttleLogin = rateLimiter(8);
+  const throttleIngest = rateLimiter(ipLimit);
   let activeWebhooks = 0;
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -84,7 +94,8 @@ export function createBugSnapServer({
       const reportId = /^\/api\/reports\/([a-f0-9-]{36})$/.exec(path)?.[1];
       const configMatch = /^\/api\/widget\/([\w-]+)$/.exec(path);
       const allow = path === '/api/health' || configMatch ? 'GET' :
-        path === '/api/session' ? 'POST, DELETE' : path === '/api/projects' ? 'GET, POST' :
+        path === '/api/session' ? 'POST, DELETE' : path === '/api/auth/login' || path === '/api/auth/logout' ? 'POST' :
+        path === '/api/projects' ? 'GET, POST' :
         projectMatch ? 'PATCH' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
         reportId ? 'GET, PATCH, DELETE' : Object.hasOwn(assets, path) ? 'GET, HEAD' : undefined;
       if (allow && !allow.split(', ').includes(method ?? '')) {
@@ -102,20 +113,24 @@ export function createBugSnapServer({
         throw new ApiError(403, 'Cross-origin requests are only allowed for report submission.');
       }
       const ip = (edge && typeof req.headers['x-bugsnap-client-ip'] === 'string' ? req.headers['x-bugsnap-client-ip'] : req.socket.remoteAddress) ?? 'unknown';
-      const unlocked = demoMode || hasSession(req.headers.cookie, adminKey);
-      if (path === '/api/session') {
+      if (path === '/api/session' || path === '/api/auth/login' || path === '/api/auth/logout') {
         const attributes = `Path=/; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
-        if (method === 'DELETE') {
+        if (method === 'DELETE' || path === '/api/auth/logout') {
+          const session = readSession(req.headers.cookie, adminKey);
+          if (session) await revocations.revoke(session);
           res.setHeader('Set-Cookie', `bugsnap_session=; ${attributes}; Max-Age=0`);
           return json(res, 204);
         }
-        throttle(`login:${ip}`, 8, res);
+        throttleLogin(ip, res);
         const data = object(await body(req), ['password']);
         if (!adminKey || !matchesPassword(string(data.password, 512, 'password'), adminKey)) throw new ApiError(401, 'Invalid owner password.');
         res.setHeader('Set-Cookie', `bugsnap_session=${makeSession(adminKey)}; ${attributes}; Max-Age=${sessionSeconds}`);
         return json(res, 204);
       }
-      if ((path === '/api/projects' || projectMatch || reportId || (path === '/api/reports' && method !== 'POST')) && !unlocked) {
+      const ownerApi = path === '/api/projects' || projectMatch || reportId || (path === '/api/reports' && method !== 'POST');
+      const session = !demoMode && (ownerApi || path === '/dashboard') ? readSession(req.headers.cookie, adminKey) : undefined;
+      const unlocked = demoMode || (session !== undefined && !await revocations.isRevoked(session.sid));
+      if (ownerApi && !unlocked) {
         throw new ApiError(401, 'Sign in to manage reports and projects.');
       }
       const view = ({ projectKey, name, plan, hideBadge, webhookUrl }: Project): ProjectView => ({
@@ -152,11 +167,14 @@ export function createBugSnapServer({
         return json(res, 200, view({ ...current, webhookUrl }));
       }
       if (method === 'POST' && path === '/api/reports') {
-        throttle(`report:${ip}`, ipLimit, res);
+        throttleIngest(ip, res);
         const input = reportInput(await body(req));
         const project = await findProject(input.projectKey);
         const report: Report = { ...input, id: randomUUID(), status: 'open', createdAt: new Date().toISOString() };
         if (!await store.addReport(report, project.plan === 'pro' ? undefined : freeCap)) {
+          const created = new Date(report.createdAt);
+          const reset = Date.UTC(created.getUTCFullYear(), created.getUTCMonth() + 1, 1);
+          res.setHeader('Retry-After', Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
           throw new ApiError(429, 'This project reached its monthly report limit.');
         }
         if (!edge && project.webhookUrl && activeWebhooks < 4) {

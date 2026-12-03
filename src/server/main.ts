@@ -1,15 +1,17 @@
 import { fileURLToPath } from 'node:url';
+import { localDemoMode } from './demo.js';
 import { createBugSnapServer } from './server.js';
 import { openStorage } from './storage.js';
 
 const store = await openStorage(process.env.BUGSNAP_DATA ?? '.bugsnap/data.json');
-const demoMode = process.env.BUGSNAP_DEMO_MODE === 'true';
+const publicOrigin = process.env.BUGSNAP_PUBLIC_ORIGIN;
+const demoMode = localDemoMode(process.env.BUGSNAP_DEMO_MODE === 'true', publicOrigin);
 if (demoMode && !await store.getProject('demo')) await store.putProject({ projectKey: 'demo', name: 'Demo inbox', hideBadge: false });
 const host = '127.0.0.1';
 const port = Number(process.env.PORT ?? 3000);
 const server = createBugSnapServer({
   store, assets: fileURLToPath(new URL('.', import.meta.url)),
-  publicOrigin: process.env.BUGSNAP_PUBLIC_ORIGIN, production: process.env.NODE_ENV !== 'development',
+  publicOrigin, production: process.env.NODE_ENV !== 'development',
   demoMode, adminKey: process.env.BUGSNAP_ADMIN_KEY || process.env.ADMIN_PASSWORD,
   freeCap: Number(process.env.BUGSNAP_FREE_REPORT_CAP ?? 25), ipLimit: Number(process.env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
 });

@@ -1,11 +1,11 @@
 import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
-import { createServer, get as httpGet } from 'node:http';
+import { createServer, get as httpGet, request as httpRequest } from 'node:http';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Script } from 'node:vm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { maxBodyBytes } from '../src/shared/model.js';
 import { createBugSnapServer } from '../src/server/server.js';
 import { openStorage } from '../src/server/storage.js';
@@ -101,7 +101,7 @@ describe('HTTP API', () => {
   beforeAll(async () => {
     const store = await openStorage();
     await store.putProject({ projectKey: 'demo', name: 'Demo', hideBadge: false });
-    server = createBugSnapServer({ store, assets: resolve('dist'), demoMode: true, ipLimit: 8 }).listen(0, '127.0.0.1');
+    server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'http://127.0.0.1:3000', demoMode: true, ipLimit: 8 }).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('No port');
@@ -114,7 +114,7 @@ describe('HTTP API', () => {
     const create = await request('/api/projects', 'POST', { name: 'Test project', hideBadge: true });
     expect(create.status).toBe(201);
     const project = await create.json();
-    expect(project.snippet).toContain(`src="${origin}/widget.js" data-project-key="${project.projectKey}" defer`);
+    expect(project.snippet).toContain(`src="http://127.0.0.1:3000/widget.js" data-project-key="${project.projectKey}" defer`);
     expect(await (await request(`/api/widget/${project.projectKey}`)).json()).toEqual({ hideBadge: false });
     expect(await (await request('/api/projects')).json()).toContainEqual(project);
     const key = project.projectKey;
@@ -222,7 +222,95 @@ it('guards owner routes, signs in with a protected cookie, and clears it on logo
     expect((await request('/api/projects', { headers: { Cookie: `${cookie}x` } })).status).toBe(401);
     const logout = await request('/api/session', { method: 'DELETE', headers: { Cookie: cookie } });
     expect(logout.headers.get('set-cookie')).toContain('Max-Age=0');
+    expect((await request('/api/projects', { headers: { Cookie: cookie } })).status).toBe(401);
+    const loginAgain = await request('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'synthetic-test-password' }) });
+    expect(loginAgain.status).toBe(204);
+    const secondCookie = loginAgain.headers.get('set-cookie')!.split(';')[0]!;
+    expect((await request('/api/projects', { headers: { Cookie: secondCookie } })).status).toBe(200);
+    const logoutAgain = await request('/api/auth/logout', { method: 'POST', headers: { Cookie: secondCookie } });
+    expect(logoutAgain.status).toBe(204);
+    expect((await request('/api/projects', { headers: { Cookie: secondCookie } })).status).toBe(401);
   } finally { await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done())); }
+});
+
+it.each(['http://example.test', 'https://localhost', 'https://127.0.0.1', 'http://localhost.example.test', undefined])(
+  'keeps demo off for public origin %s', async publicOrigin => {
+    const store = await openStorage();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin, demoMode: true }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('No port');
+    try {
+      const base = `http://127.0.0.1:${address.port}`;
+      expect((await fetch(`${base}/api/projects`)).status).toBe(401);
+      expect(await (await fetch(`${base}/dashboard`)).text()).toContain('Owner password');
+      expect(await (await fetch(base)).text()).not.toContain('this demo has no sign-in');
+      expect(log).toHaveBeenCalledOnce();
+    } finally {
+      log.mockRestore();
+      await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
+    }
+  },
+);
+
+it('keeps owner login available when the public rate-limit map is full', async () => {
+  const store = await openStorage();
+  const server = createBugSnapServer({
+    store, assets: resolve('dist'), edge: true, publicOrigin: 'http://127.0.0.1', adminKey: 'synthetic-test-password',
+  }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  const now = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 3, 0, 0, 25));
+  const post = (path: string, ip: string, data: unknown) => new Promise<{ status?: number; retryAfter?: string }>((done, fail) => {
+    const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path, method: 'POST',
+      headers: { Host: '127.0.0.1', 'X-BugSnap-Client-IP': ip, 'Content-Type': 'application/json' } }, res => {
+      res.resume();
+      res.on('end', () => done({ status: res.statusCode, retryAfter: res.headers['retry-after'] }));
+      res.on('error', fail);
+    });
+    req.on('error', fail);
+    req.end(JSON.stringify(data));
+  });
+  try {
+    for (let i = 0; i < 4096; i += 64) {
+      const batch = await Promise.all(Array.from({ length: 64 }, (_, j) =>
+        post('/api/reports', `2001:db8::${(i + j).toString(16)}`, {})));
+      expect(batch.every(res => res.status === 400)).toBe(true);
+    }
+    expect(await post('/api/reports', '2001:db8::1000', {})).toEqual({ status: 429, retryAfter: '35' });
+    const password = { password: 'synthetic-test-password' };
+    expect(await post('/api/session', '2001:db8::1000', password)).toMatchObject({ status: 204 });
+    for (let i = 0; i < 7; i++) expect(await post('/api/auth/login', '2001:db8::1000', password)).toMatchObject({ status: 204 });
+    expect(await post('/api/auth/login', '2001:db8::1000', password)).toEqual({ status: 429, retryAfter: '35' });
+  } finally {
+    now.mockRestore();
+    await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
+  }
+}, 15_000);
+
+it('returns seconds until the next UTC month when a project hits its quota', async () => {
+  const store = await openStorage();
+  await store.putProject({ projectKey: 'demo', name: 'Demo', hideBadge: false });
+  const server = createBugSnapServer({ store, assets: resolve('dist'), freeCap: 1 }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-31T23:59:55.000Z'));
+  try {
+    const post = () => fetch(`http://127.0.0.1:${address.port}/api/reports`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sample),
+    });
+    expect((await post()).status).toBe(201);
+    const denied = await post();
+    expect(denied.status).toBe(429);
+    expect(denied.headers.get('retry-after')).toBe('5');
+  } finally {
+    vi.useRealTimers();
+    await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
+  }
 });
 
 it('enforces monthly limits atomically even if reports are deleted', async () => {
