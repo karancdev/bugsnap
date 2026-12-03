@@ -20,6 +20,7 @@ const assets: Record<string, [string, string]> = {
   '/site.css': ['site.css', 'text/css'], '/widget.js': ['widget.js', 'text/javascript'],
   '/dashboard.js': ['dashboard.js', 'text/javascript'],
   '/llms.txt': ['llms.txt', 'text/plain'], '/login.js': ['login.js', 'text/javascript'],
+  '/landing.js': ['landing.js', 'text/javascript'], '/login': ['login.html', 'text/html'],
 };
 
 function json(res: ServerResponse, status: number, data?: unknown) {

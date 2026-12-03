@@ -10,7 +10,7 @@ form.onsubmit = async event => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: new FormData(form).get('password') }),
     });
-    if (response.ok) location.reload();
+    if (response.ok) location.replace('/dashboard');
     else status.textContent = response.status === 429 ? 'Too many attempts. Try again shortly.' : 'Could not sign in with that password.';
   } catch { status.textContent = 'Could not connect. Try again.'; }
   finally { button.disabled = false; }

@@ -12,12 +12,22 @@ import { openStorage } from '../src/server/storage.js';
 import { reportInput } from '../src/server/validation.js';
 import { deliverWebhook, isPublicAddress, webhookTarget } from '../src/server/webhook.js';
 import { errorBuffer } from '../src/widget/errors.js';
+import { markdown } from '../src/web/markdown.js';
 
 const sample = {
   projectKey: 'demo', description: '<b>Example bug</b>', category: 'bug',
   context: { url: 'https://example.test/app', viewport: { width: 800, height: 600 },
     capturedAt: '2026-12-03T00:00:00.000Z', userAgent: 'Test Browser', errors: ['Example error'] },
 };
+
+it('keeps notes literal inside the Markdown fence and includes browser context', () => {
+  const fence = '`'.repeat(4);
+  expect(markdown({ ...reportInput(sample), description: '<b>Note</b> ```', status: 'open' })).toBe([
+    '## BugSnap report (bug)', '', fence + 'text', '<b>Note</b> ```', '', 'Page: https://example.test/app',
+    'Viewport: 800 × 600', 'Browser: Test Browser', 'Captured: 2026-12-03T00:00:00.000Z',
+    'Status: open', '', 'Console errors:', 'Example error', fence, '',
+  ].join('\n'));
+});
 
 it('keeps only the last 20 errors in order and caps each message', () => {
   const buffer = errorBuffer();

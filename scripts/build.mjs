@@ -7,10 +7,11 @@ const { size } = await stat('dist/widget.js');
 if (size >= 20_000) throw new Error(`Widget exceeds its byte budget: ${size}`);
 await build({ entryPoints: ['src/web/dashboard.ts'], outfile: 'dist/dashboard.js', bundle: true, format: 'esm', target: 'es2022' });
 await build({ entryPoints: ['src/web/login.ts'], outfile: 'dist/login.js', bundle: true, format: 'esm', target: 'es2022' });
+await build({ entryPoints: ['src/web/landing.ts'], outfile: 'dist/landing.js', bundle: true, minify: true, format: 'esm', target: 'es2022' });
 await build({ entryPoints: ['src/server/main.ts'], outfile: 'dist/server.mjs', bundle: true, platform: 'node', format: 'esm', target: 'node24' });
 const pages = ['index.html', 'dashboard.html', 'login.html', 'llms.txt', 'site.css'];
 await Promise.all(pages.map(name => copyFile(`src/web/${name}`, `dist/${name}`)));
 await mkdir('dist/worker-assets/files', { recursive: true });
-await Promise.all([...pages, 'widget.js', 'dashboard.js', 'login.js'].map(name =>
+await Promise.all([...pages, 'widget.js', 'dashboard.js', 'login.js', 'landing.js'].map(name =>
   copyFile(`dist/${name}`, `dist/worker-assets/files/${name}`)));
 console.log(`Widget: ${size} bytes minified`);
