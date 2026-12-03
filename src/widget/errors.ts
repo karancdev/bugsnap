@@ -15,31 +15,25 @@ function errorText(value: unknown): string {
   return '[non-text value]';
 }
 
-type Point = { t: number; x: number; y: number };
+type Click = { t: number; x: number; y: number; href: string; target: Element };
 const interactive = 'button,a,input,select,summary,label,[role=button],[role=link],[role=menuitem],[role=tab],[onclick],[tabindex]';
 
-/** Short visible name of the element a visitor keeps clicking. Never reads input values. */
-function clickTarget(event: PointerEvent): string {
-  const stack = document.elementsFromPoint?.(event.clientX, event.clientY) ?? [];
-  const candidates = [...stack, event.target as Element | null];
-  let element: Element | null = null;
-  for (const node of candidates) {
-    element = node?.closest?.(interactive) ?? null;
-    if (element) break;
+/** The control under the pointer, even when disabled; null for plain text, so text selection never counts. */
+function clickable(event: PointerEvent): Element | null {
+  const stack = [...document.elementsFromPoint?.(event.clientX, event.clientY) ?? [], event.target as Element | null];
+  for (const node of stack) {
+    const control = node?.closest?.(interactive);
+    if (control) return control;
   }
-  element ??= candidates[0] ?? null;
-  if (!element) return 'page';
+  return stack.find(node => typeof Element !== 'undefined' && node instanceof Element && getComputedStyle(node).cursor === 'pointer') ?? null;
+}
+
+/** Short visible name of a control. Never reads input values. */
+function label(element: Element): string {
   const tag = element.tagName.toLowerCase();
   const text = (element.getAttribute('aria-label') || element.getAttribute('title') ||
     (tag === 'input' || tag === 'select' ? '' : element.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   return text ? `${tag} "${text}"` : tag;
-}
-
-/** Ignores clicks that only select text; counts anything that looks clickable, including disabled controls. */
-function looksClickable(event: PointerEvent): boolean {
-  const stack = document.elementsFromPoint?.(event.clientX, event.clientY) ?? [];
-  return [...stack, event.target as Element | null].some(node =>
-    node?.closest?.(interactive) || (typeof Element !== 'undefined' && node instanceof Element && getComputedStyle(node).cursor === 'pointer'));
 }
 
 export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL) {
@@ -61,23 +55,26 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
     catch { buffer.add('Unhandled rejection.'); }
   });
 
-  // Dead or disabled buttons throw nothing, so repeated clicks on one spot are the signal.
+  // Dead or disabled buttons throw nothing, so a second click on the same control with no navigation is the signal.
   // pointerdown still fires on disabled buttons, unlike click.
-  let clicks: Point[] = [];
-  let spots: Point[] = [];
+  let clicks: Click[] = [];
+  let spots: Click[] = [];
   if (typeof document !== 'undefined') document.addEventListener('pointerdown', event => {
     try {
       if ((event.target as Element | null)?.closest?.('[data-bugsnap-widget]')) return;
+      const target = clickable(event);
+      if (!target) return;
       const now = Date.now();
-      const point = { t: now, x: event.clientX, y: event.clientY };
-      const near = (other: Point) => Math.hypot(other.x - point.x, other.y - point.y) <= 32;
-      clicks = clicks.filter(click => now - click.t <= 1500);
-      clicks.push(point);
+      const click = { t: now, x: event.clientX, y: event.clientY, href: String(globalThis.location?.href), target };
+      const near = (other: Click) => Math.hypot(other.x - click.x, other.y - click.y) <= 32;
+      clicks = clicks.filter(other => now - other.t <= 2500);
       spots = spots.filter(spot => now - spot.t < 5000);
-      if (clicks.filter(near).length < 3 || spots.some(near) || !looksClickable(event)) return;
-      clicks = clicks.filter(click => !near(click));
-      spots.push(point);
-      record(`Dead/rage click detected (3x on ${clickTarget(event)})`, true);
+      const repeat = clicks.some(other => near(other) && other.target === target && other.href === click.href);
+      clicks.push(click);
+      if (!repeat || spots.some(near)) return;
+      clicks = clicks.filter(other => !near(other));
+      spots.push(click);
+      record(`Dead/rage click detected (2x on ${label(target)})`, true);
     } catch { /* detection must never break the host page */ }
   }, true);
 

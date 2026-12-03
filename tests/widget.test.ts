@@ -116,40 +116,51 @@ describe('dead-click and network failure detection', () => {
   }
   const button = element({ tagName: 'BUTTON', textContent: '  Pay   $48.00 now, please, this label is long ok  ', attrs: { disabled: '' } });
 
-  it('reports 3 quick clicks on one spot, even on a disabled button, with a 5 s cooldown', () => {
+  it('reports 2 clicks on the same control within 2.5 s, even when disabled, with a 5 s cooldown', () => {
     const { buffer, onError, click } = setup();
     click(100, 100, button);
-    click(110, 95, button);
     expect(onError).not.toHaveBeenCalled();
-    click(120, 110, button);
+    click(120, 110, button, 2400);
     expect(onError).toHaveBeenCalledExactlyOnceWith(true);
-    expect(buffer.read()).toEqual(['Dead/rage click detected (3x on button "Pay $48.00 now, please, this label is lo")']);
+    expect(buffer.read()).toEqual(['Dead/rage click detected (2x on button "Pay $48.00 now, please, this label is lo")']);
     for (let i = 0; i < 6; i++) click(100, 100, button, 300);
     expect(onError).toHaveBeenCalledTimes(1);
-    for (let i = 0; i < 3; i++) click(100, 100, button, 2000);
-    click(100, 100, button);
+    click(100, 100, button, 3300);
     click(100, 100, button);
     expect(onError).toHaveBeenCalledTimes(2);
   });
 
-  it('ignores slow clicks, far-apart clicks, text-only clicks, and clicks inside the widget', () => {
+  it('ignores slow, far-apart, different-control, text-only, and widget clicks', () => {
     const { onError, click } = setup();
-    for (let i = 0; i < 4; i++) click(100, 100, button, 800);
-    for (let i = 0; i < 4; i++) click(100 + i * 50, 100, button, i === 0 ? 2000 : 100);
+    for (let i = 0; i < 3; i++) click(100, 100, button, 2600);
+    for (let i = 0; i < 3; i++) click(100 + i * 50, 100, button, i === 0 ? 3000 : 100);
+    const other = element({ tagName: 'BUTTON', textContent: 'Other' });
+    click(300, 300, button, 3000);
+    click(305, 300, other);
     const paragraph = element({ tagName: 'P', textContent: 'Some text', clickable: false });
-    for (let i = 0; i < 3; i++) click(400, 400, paragraph, 2000 * (i === 0 ? 1 : 0) + 100);
+    for (let i = 0; i < 3; i++) click(400, 400, paragraph, i === 0 ? 3000 : 100);
     const widget = element({ tagName: 'DIV', textContent: '', widget: true });
-    for (let i = 0; i < 3; i++) click(600, 600, widget, i === 0 ? 2000 : 100);
+    for (let i = 0; i < 3; i++) click(600, 600, widget, i === 0 ? 3000 : 100);
     expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('does not count a repeat click after the URL changed (the first click worked)', () => {
+    const { onError, click } = setup();
+    const link = element({ tagName: 'A', textContent: 'Next page' });
+    click(100, 100, link);
+    (globalThis.location as { href: string }).href = 'https://shop.example/page-2';
+    click(100, 100, link);
+    expect(onError).not.toHaveBeenCalled();
+    click(100, 100, link);
+    expect(onError).toHaveBeenCalledOnce();
   });
 
   it('labels inputs by aria-label only, never by their value', () => {
     const { buffer, click } = setup();
     const input = element({ tagName: 'INPUT', textContent: 'hunter2', attrs: { 'aria-label': 'Apply coupon' } });
-    for (let i = 0; i < 3; i++) click(50, 50, input);
-    expect(buffer.read()).toEqual(['Dead/rage click detected (3x on input "Apply coupon")']);
+    for (let i = 0; i < 2; i++) click(50, 50, input);
+    expect(buffer.read()).toEqual(['Dead/rage click detected (2x on input "Apply coupon")']);
   });
-
   it('reports 5xx responses and network failures without query strings, and keeps fetch semantics', async () => {
     const failure = new TypeError('Failed to fetch');
     const response = { status: 503 };
