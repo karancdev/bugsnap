@@ -52,7 +52,7 @@ Migrations, applied in order:
 
 - `0001_init.sql`: projects, reports, monthly per-project usage
 - `0002_revoked_sessions.sql`: signed-out sessions
-- `0003_users.sql`: accounts and `projects.user_id`
+- `0003_users_and_billing.sql`: accounts and `projects.user_id` (its old plan and Stripe columns are no longer used; the filename stays so existing databases do not re-run it)
 - `0004_account_usage.sql`: monthly per-account report counter
 
 Webhook alerts are disabled on Workers until the runtime has a vetted DNS-pinned outbound transport.
