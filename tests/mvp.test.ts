@@ -254,7 +254,7 @@ it.each(['http://example.test', 'https://localhost', 'https://127.0.0.1', 'http:
     try {
       const base = `http://127.0.0.1:${address.port}`;
       expect((await fetch(`${base}/api/projects`)).status).toBe(401);
-      expect(await (await fetch(`${base}/dashboard`)).text()).toContain('Owner password');
+      expect(await (await fetch(`${base}/dashboard`)).text()).toContain('Owner key');
       expect(await (await fetch(base)).text()).not.toContain('this demo has no sign-in');
       expect(log).toHaveBeenCalledOnce();
     } finally {

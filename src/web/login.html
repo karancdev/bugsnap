@@ -2,20 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex"><title>Owner sign-in | BugSnap</title>
+  <meta name="robots" content="noindex"><title>Sign in | BugSnap</title>
   <link rel="stylesheet" href="/site.css"><script type="module" src="/login.js"></script>
 </head>
 <body class="login-page">
   <main class="shell login-shell">
     <section class="panel login-card" aria-labelledby="login-title">
       <a class="brand" href="/"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="bg-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bg-mark)"/><path d="M9 12.5V9h3.5m7 0H23v3.5m0 7V23h-3.5m-7 0H9v-3.5m4.2-3.5 2.1 2.1 4.2-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a>
-      <p class="eyebrow">Private workspace</p>
-      <h1 id="login-title">Owner sign-in</h1>
-      <p class="muted">Enter your owner password to open your BugSnap inbox.</p>
-      <form><label>Owner password <input type="password" name="password" autocomplete="current-password" required maxlength="512"></label>
-        <button>Sign in</button><p class="feedback" role="status"></p>
+      <div class="auth-toggle" role="group" aria-label="Account access">
+        <button type="button" class="secondary compact" id="mode-signup" aria-pressed="false">Sign up</button>
+        <button type="button" class="secondary compact" id="mode-signin" aria-pressed="true">Sign in</button>
+      </div>
+      <h1 id="login-title">Welcome back</h1>
+      <p class="muted" id="login-intro">Sign in to open your BugSnap inbox.</p>
+      <form id="account-form">
+        <label>Email <input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+        <p class="field-hint muted" id="password-hint" hidden>At least 10 characters.</p>
+        <button id="account-submit">Sign in</button>
+        <p class="feedback" role="status"></p>
       </form>
-      <a class="muted" href="/">← Back to BugSnap</a>
+      <p class="muted plan-note" id="plan-note" hidden>Free plan: 1 project and 25 reports per month. Upgrade to Pro any time.</p>
+      <details class="owner-key">
+        <summary>Self-hosting? Use the owner key</summary>
+        <form id="owner-form">
+          <label>Owner key <input type="password" name="password" autocomplete="current-password" required maxlength="512"></label>
+          <button class="secondary">Sign in as owner</button>
+          <p class="feedback" role="status"></p>
+        </form>
+      </details>
+      <a class="muted back-link" href="/">← Back to BugSnap</a>
     </section>
   </main>
 </body>

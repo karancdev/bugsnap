@@ -1,6 +1,6 @@
-import type { Project, Report, ReportSummary, Status } from '../shared/model.js';
+import type { Project, Report, ReportSummary, Status, User } from '../shared/model.js';
 import { sessionTime, type SessionRevocations } from './session.js';
-import type { Storage } from './storage.js';
+import { ownerUserId, type Storage } from './storage.js';
 
 type Result<T> = { results: T[]; meta: { changes: number } };
 interface Statement {
@@ -36,21 +36,62 @@ const decode = ({ data, status, screenshot }: Row): Report => {
   const report = JSON.parse(data) as Report;
   return { ...report, status, context: { ...report.context, ...(screenshot ? { screenshot } : {}) } };
 };
+type ProjectRow = { data: string; user_id: string | null };
+const decodeProject = ({ data, user_id }: ProjectRow): Project => {
+  const { userId: _ignored, ...project } = JSON.parse(data) as Project;
+  return { ...project, ...(user_id ? { userId: user_id } : {}) };
+};
+type UserRow = {
+  id: string; email: string; password_hash: string; plan: User['plan'];
+  stripe_customer_id: string | null; stripe_subscription_id: string | null; created_at: string;
+};
+const decodeUser = (row: UserRow): User => ({
+  id: row.id, email: row.email, passwordHash: row.password_hash, plan: row.plan, createdAt: row.created_at,
+  ...(row.stripe_customer_id ? { stripeCustomerId: row.stripe_customer_id } : {}),
+  ...(row.stripe_subscription_id ? { stripeSubscriptionId: row.stripe_subscription_id } : {}),
+});
 
 export function d1Storage(db: D1): Storage {
   const query = (sql: string, ...values: (string | number | null)[]) => db.prepare(sql).bind(...values);
   const where = (status?: Status) => `WHERE project_key = ?${status ? ' AND status = ?' : ''}`;
   const order = 'ORDER BY created_at DESC, id DESC';
+  const owner = `COALESCE(user_id, '${ownerUserId}')`;
+  const userColumns = 'id, email, password_hash, plan, stripe_customer_id, stripe_subscription_id, created_at';
+  const oneUser = async (sql: string, value: string) => {
+    const row = await query(`SELECT ${userColumns} FROM users WHERE ${sql} = ?`, value).first<UserRow>();
+    return row ? decodeUser(row) : undefined;
+  };
+  const projectData = ({ userId: _ignored, ...project }: Project) => JSON.stringify(project);
   return {
-    async listProjects() {
-      return (await query('SELECT data FROM projects ORDER BY key').all<{ data: string }>()).results.map(row => JSON.parse(row.data) as Project);
+    async listProjects(userId) {
+      const rows = userId === undefined
+        ? await query('SELECT data, user_id FROM projects ORDER BY key').all<ProjectRow>()
+        : await query(`SELECT data, user_id FROM projects WHERE ${owner} = ? ORDER BY key`, userId).all<ProjectRow>();
+      return rows.results.map(decodeProject);
     },
     async getProject(key) {
-      const row = await query('SELECT data FROM projects WHERE key = ?', key).first<{ data: string }>();
-      return row ? JSON.parse(row.data) as Project : undefined;
+      const row = await query('SELECT data, user_id FROM projects WHERE key = ?', key).first<ProjectRow>();
+      return row ? decodeProject(row) : undefined;
     },
     async putProject(project) {
-      await query('INSERT INTO projects VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET data = excluded.data', project.projectKey, JSON.stringify(project)).run();
+      await query('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET data = excluded.data',
+        project.projectKey, projectData(project), project.userId ?? null).run();
+    },
+    async addProject(project, limit) {
+      const result = await query(
+        `INSERT OR IGNORE INTO projects (key, data, user_id) SELECT ?, ?, ?
+         WHERE (SELECT count(*) FROM projects WHERE ${owner} = ?) < ?`,
+        project.projectKey, projectData(project), project.userId ?? null, project.userId ?? ownerUserId, limit ?? Number.MAX_SAFE_INTEGER,
+      ).run();
+      return result.meta.changes > 0;
+    },
+    async deleteProject(key) {
+      const [, , removed] = await db.batch([
+        query('DELETE FROM reports WHERE project_key = ?', key),
+        query('DELETE FROM usage WHERE project_key = ?', key),
+        query('DELETE FROM projects WHERE key = ?', key),
+      ]);
+      return (removed?.meta.changes ?? 0) > 0;
     },
     async listReports(key, status) {
       return (await query(`SELECT data, status, screenshot FROM reports ${where(status)} ${order}`, key, ...(status ? [status] : [])).all<Row>()).results.map(decode);
@@ -89,6 +130,21 @@ export function d1Storage(db: D1): Storage {
     },
     async deleteReport(id) {
       return (await query('DELETE FROM reports WHERE id = ?', id).run()).meta.changes > 0;
+    },
+    getUser: id => oneUser('id', id),
+    getUserByEmail: email => oneUser('email', email),
+    getUserByCustomer: customerId => oneUser('stripe_customer_id', customerId),
+    async addUser(user) {
+      const result = await query(`INSERT OR IGNORE INTO users (${userColumns}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        user.id, user.email, user.passwordHash, user.plan, user.stripeCustomerId ?? null, user.stripeSubscriptionId ?? null, user.createdAt).run();
+      return result.meta.changes > 0;
+    },
+    async updateUser(id, billing) {
+      const row = await query(
+        `UPDATE users SET plan = ?, stripe_customer_id = ?, stripe_subscription_id = ? WHERE id = ? RETURNING ${userColumns}`,
+        billing.plan, billing.stripeCustomerId ?? null, billing.stripeSubscriptionId ?? null, id,
+      ).first<UserRow>();
+      return row ? decodeUser(row) : undefined;
     },
   };
 }

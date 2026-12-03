@@ -21,6 +21,18 @@
   <main class="shell inbox">
     <p class="eyebrow">Workspace / Reports</p><h1>Inbox</h1>
     <p class="muted">Review bug reports and copy the context into your issue tracker or AI coding tool.</p>
+    <section class="panel plan-bar" id="plan-bar" aria-label="Plan and billing" hidden>
+      <div class="plan-summary">
+        <span class="pill" id="plan-badge">Free plan</span>
+        <span class="mono plan-email" id="account-email"></span>
+        <span class="muted plan-limits" id="plan-limits"></span>
+      </div>
+      <div class="plan-actions">
+        <span class="muted plan-soon" id="billing-soon" hidden>Pro checkout launching soon</span>
+        <button class="compact" type="button" id="upgrade" hidden>Upgrade to Pro ($19/mo)</button>
+        <button class="secondary compact" type="button" id="manage-billing" hidden>Manage billing</button>
+      </div>
+    </section>
     <p id="status" class="feedback" role="status"></p>
     <div class="workspace">
       <section class="panel report-list"><h2>Reports</h2><ul id="reports" class="reports"></ul>
@@ -28,7 +40,7 @@
       </section>
       <section class="panel report-detail" id="detail" aria-label="Report details"></section>
     </div>
-    <details class="panel settings">
+    <details class="panel settings" id="settings">
       <summary>Project settings <span class="muted">Embed · webhooks · projects</span></summary>
       <h2>Embed snippet</h2><pre><code id="snippet"></code></pre><button class="secondary" type="button" id="copy-snippet">Copy embed snippet</button>
       <form id="webhook"><label>Webhook URL <input type="url" name="url" maxlength="2048" placeholder="https://…"></label>
@@ -37,6 +49,10 @@
       <form id="new-project"><label>New project name <input name="name" required maxlength="100"></label>
         <button>Create project</button>
       </form>
+      <div class="danger-zone">
+        <div><h2>Delete project</h2><p class="muted">Permanently removes this project, its embed key, and all of its reports.</p></div>
+        <button class="danger" type="button" id="delete-project">Delete project</button>
+      </div>
     </details>
   </main>
 </body>

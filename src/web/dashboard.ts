@@ -1,4 +1,4 @@
-import type { ProjectView, Report, ReportPage } from '../shared/model.js';
+import type { Me, ProjectView, Report, ReportPage } from '../shared/model.js';
 import { markdown, reportMetadata } from './markdown.js';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -37,7 +37,11 @@ async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> 
 }
 
 function act(action: () => Promise<void>) {
-  void action().catch(error => { status.textContent = error instanceof Error ? error.message : 'Something went wrong.'; });
+  status.classList.remove('is-error');
+  void action().catch(error => {
+    status.textContent = error instanceof Error ? error.message : 'Something went wrong.';
+    status.classList.add('is-error');
+  });
 }
 
 async function copy(text: string, message: string) {
@@ -134,11 +138,16 @@ async function refresh(): Promise<void> {
     time.dateTime = report.createdAt;
     rowMeta.append(pill(report.category.toUpperCase()), pill(report.status, report.status === 'open'), time);
     if (report.hasScreenshot) rowMeta.append(pill('Snapshot'));
-    row.append(rowMeta, element('span', report.description.slice(0, 100)));
+    row.append(rowMeta, element('span', report.description.length > 100 ? `${report.description.slice(0, 100).trimEnd()}…` : report.description));
     row.setAttribute('aria-pressed', String(report.id === selected));
     row.dataset.id = report.id;
     entry.append(row);
     list.append(entry);
+  }
+  if (!reports.length) {
+    const empty = element('li', filter.value === 'open' ? 'No open reports. Nice.' : 'No reports yet.');
+    empty.className = 'muted empty-row';
+    list.append(empty);
   }
   previous.disabled = offset === 0;
   next.disabled = offset + reports.length >= total;
@@ -150,8 +159,11 @@ async function refresh(): Promise<void> {
 
 function showSettings() {
   const current = projects.find(entry => entry.projectKey === project.value);
-  snippet.textContent = current?.snippet ?? '';
-  get('webhook-state').textContent = current?.webhookConfigured ? 'Webhook configured.' : 'No webhook configured.';
+  get<HTMLButtonElement>('delete-project').disabled = !current;
+  snippet.textContent = current?.snippet ?? 'Create a project to get its embed snippet.';
+  for (const id of ['copy-snippet', 'clear-webhook']) get<HTMLButtonElement>(id).disabled = !current;
+  webhook.querySelector<HTMLButtonElement>('button:not([type])')!.disabled = !current;
+  get('webhook-state').textContent = !current ? '' : current.webhookConfigured ? 'Webhook configured.' : 'No webhook configured.';
   webhook.reset();
 }
 
@@ -162,12 +174,44 @@ async function loadProjects(key?: string) {
     option.value = entry.projectKey;
     return option;
   }));
-  if (key) project.value = key;
+  if (key && projects.some(entry => entry.projectKey === key)) project.value = key;
   else if (projects.some(entry => entry.projectKey === 'demo')) project.value = 'demo';
   offset = 0;
   showSettings();
   if (project.value) await refresh();
-  else detail.replaceChildren(element('p', 'Create a project to start collecting reports.'));
+  else {
+    const empty = element('li', 'No projects yet.');
+    empty.className = 'muted empty-row';
+    list.replaceChildren(empty);
+    previous.disabled = next.disabled = true;
+    status.textContent = '';
+    get<HTMLDetailsElement>('settings').open = true;
+    detail.replaceChildren(element('p', 'Create a project in Project settings to start collecting reports.'));
+  }
+}
+
+async function loadAccount() {
+  const me = await api<Me>('/api/me');
+  const pro = me.plan === 'pro';
+  const badge = get('plan-badge');
+  badge.textContent = me.owner ? 'Owner · Pro' : pro ? 'Pro plan' : 'Free plan';
+  badge.className = pro ? 'pill tone-open' : 'pill';
+  get('account-email').textContent = me.owner ? 'Owner key' : me.email;
+  get('plan-limits').textContent = pro ? 'Unlimited projects and reports'
+    : `${me.projectLimit} project · ${me.monthlyReportLimit} reports/month`;
+  const upgrade = get<HTMLButtonElement>('upgrade');
+  const manage = get<HTMLButtonElement>('manage-billing');
+  upgrade.hidden = pro;
+  upgrade.disabled = !me.billingConfigured;
+  upgrade.title = me.billingConfigured ? '' : 'Pro checkout is not available yet.';
+  get('billing-soon').hidden = pro || me.billingConfigured;
+  manage.hidden = !me.billingPortal;
+  get('plan-bar').hidden = false;
+}
+
+async function redirectTo(path: string) {
+  const { url } = await api<{ url: string }>(path, 'POST');
+  location.assign(url);
 }
 
 async function saveWebhook(value: string | null) {
@@ -201,4 +245,21 @@ addProject.onsubmit = event => {
     await loadProjects(created.projectKey);
   });
 };
-act(() => loadProjects());
+get('upgrade').onclick = () => act(() => redirectTo('/api/billing/checkout'));
+get('manage-billing').onclick = () => act(() => redirectTo('/api/billing/portal'));
+get('delete-project').onclick = () => act(async () => {
+  const current = projects.find(entry => entry.projectKey === project.value);
+  if (!current || !window.confirm(`Delete "${current.name}" and all of its reports? This cannot be undone.`)) return;
+  await api(`/api/projects/${encodeURIComponent(current.projectKey)}`, 'DELETE');
+  selected = undefined;
+  await loadProjects();
+  status.textContent = `Deleted "${current.name}".`;
+});
+const billing = new URLSearchParams(location.search).get('billing');
+if (billing) history.replaceState(null, '', '/dashboard');
+act(loadAccount);
+act(async () => {
+  await loadProjects();
+  if (billing === 'success') status.textContent = 'Thanks for upgrading. Pro activates as soon as Stripe confirms payment.';
+  else if (billing === 'cancelled') status.textContent = 'Checkout cancelled. You are still on the Free plan.';
+});
