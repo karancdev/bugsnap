@@ -113,9 +113,17 @@ function setupFunnel(root: HTMLElement) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
   let playing = !reduceMotion;
-  let hovering = false;
   let visible = !('IntersectionObserver' in window);
+  let timer: number | undefined;
 
+  const stepMs = (i: number) => {
+    const raw = tabs[i]?.style.getPropertyValue('--dur') || '3.6s';
+    const sec = Number.parseFloat(raw);
+    return Number.isFinite(sec) && sec > 0 ? Math.round(sec * 1000) : 3600;
+  };
+  const clearTimer = () => {
+    if (timer !== undefined) { window.clearTimeout(timer); timer = undefined; }
+  };
   const restart = (node: Element, className: string) => {
     node.classList.remove(className);
     void (node as HTMLElement).offsetWidth;
@@ -128,12 +136,23 @@ function setupFunnel(root: HTMLElement) {
     bar.style.animation = '';
   };
 
+  function schedule() {
+    clearTimer();
+    if (!playing || !visible) return;
+    timer = window.setTimeout(() => {
+      if (playing && visible) show(index + 1);
+    }, stepMs(index));
+  }
+
   function sync() {
+    const running = playing && visible;
     root.classList.toggle('is-stopped', !playing);
-    root.classList.toggle('is-running', playing && !hovering && visible);
+    root.classList.toggle('is-running', running);
     play.setAttribute('aria-pressed', String(playing));
     play.setAttribute('aria-label', playing ? 'Auto-play on. Pause walkthrough' : 'Manual mode. Resume auto-play');
     playLabel.textContent = playing ? 'Auto-play' : 'Manual';
+    if (running) schedule();
+    else clearTimer();
   }
 
   function show(next: number, focus = false) {
@@ -154,14 +173,12 @@ function setupFunnel(root: HTMLElement) {
     lead.textContent = frame.dataset.lead ?? '';
     caption.replaceChildren(lead, frame.dataset.caption ?? '');
     if (focus) tabs[index]!.focus();
+    schedule();
   }
 
   const takeControl = (next: number, focus = false) => { playing = false; sync(); show(next, focus); };
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => takeControl(i));
-    tab.querySelector('.fs-bar i')!.addEventListener('animationend', () => {
-      if (i === index && playing) show(index + 1);
-    });
   });
   root.querySelector('[role=tablist]')!.addEventListener('keydown', event => {
     const key = (event as KeyboardEvent).key;
@@ -173,16 +190,23 @@ function setupFunnel(root: HTMLElement) {
   root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(index + 1));
   play.addEventListener('click', () => {
     playing = !playing;
-    if (playing) restartBar();
+    if (playing) {
+      restart(frames[index]!, 'is-active');
+      restartBar();
+    }
     sync();
   });
-  root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovering = true; sync(); } });
-  root.addEventListener('pointerleave', () => { hovering = false; sync(); });
   if (!visible) {
     new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+      const nextVisible = entries.some(entry => entry.isIntersecting);
+      if (nextVisible === visible) return;
+      visible = nextVisible;
+      if (visible && playing) {
+        restart(frames[index]!, 'is-active');
+        restartBar();
+      }
       sync();
-    }, { threshold: 0.35 }).observe(root);
+    }, { threshold: 0.1 }).observe(root);
   }
   show(0);
   sync();
