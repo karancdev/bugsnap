@@ -6,7 +6,7 @@ form.onsubmit = async event => {
   button.disabled = true;
   status.textContent = 'Signing in…';
   try {
-    const response = await fetch('/api/session', {
+    const response = await fetch('/api/auth/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: new FormData(form).get('password') }),
     });

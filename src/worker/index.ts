@@ -1,5 +1,6 @@
 import { httpServerHandler } from 'cloudflare:node';
-import { d1Storage, type D1 } from '../server/d1-storage.js';
+import { d1SessionRevocations, d1Storage, type D1 } from '../server/d1-storage.js';
+import { localDemoMode } from '../server/demo.js';
 import { createBugSnapServer } from '../server/server.js';
 
 interface Env {
@@ -22,13 +23,14 @@ export default {
     }
     let handler = handlers.get(env.DB);
     if (!handler) {
-      const demoMode = env.BUGSNAP_DEMO_MODE === 'true';
+      const demoMode = localDemoMode(env.BUGSNAP_DEMO_MODE === 'true', env.BUGSNAP_PUBLIC_ORIGIN);
       handler = (async () => {
         const store = d1Storage(env.DB);
         if (demoMode) await env.DB.prepare('INSERT OR IGNORE INTO projects VALUES (?, ?)')
           .bind('demo', JSON.stringify({ projectKey: 'demo', name: 'Demo inbox', hideBadge: false })).run();
         return httpServerHandler(createBugSnapServer({
           store, assets: '', edge: true, publicOrigin: origin,
+          revocations: d1SessionRevocations(env.DB),
           adminKey: env.BUGSNAP_ADMIN_KEY || env.ADMIN_PASSWORD, demoMode,
           freeCap: Number(env.BUGSNAP_FREE_REPORT_CAP ?? 25), ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
           loadAsset: async file => {

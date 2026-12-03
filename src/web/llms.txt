@@ -13,5 +13,6 @@ BugSnap does not record sessions, collect network logs, or sync issues.
 - [Owner inbox](/dashboard)
 
 Free launch plan: $0/month, one project, 25 reports/month, BugSnap badge.
-Pro launch plan: $19/month flat, unlimited projects and reports, webhook alerts,
-and badge removal. Checkout is not available yet.
+Pro launch plan: $19/month flat, unlimited projects and reports and badge
+removal. Webhook alerts (including Slack and Discord) are available only on
+self-hosted Node, not Cloudflare Workers. Checkout is not available yet.

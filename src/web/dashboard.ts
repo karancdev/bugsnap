@@ -174,7 +174,7 @@ project.onchange = () => { selected = undefined; offset = 0; showSettings(); act
 filter.onchange = () => { offset = 0; act(refresh); };
 previous.onclick = () => { offset = Math.max(0, offset - limit); act(refresh); };
 next.onclick = () => { offset += limit; act(refresh); };
-get('logout').onclick = () => act(async () => { await api('/api/session', 'DELETE'); location.reload(); });
+get('logout').onclick = () => act(async () => { await api('/api/auth/logout', 'POST'); location.reload(); });
 get('refresh').onclick = () => act(refresh);
 get('copy-snippet').onclick = () => act(() => copy(snippet.textContent ?? '', 'Embed snippet copied.'));
 get('clear-webhook').onclick = () => act(() => saveWebhook(null));

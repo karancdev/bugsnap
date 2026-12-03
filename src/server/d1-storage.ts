@@ -1,4 +1,5 @@
 import type { Project, Report, ReportSummary, Status } from '../shared/model.js';
+import { sessionTime, type SessionRevocations } from './session.js';
 import type { Storage } from './storage.js';
 
 type Result<T> = { results: T[]; meta: { changes: number } };
@@ -11,6 +12,24 @@ interface Statement {
 export interface D1 {
   prepare(sql: string): Statement;
   batch<T>(statements: Statement[]): Promise<Result<T>[]>;
+}
+
+export function d1SessionRevocations(db: D1): SessionRevocations {
+  return {
+    async revoke({ sid, expiresAt }) {
+      const now = sessionTime();
+      if (expiresAt <= now) return;
+      await db.batch([
+        db.prepare('DELETE FROM revoked_sessions WHERE expires_at <= ?').bind(now),
+        db.prepare('INSERT OR IGNORE INTO revoked_sessions (sid, expires_at) VALUES (?, ?)').bind(sid, expiresAt),
+      ]);
+    },
+    async isRevoked(sid) {
+      const row = await db.prepare('SELECT 1 FROM revoked_sessions WHERE sid = ? AND expires_at > ?')
+        .bind(sid, sessionTime()).first();
+      return row !== null;
+    },
+  };
 }
 type Row = { data: string; status: Status; screenshot: string | null };
 const decode = ({ data, status, screenshot }: Row): Report => {

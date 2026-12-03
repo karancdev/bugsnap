@@ -12,10 +12,13 @@ html_handling = "none"
 not_found_handling = "none"
 
 [vars]
+# Local default only. Before deploying, set this to the route's https:// origin.
+# Before deploying, set BUGSNAP_ADMIN_KEY as a Worker secret, not in [vars].
 BUGSNAP_PUBLIC_ORIGIN = "http://localhost:8787"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "bugsnap"
+# Replace this placeholder with the real D1 database ID before deploying.
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
