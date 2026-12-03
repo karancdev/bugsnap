@@ -1,18 +1,20 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { Project, Report, Status } from '../shared/model.js';
+import type { Project, Report, ReportPage, Status } from '../shared/model.js';
 
 export interface Storage {
   listProjects(): Promise<Project[]>;
   getProject(key: string): Promise<Project | undefined>;
   putProject(project: Project): Promise<void>;
   listReports(key: string, status?: Status): Promise<Report[]>;
-  addReport(report: Report): Promise<void>;
+  pageReports(key: string, status: Status | undefined, limit: number, offset: number): Promise<ReportPage>;
+  getReport(id: string): Promise<Report | undefined>;
+  addReport(report: Report, monthlyCap?: number): Promise<boolean>;
   setStatus(id: string, status: Status): Promise<Report | undefined>;
   deleteReport(id: string): Promise<boolean>;
 }
 
-type Data = { projects: Project[]; reports: Report[] };
+type Data = { projects: Project[]; reports: Report[]; usage?: Record<string, number> };
 
 export async function openStorage(file?: string): Promise<Storage> {
   let data: Data = { projects: [], reports: [] };
@@ -45,7 +47,23 @@ export async function openStorage(file?: string): Promise<Storage> {
       else next.projects[index] = project;
     }); },
     async listReports(key, status) { return data.reports.filter(r => r.projectKey === key && (!status || r.status === status)).reverse(); },
-    addReport(report) { return write(next => { next.reports.push(report); }); },
+    async getReport(id) { return data.reports.find(r => r.id === id); },
+    async pageReports(key, status, limit, offset) {
+      const reports = data.reports.filter(r => r.projectKey === key && (!status || r.status === status)).reverse();
+      return { total: reports.length, limit, offset, items: reports.slice(offset, offset + limit).map(
+        ({ id, description, category, status, createdAt, context }) => ({ id, description, category, status, createdAt, hasScreenshot: Boolean(context.screenshot) }),
+      ) };
+    },
+    addReport(report, monthlyCap) { return write(next => {
+      const month = report.createdAt.slice(0, 7);
+      const key = `${report.projectKey}:${month}`;
+      const usage = next.usage ??= {};
+      const count = usage[key] ?? next.reports.filter(r => r.projectKey === report.projectKey && r.createdAt.startsWith(month)).length;
+      if (monthlyCap !== undefined && count >= monthlyCap) return false;
+      usage[key] = count + 1;
+      next.reports.push(report);
+      return true;
+    }); },
     setStatus(id, status) { return write(next => {
       const report = next.reports.find(r => r.id === id);
       if (report) report.status = status;

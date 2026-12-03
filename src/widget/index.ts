@@ -3,10 +3,12 @@ import { captureErrors } from './errors.js';
 import { snapshot } from './snapshot.js';
 
 const script = document.currentScript;
-if (script instanceof HTMLScriptElement && script.dataset.projectKey && !document.querySelector('[data-bugsnap-widget]')) {
+const marker = 'data-bugsnap-initialized';
+if (script instanceof HTMLScriptElement && script.dataset.projectKey && !document.documentElement.hasAttribute(marker)) {
   const config = script.dataset;
   const endpoint = new URL('/api/reports', new URL(config.apiUrl || script.src, location.href));
   if (/^https?:$/.test(endpoint.protocol)) {
+    document.documentElement.setAttribute(marker, '');
     const errors = captureErrors();
     const mount = () => {
       const host = document.createElement('div');
@@ -46,9 +48,14 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         <label><input type="checkbox" name="includeScreenshot" checked> Include viewport snapshot</label>
         <div class="actions"><button class="primary" type="submit">Send report</button><button type="button">Close</button></div>
         <p role="status" aria-live="polite"></p></form>
-        ${config.hideBadge === 'true' ? '' : '<p class="badge">Powered by BugSnap</p>'}`;
+        <p class="badge">Powered by BugSnap</p>`;
       root.append(style, trigger, dialog);
       document.body.append(host);
+      const settings = new URL(`/api/widget/${encodeURIComponent(config.projectKey!)}`, endpoint);
+      void fetch(settings, { credentials: 'omit', signal: AbortSignal.timeout(5000) })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => { if (data?.hideBadge === true) dialog.querySelector('.badge')?.remove(); })
+        .catch(() => {});
       const form = dialog.querySelector('form')!;
       const preview = dialog.querySelector('pre')!;
       const image = dialog.querySelector('img')!;

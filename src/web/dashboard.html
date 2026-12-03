@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BugSnap inbox</title><link rel="stylesheet" href="/site.css">
+  <meta name="robots" content="noindex">
   <script type="module" src="/dashboard.js"></script>
 </head>
 <body>
   <header class="shell bar"><a class="brand" href="/">BugSnap</a><nav><a href="/">Back to demo</a></nav></header>
   <main class="shell inbox">
     <p class="eyebrow">Local workspace</p><h1>Inbox</h1>
-    <p>Use test data only. This demo has no sign-in.</p>
+    <p>Copy reports as Markdown for your issue tracker or AI coding tool.</p>
+    <button type="button" id="logout">Sign out</button>
     <div class="toolbar">
       <label>Project <select id="project"></select></label>
       <label>Status <select id="filter"><option value="open">Open</option><option value="resolved">Resolved</option><option value="all">All reports</option></select></label>
@@ -17,7 +19,9 @@
     </div>
     <p id="status" role="status" aria-live="polite"></p>
     <div class="workspace">
-      <section class="panel"><h2>Reports</h2><ul id="reports" class="reports"></ul></section>
+      <section class="panel"><h2>Reports</h2><ul id="reports" class="reports"></ul>
+        <div class="toolbar"><button type="button" id="previous" disabled>Previous</button><button type="button" id="next" disabled>Next</button></div>
+      </section>
       <section class="panel" id="detail" aria-label="Report details"></section>
     </div>
     <section class="panel settings">
@@ -27,7 +31,7 @@
         <span id="webhook-state"></span><button>Save webhook</button><button id="clear-webhook" type="button">Remove webhook</button>
       </form>
       <form id="new-project"><label>New project name <input name="name" required maxlength="100"></label>
-        <label><input type="checkbox" name="hideBadge"> Hide badge</label><button>Create project</button>
+        <button>Create project</button>
       </form>
     </section>
   </main>

@@ -1,4 +1,4 @@
-import type { ProjectView, Report } from '../shared/model.js';
+import type { ProjectView, Report, ReportPage } from '../shared/model.js';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const project = get<HTMLSelectElement>('project');
@@ -11,6 +11,11 @@ const webhook = get<HTMLFormElement>('webhook');
 const addProject = get<HTMLFormElement>('new-project');
 let projects: ProjectView[] = [];
 let generation = 0;
+let detailGeneration = 0;
+let offset = 0;
+const limit = 25;
+const previous = get<HTMLButtonElement>('previous');
+const next = get<HTMLButtonElement>('next');
 let selected: string | undefined;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) {
@@ -24,6 +29,7 @@ async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> 
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
   }) });
   if (res.status === 204) return undefined as T;
+  if (res.status === 401) { location.reload(); throw new Error('Sign in again.'); }
   const payload = await res.json();
   if (!res.ok) throw new Error(payload.error ?? 'Request failed.');
   return payload as T;
@@ -90,28 +96,47 @@ function show(report: Report) {
   } else detail.append(element('p', 'No snapshot attached.'));
 }
 
-async function refresh() {
+async function loadReport(id: string, version: number) {
+  const request = ++detailGeneration;
+  selected = id;
+  detail.replaceChildren(element('p', 'Loading report details…'));
+  try {
+    const report = await api<Report>(`/api/reports/${encodeURIComponent(id)}`);
+    if (version === generation && request === detailGeneration) show(report);
+  } catch (error) {
+    if (version === generation && request === detailGeneration) {
+      detail.replaceChildren(element('p', 'Could not load this report.'));
+      throw error;
+    }
+  }
+}
+
+async function refresh(): Promise<void> {
   const version = ++generation;
   const key = project.value;
   if (!key) return;
-  const query = new URLSearchParams({ projectKey: key });
+  const query = new URLSearchParams({ projectKey: key, limit: String(limit), offset: String(offset) });
+  previous.disabled = next.disabled = true;
   if (filter.value !== 'all') query.set('status', filter.value);
   status.textContent = 'Loading reports…';
   list.replaceChildren();
   detail.replaceChildren(element('p', 'Loading report details…'));
-  const reports = await api<Report[]>(`/api/reports?${query}`);
+  const { items: reports, total } = await api<ReportPage>(`/api/reports?${query}`);
   if (version !== generation) return;
+  if (offset > 0 && reports.length === 0) { offset = Math.max(0, Math.floor((total - 1) / limit) * limit); return refresh(); }
   for (const report of reports) {
     const entry = element('li');
-    const row = button(`${report.category.toUpperCase()} · ${report.description.slice(0, 100)}`, async () => show(report));
+    const row = button(`${report.category.toUpperCase()} · ${report.description.slice(0, 100)}${report.hasScreenshot ? ' · snapshot' : ''}`, () => loadReport(report.id, version));
     row.dataset.id = report.id;
     entry.append(row);
     list.append(entry);
   }
-  const first = reports.find(report => report.id === selected) ?? reports[0];
-  if (first) show(first);
-  else { selected = undefined; detail.replaceChildren(element('p', 'No reports match this filter.')); }
-  status.textContent = `${reports.length} ${reports.length === 1 ? 'report' : 'reports'}.`;
+  previous.disabled = offset === 0;
+  next.disabled = offset + reports.length >= total;
+  status.textContent = total ? `${offset + 1}–${offset + reports.length} of ${total} reports.` : '0 reports.';
+  const current = reports.find(report => report.id === selected);
+  if (current) await loadReport(current.id, version);
+  else { selected = undefined; detail.replaceChildren(element('p', total ? 'Select a report to see its details.' : 'No reports match this filter.')); }
 }
 
 function showSettings() {
@@ -129,8 +154,11 @@ async function loadProjects(key?: string) {
     return option;
   }));
   if (key) project.value = key;
+  else if (projects.some(entry => entry.projectKey === 'demo')) project.value = 'demo';
+  offset = 0;
   showSettings();
-  await refresh();
+  if (project.value) await refresh();
+  else detail.replaceChildren(element('p', 'Create a project to start collecting reports.'));
 }
 
 async function saveWebhook(value: string | null) {
@@ -142,8 +170,11 @@ async function saveWebhook(value: string | null) {
   status.textContent = value ? 'Webhook saved.' : 'Webhook removed.';
 }
 
-project.onchange = () => { selected = undefined; showSettings(); act(refresh); };
-filter.onchange = () => act(refresh);
+project.onchange = () => { selected = undefined; offset = 0; showSettings(); act(refresh); };
+filter.onchange = () => { offset = 0; act(refresh); };
+previous.onclick = () => { offset = Math.max(0, offset - limit); act(refresh); };
+next.onclick = () => { offset += limit; act(refresh); };
+get('logout').onclick = () => act(async () => { await api('/api/session', 'DELETE'); location.reload(); });
 get('refresh').onclick = () => act(refresh);
 get('copy-snippet').onclick = () => act(() => copy(snippet.textContent ?? '', 'Embed snippet copied.'));
 get('clear-webhook').onclick = () => act(() => saveWebhook(null));
@@ -156,7 +187,7 @@ addProject.onsubmit = event => {
   event.preventDefault();
   const values = new FormData(addProject);
   act(async () => {
-    const created = await api<ProjectView>('/api/projects', 'POST', { name: values.get('name'), hideBadge: values.has('hideBadge') });
+    const created = await api<ProjectView>('/api/projects', 'POST', { name: values.get('name') });
     addProject.reset();
     await loadProjects(created.projectKey);
   });

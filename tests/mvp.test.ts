@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
+import { createServer, get as httpGet } from 'node:http';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -101,7 +101,7 @@ describe('HTTP API', () => {
   beforeAll(async () => {
     const store = await openStorage();
     await store.putProject({ projectKey: 'demo', name: 'Demo', hideBadge: false });
-    server = createBugSnapServer({ store, assets: resolve('dist') }).listen(0, '127.0.0.1');
+    server = createBugSnapServer({ store, assets: resolve('dist'), demoMode: true, ipLimit: 8 }).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('No port');
@@ -114,7 +114,8 @@ describe('HTTP API', () => {
     const create = await request('/api/projects', 'POST', { name: 'Test project', hideBadge: true });
     expect(create.status).toBe(201);
     const project = await create.json();
-    expect(project.snippet).toContain(`src="${origin}/widget.js" data-project-key="${project.projectKey}" data-hide-badge="true"`);
+    expect(project.snippet).toContain(`src="${origin}/widget.js" data-project-key="${project.projectKey}" defer`);
+    expect(await (await request(`/api/widget/${project.projectKey}`)).json()).toEqual({ hideBadge: false });
     expect(await (await request('/api/projects')).json()).toContainEqual(project);
     const key = project.projectKey;
     const get = `/api/reports?projectKey=${key}`;
@@ -122,11 +123,11 @@ describe('HTTP API', () => {
     expect(filed.status).toBe(201);
     const { id } = await filed.json();
     const path = `/api/reports/${id}`;
-    expect(await (await request(`${get}&status=open`)).json()).toMatchObject([{ id, description: sample.description }]);
-    expect(await (await request('/api/reports?projectKey=demo')).json()).toEqual([]);
+    expect(await (await request(`${get}&status=open`)).json()).toMatchObject({ total: 1, items: [{ id, description: sample.description }] });
+    expect(await (await request('/api/reports?projectKey=demo')).json()).toMatchObject({ total: 0, items: [] });
     expect((await request(path, 'PATCH', { status: 'resolved' })).status).toBe(200);
-    expect(await (await request(`${get}&status=open`)).json()).toEqual([]);
-    expect(await (await request(`${get}&status=resolved`)).json()).toMatchObject([{ id }]);
+    expect(await (await request(`${get}&status=open`)).json()).toMatchObject({ total: 0 });
+    expect(await (await request(`${get}&status=resolved`)).json()).toMatchObject({ total: 1, items: [{ id }] });
     expect((await request(path, 'PATCH', { status: 'open' })).status).toBe(200);
     expect((await request(path, 'DELETE')).status).toBe(204);
     expect((await request(path, 'DELETE')).status).toBe(404);
@@ -159,6 +160,78 @@ describe('HTTP API', () => {
     expect((await request('/api/projects/demo', 'PATCH', { webhookUrl: 'https://localhost/hook' })).status).toBe(400);
     expect((await request('/api/projects/demo', 'PATCH', { webhookUrl: null })).status).toBe(200);
   });
+
+  it('rejects a foreign Host and returns an Allow header for known paths', async () => {
+    const code = await new Promise<number | undefined>((resolve, reject) => {
+      httpGet(`${origin}/api/health`, { headers: { Host: 'foreign.example' } }, response => {
+        response.resume();
+        resolve(response.statusCode);
+      }).on('error', reject);
+    });
+    expect(code).toBe(400);
+    const response = await request('/api/health', 'POST');
+    expect(response.status).toBe(405);
+    expect(response.headers.get('allow')).toBe('GET');
+    expect((await request('/api/not-real', 'POST')).status).toBe(404);
+  });
+
+  it('paginates summaries without snapshot bytes and loads a valid JPEG on demand', async () => {
+    // Single-pixel JPEG fixture.
+    const jpeg = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9oADAMBAAIAAwAAABD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/EB//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/EB//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/EB//2Q==';
+    const screenshot = `data:image/jpeg;base64,${jpeg}`;
+    const filed = await request('/api/reports', 'POST', { ...sample, context: { ...sample.context, screenshot } });
+    expect(filed.status).toBe(201);
+    const { id } = await filed.json();
+    const url = '/api/reports?projectKey=demo&limit=1';
+    const page = await (await request(url)).json();
+    expect(page).toMatchObject({ total: 2, limit: 1, offset: 0, items: [{ id, hasScreenshot: true }] });
+    expect(JSON.stringify(page)).not.toContain(jpeg);
+    expect(await (await request(`${url}&offset=1`)).json()).toMatchObject({ total: 2, offset: 1, items: [{ hasScreenshot: false }] });
+    expect(await (await request(`/api/reports/${id}`)).json()).toMatchObject({ context: { screenshot } });
+    expect((await request('/api/reports?projectKey=demo&limit=101')).status).toBe(400);
+  });
+
+  it('returns 429 after the per-IP submission limit', async () => {
+    const responses = await Promise.all(Array.from({ length: 9 }, () => request('/api/reports', 'POST', sample)));
+    expect(responses.some(response => response.status === 429 && response.headers.has('retry-after'))).toBe(true);
+  });
+
+  it('serves product facts as plain UTF-8 text', async () => {
+    const response = await request('/llms.txt');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toContain('Copy as Markdown');
+  });
+});
+
+it('guards owner routes, signs in with a protected cookie, and clears it on logout', async () => {
+  const store = await openStorage();
+  const server = createBugSnapServer({ store, assets: resolve('dist'), adminKey: 'synthetic-test-password' }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  const request = (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${address.port}${path}`, init);
+  try {
+    expect((await request('/api/projects')).status).toBe(401);
+    expect((await request('/api/reports?projectKey=demo')).status).toBe(401);
+    const login = await request('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'synthetic-test-password' }) });
+    expect(login.status).toBe(204);
+    expect(login.headers.get('set-cookie')).toMatch(/HttpOnly; SameSite=Strict/);
+    const cookie = login.headers.get('set-cookie')!.split(';')[0]!;
+    expect((await request('/api/projects', { headers: { Cookie: cookie } })).status).toBe(200);
+    expect((await request('/api/projects', { headers: { Cookie: `${cookie}x` } })).status).toBe(401);
+    const logout = await request('/api/session', { method: 'DELETE', headers: { Cookie: cookie } });
+    expect(logout.headers.get('set-cookie')).toContain('Max-Age=0');
+  } finally { await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done())); }
+});
+
+it('enforces monthly limits atomically even if reports are deleted', async () => {
+  const store = await openStorage();
+  const report = { ...reportInput(sample), id: 'a', status: 'open' as const, createdAt: sample.context.capturedAt };
+  expect(await Promise.all([store.addReport(report, 1), store.addReport({ ...report, id: 'b' }, 1)])).toEqual([true, false]);
+  await store.deleteReport('a');
+  expect(await store.addReport({ ...report, id: 'c' }, 1)).toBe(false);
+  expect(await store.addReport({ ...report, id: 'd', createdAt: '2027-01-01T00:00:00.000Z' }, 1)).toBe(true);
 });
 
 it('persists concurrent writes and status changes across reopen', async () => {
@@ -182,6 +255,25 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   expect(Buffer.byteLength(widget)).toBeLessThan(20_000);
   expect(widget).toContain('attachShadow');
   expect(() => new Script(widget)).not.toThrow();
+  class FakeScript { dataset = { projectKey: 'demo' }; src = 'https://example.test/widget.js'; }
+  const attributes = new Set<string>();
+  let mounts = 0;
+  const scope = {
+    HTMLScriptElement: FakeScript, URL, location: { href: 'https://example.test/' },
+    console: { error() {} }, window: { addEventListener() {} },
+    document: { currentScript: new FakeScript(), documentElement: {
+      hasAttribute: (name: string) => attributes.has(name), setAttribute: (name: string) => attributes.add(name),
+    }, addEventListener: () => { mounts++; } },
+  };
+  const script = new Script(widget);
+  script.runInNewContext(scope);
+  const wrapped = scope.console.error;
+  script.runInNewContext(scope);
+  expect(mounts).toBe(1);
+  expect(scope.console.error).toBe(wrapped);
   const html = await readFile('dist/index.html', 'utf8');
   expect(html).toContain('<script src="/widget.js" data-project-key="demo" defer></script>');
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
+  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication']);
+  expect(await readFile('dist/llms.txt', 'utf8')).toContain('Copy as Markdown');
 });

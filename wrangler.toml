@@ -1,0 +1,21 @@
+name = "bugsnap"
+main = "src/worker/index.ts"
+compatibility_date = "2026-12-03"
+compatibility_flags = ["nodejs_compat", "enable_nodejs_http_server_modules"]
+workers_dev = false
+
+[assets]
+directory = "./dist/worker-assets"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+[vars]
+BUGSNAP_PUBLIC_ORIGIN = "http://localhost:8787"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bugsnap"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

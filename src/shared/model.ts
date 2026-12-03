@@ -29,8 +29,11 @@ export interface Project {
   projectKey: string;
   name: string;
   hideBadge: boolean;
+  plan?: 'free' | 'pro';
   webhookUrl?: string;
 }
+export type ReportSummary = Pick<Report, 'id' | 'description' | 'category' | 'status' | 'createdAt'> & { hasScreenshot: boolean };
+export type ReportPage = { items: ReportSummary[]; total: number; limit: number; offset: number };
 export interface ProjectView extends Omit<Project, 'webhookUrl'> {
   webhookConfigured: boolean;
   snippet: string;
