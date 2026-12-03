@@ -100,62 +100,58 @@ for (const node of originSnippets) {
   }
 }
 
-const funnel = document.querySelector<HTMLElement>('#funnel');
-if (funnel) setupFunnel(funnel);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll<HTMLElement>('#funnel .player').forEach(setupPlayer);
 
-function setupFunnel(root: HTMLElement) {
-  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-  const beats = tabs.map((_, i) => [...root.querySelectorAll<HTMLElement>(`.frame[data-beat="${i + 1}"]`)]);
-  const duo = root.querySelector<HTMLElement>('#funnel-duo')!;
-  const panels = { visitor: root.querySelector<HTMLElement>('.panel-visitor')!, owner: root.querySelector<HTMLElement>('.panel-owner')! };
-  const caption = root.querySelector<HTMLElement>('#funnel-caption')!;
-  const url = root.querySelector<HTMLElement>('#stage-url')!;
-  const play = root.querySelector<HTMLButtonElement>('#funnel-play')!;
+// Each card is its own carousel: timer, progress bar, caption and controls never touch the other card.
+function setupPlayer(root: HTMLElement) {
+  const frames = [...root.querySelectorAll<HTMLElement>('.frame')];
+  const caps = [...root.querySelectorAll<HTMLElement>('.frame-caption')];
+  const capsBox = root.querySelector<HTMLElement>('.player-caps')!;
+  const capHtml = caps.map(cap => cap.innerHTML);
+  const count = root.querySelector<HTMLElement>('.player-count')!;
+  const url = root.querySelector<HTMLElement>('[data-url]');
+  const bar = root.querySelector<HTMLElement>('.player-progress i')!;
+  const play = root.querySelector<HTMLButtonElement>('[data-act=play]')!;
   const playLabel = play.querySelector<HTMLElement>('.play-label')!;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const side = root.classList.contains('panel-visitor') ? 'Visitor side' : 'Your side';
   let index = 0;
   let playing = !reduceMotion;
   let visible = !('IntersectionObserver' in window);
   let timer: number | undefined;
 
   const stepMs = (i: number) => {
-    const raw = tabs[i]?.style.getPropertyValue('--dur') || '3.6s';
-    const sec = Number.parseFloat(raw);
-    return Number.isFinite(sec) && sec > 0 ? Math.round(sec * 1000) : 3600;
+    const sec = Number.parseFloat(frames[i]?.dataset.dur ?? '');
+    return Number.isFinite(sec) && sec > 0 ? Math.round(sec * 1000) : 4000;
   };
   const clearTimer = () => {
     if (timer !== undefined) { window.clearTimeout(timer); timer = undefined; }
   };
-  const restart = (node: Element, className: string) => {
-    node.classList.remove(className);
-    void (node as HTMLElement).offsetWidth;
-    node.classList.add(className);
-  };
-  const restartBar = () => {
-    const bar = tabs[index]!.querySelector('.fs-bar i') as HTMLElement;
+  const restartBeat = () => {
+    const frame = frames[index]!;
+    frame.classList.remove('is-active');
     bar.style.animation = 'none';
-    void bar.offsetWidth;
+    void frame.offsetWidth;
+    frame.classList.add('is-active');
     bar.style.animation = '';
   };
-  const restartBeat = () => beats[index]!.forEach(frame => restart(frame, 'is-active'));
 
-  // Point each demo cursor at its targets using layout offsets, which ignore the entrance transforms still running.
-  function aim(frames: HTMLElement[]) {
-    for (const frame of frames) {
-      const cursor = frame.querySelector<HTMLElement>('.demo-cursor');
-      if (!cursor) continue;
-      for (const n of ['1', '2']) {
-        const target = frame.querySelector<HTMLElement>(cursor.dataset[`t${n}`] ?? '');
-        if (!target) continue;
-        let x = target.offsetWidth / 2;
-        let y = target.offsetHeight / 2;
-        for (let node: HTMLElement | null = target; node && node !== frame; node = node.offsetParent as HTMLElement | null) {
-          x += node.offsetLeft;
-          y += node.offsetTop;
-        }
-        cursor.style.setProperty(`--x${n}`, `${Math.round(x)}px`);
-        cursor.style.setProperty(`--y${n}`, `${Math.round(y)}px`);
+  // Point the demo cursor at its targets using layout offsets, which ignore the entrance transforms still running.
+  function aim() {
+    const frame = frames[index]!;
+    const cursor = frame.querySelector<HTMLElement>('.demo-cursor');
+    if (!cursor) return;
+    for (const n of ['1', '2']) {
+      const target = frame.querySelector<HTMLElement>(cursor.dataset[`t${n}`] ?? '');
+      if (!target) continue;
+      let x = target.offsetWidth / 2;
+      let y = target.offsetHeight / 2;
+      for (let node: HTMLElement | null = target; node && node !== frame; node = node.offsetParent as HTMLElement | null) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
       }
+      cursor.style.setProperty(`--x${n}`, `${Math.round(x)}px`);
+      cursor.style.setProperty(`--y${n}`, `${Math.round(y)}px`);
     }
   }
 
@@ -172,61 +168,41 @@ function setupFunnel(root: HTMLElement) {
     root.classList.toggle('is-stopped', !playing);
     root.classList.toggle('is-running', running);
     play.setAttribute('aria-pressed', String(playing));
-    play.setAttribute('aria-label', playing ? 'Auto-play on. Pause walkthrough' : 'Manual mode. Resume auto-play');
+    play.setAttribute('aria-label', playing ? `${side} auto-play on. Pause` : `${side} manual mode. Resume auto-play`);
     playLabel.textContent = playing ? 'Auto-play' : 'Manual';
+    capsBox.setAttribute('aria-live', playing ? 'off' : 'polite');
     if (running) schedule();
     else clearTimer();
   }
 
-  function show(next: number, focus = false) {
-    index = (next + tabs.length) % tabs.length;
-    tabs.forEach((tab, i) => {
-      const active = i === index;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      tab.classList.toggle('is-done', i < index);
-      for (const frame of beats[i]!) {
-        frame.inert = !active;
-        if (!active) frame.classList.remove('is-active');
-      }
+  function show(next: number) {
+    index = (next + frames.length) % frames.length;
+    frames.forEach((frame, i) => {
+      frame.inert = i !== index;
+      if (i !== index) frame.classList.remove('is-active');
     });
-    const tab = tabs[index]!;
-    aim(beats[index]!);
+    caps.forEach((cap, i) => {
+      cap.classList.toggle('is-on', i === index);
+      if (i === index) cap.innerHTML = capHtml[i]!;
+    });
+    count.textContent = `${index + 1} / ${frames.length}`;
+    root.style.setProperty('--dur', `${stepMs(index)}ms`);
+    if (url && frames[index]!.dataset.url) url.textContent = frames[index]!.dataset.url!;
+    aim();
     restartBeat();
-    restartBar();
-    duo.setAttribute('aria-labelledby', tab.id);
-    panels.visitor.classList.toggle('is-lead', tab.dataset.side === 'visitor');
-    panels.owner.classList.toggle('is-lead', tab.dataset.side !== 'visitor');
-    url.textContent = tab.dataset.ourl ?? '';
-    const lead = document.createElement('b');
-    lead.textContent = tab.dataset.lead ?? '';
-    caption.replaceChildren(lead, tab.dataset.caption ?? '');
-    if (focus) tab.focus();
     schedule();
   }
 
-  const takeControl = (next: number, focus = false) => { playing = false; sync(); show(next, focus); };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => takeControl(i));
-  });
-  root.querySelector('[role=tablist]')!.addEventListener('keydown', event => {
-    const key = (event as KeyboardEvent).key;
-    const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
-    if (key === 'Home' || key === 'End') { event.preventDefault(); takeControl(key === 'Home' ? 0 : tabs.length - 1, true); }
-    else if (step) { event.preventDefault(); takeControl(index + step, true); }
-  });
-  root.querySelector('#funnel-prev')!.addEventListener('click', () => takeControl(index - 1));
-  root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(index + 1));
+  const takeControl = (next: number) => { playing = false; sync(); show(next); };
+  root.querySelector('[data-act=prev]')!.addEventListener('click', () => takeControl(index - 1));
+  root.querySelector('[data-act=next]')!.addEventListener('click', () => takeControl(index + 1));
   play.addEventListener('click', () => {
     playing = !playing;
-    if (playing) {
-      restartBeat();
-      restartBar();
-    }
+    if (playing) restartBeat();
     sync();
   });
   let aimFrame = 0;
-  const reaim = () => { cancelAnimationFrame(aimFrame); aimFrame = requestAnimationFrame(() => aim(beats[index]!)); };
+  const reaim = () => { cancelAnimationFrame(aimFrame); aimFrame = requestAnimationFrame(aim); };
   addEventListener('resize', reaim);
   addEventListener('load', reaim);
   if (!visible) {
@@ -234,10 +210,7 @@ function setupFunnel(root: HTMLElement) {
       const nextVisible = entries.some(entry => entry.isIntersecting);
       if (nextVisible === visible) return;
       visible = nextVisible;
-      if (visible && playing) {
-        restartBeat();
-        restartBar();
-      }
+      if (visible && playing) restartBeat();
       sync();
     }, { threshold: 0.1 }).observe(root);
   }
@@ -249,13 +222,14 @@ const funnelPrompt = document.querySelector<HTMLElement>('#funnel-prompt');
 const funnelCopy = document.querySelector<HTMLButtonElement>('#funnel-copy');
 const funnelMd = document.querySelector<HTMLElement>('#funnel-md');
 const funnelMdCopy = document.querySelector<HTMLButtonElement>('#funnel-md-copy');
-const funnelCaption = document.querySelector<HTMLElement>('#funnel-caption');
-if (funnelSnippet && funnelCopy && funnelCaption) {
+// Copy feedback replaces the owner card's visible caption; the next step restores it.
+const ownerCaption = () => document.querySelector<HTMLElement>('#funnel .panel-owner .frame-caption.is-on')!;
+if (funnelSnippet && funnelCopy) {
   const prompt = () => `${funnelPrompt?.textContent?.trim() ?? ''}\n\n${funnelSnippet.textContent?.trim() ?? ''}`;
-  funnelCopy.onclick = () => void copy(prompt(), funnelCaption, 'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable.', funnelCopy);
+  funnelCopy.onclick = () => void copy(prompt(), ownerCaption(), 'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable.', funnelCopy);
 }
-if (funnelMd && funnelMdCopy && funnelCaption) {
-  funnelMdCopy.onclick = () => void copy(funnelMd.textContent ?? '', funnelCaption, 'Example Markdown copied.', funnelMdCopy);
+if (funnelMd && funnelMdCopy) {
+  funnelMdCopy.onclick = () => void copy(funnelMd.textContent ?? '', ownerCaption(), 'Example Markdown copied.', funnelMdCopy);
 }
 
 const simulate = document.querySelector<HTMLButtonElement>('#simulate-bug');
