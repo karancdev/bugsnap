@@ -1,7 +1,7 @@
 import { categories, type Context } from '../shared/model.js';
 import { captureErrors } from './errors.js';
 import { snapshot } from './snapshot.js';
-import { triggerMode, triggerView } from './trigger.js';
+import { noteError, triggerMode, triggerView } from './trigger.js';
 
 const script = document.currentScript;
 const marker = 'data-bugsnap-initialized';
@@ -13,7 +13,7 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
     const mode = triggerMode(config.trigger);
     const state = { errored: false, dismissed: false, submitted: false };
     let render = () => {};
-    const errors = captureErrors(() => { state.errored = true; render(); });
+    const errors = captureErrors(rage => { noteError(state, rage); render(); }, endpoint);
     const mount = () => {
       const host = document.createElement('div');
       host.dataset.bugsnapWidget = '';

@@ -358,18 +358,20 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   class FakeScript { dataset = { projectKey: 'demo' }; src = 'https://example.test/widget.js'; }
   const attributes = new Set<string>();
   let mounts = 0;
+  let clickWatchers = 0;
   const scope = {
     HTMLScriptElement: FakeScript, URL, location: { href: 'https://example.test/' },
     console: { error() {} }, window: { addEventListener() {} },
     document: { currentScript: new FakeScript(), documentElement: {
       hasAttribute: (name: string) => attributes.has(name), setAttribute: (name: string) => attributes.add(name),
-    }, addEventListener: () => { mounts++; } },
+    }, addEventListener: (type: string) => { if (type === 'DOMContentLoaded') mounts++; if (type === 'pointerdown') clickWatchers++; } },
   };
   const script = new Script(widget);
   script.runInNewContext(scope);
   const wrapped = scope.console.error;
   script.runInNewContext(scope);
   expect(mounts).toBe(1);
+  expect(clickWatchers).toBe(1);
   expect(scope.console.error).toBe(wrapped);
   const html = await readFile('dist/index.html', 'utf8');
   expect(html).toContain('<script src="/widget.js" data-project-key="demo" defer></script>');

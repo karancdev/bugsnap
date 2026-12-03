@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiPrompt, embedSnippet, triggerModes } from '../src/shared/embed.js';
 import { captureErrors } from '../src/widget/errors.js';
-import { triggerMode, triggerView } from '../src/widget/trigger.js';
+import { noteError, triggerMode, triggerView } from '../src/widget/trigger.js';
 
 const base = '<script src="https://bugsnap.example/widget.js" data-project-key="bs_demo" defer></script>';
 const fresh = { errored: false, dismissed: false, submitted: false };
@@ -78,5 +78,120 @@ describe('error capture', () => {
     const buffer = captureErrors(() => { throw new Error('ui broke'); });
     expect(() => console.error('first')).not.toThrow();
     expect(buffer.read()).toEqual(['first']);
+  });
+});
+
+describe('dead-click and network failure detection', () => {
+  const original = console.error;
+  afterEach(() => { console.error = original; vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  type Fake = { tagName: string; textContent: string; attrs?: Record<string, string>; widget?: boolean; clickable?: boolean };
+  const element = ({ tagName, textContent, attrs = {}, widget = false, clickable = true }: Fake) => {
+    const el = {
+      tagName, textContent, getAttribute: (name: string) => attrs[name] ?? null,
+      closest: (selector: string) => selector === '[data-bugsnap-widget]' ? (widget ? el : null) : (clickable ? el : null),
+    };
+    return el;
+  };
+  function setup(nativeFetch?: (...args: unknown[]) => Promise<unknown>, endpoint?: URL) {
+    let pointerdown: ((event: unknown) => void) | undefined;
+    let under: unknown[] = [];
+    vi.stubGlobal('window', { addEventListener() {}, ...(nativeFetch && { fetch: nativeFetch }) });
+    vi.stubGlobal('document', {
+      addEventListener: (type: string, listener: (event: unknown) => void, capture: boolean) => { if (type === 'pointerdown' && capture) pointerdown = listener; },
+      elementsFromPoint: () => under,
+    });
+    vi.stubGlobal('location', { href: 'https://shop.example/checkout?coupon=SECRET' });
+    console.error = () => {};
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const onError = vi.fn();
+    const buffer = captureErrors(onError, endpoint);
+    const click = (x: number, y: number, target: unknown, after = 100) => {
+      now += after;
+      under = [target];
+      pointerdown!({ clientX: x, clientY: y, target });
+    };
+    return { buffer, onError, click, window: globalThis.window as unknown as { fetch: typeof fetch } };
+  }
+  const button = element({ tagName: 'BUTTON', textContent: '  Pay   $48.00 now, please, this label is long ok  ', attrs: { disabled: '' } });
+
+  it('reports 3 quick clicks on one spot, even on a disabled button, with a 5 s cooldown', () => {
+    const { buffer, onError, click } = setup();
+    click(100, 100, button);
+    click(110, 95, button);
+    expect(onError).not.toHaveBeenCalled();
+    click(120, 110, button);
+    expect(onError).toHaveBeenCalledExactlyOnceWith(true);
+    expect(buffer.read()).toEqual(['Dead/rage click detected (3x on button "Pay $48.00 now, please, this label is lo")']);
+    for (let i = 0; i < 6; i++) click(100, 100, button, 300);
+    expect(onError).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 3; i++) click(100, 100, button, 2000);
+    click(100, 100, button);
+    click(100, 100, button);
+    expect(onError).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores slow clicks, far-apart clicks, text-only clicks, and clicks inside the widget', () => {
+    const { onError, click } = setup();
+    for (let i = 0; i < 4; i++) click(100, 100, button, 800);
+    for (let i = 0; i < 4; i++) click(100 + i * 50, 100, button, i === 0 ? 2000 : 100);
+    const paragraph = element({ tagName: 'P', textContent: 'Some text', clickable: false });
+    for (let i = 0; i < 3; i++) click(400, 400, paragraph, 2000 * (i === 0 ? 1 : 0) + 100);
+    const widget = element({ tagName: 'DIV', textContent: '', widget: true });
+    for (let i = 0; i < 3; i++) click(600, 600, widget, i === 0 ? 2000 : 100);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('labels inputs by aria-label only, never by their value', () => {
+    const { buffer, click } = setup();
+    const input = element({ tagName: 'INPUT', textContent: 'hunter2', attrs: { 'aria-label': 'Apply coupon' } });
+    for (let i = 0; i < 3; i++) click(50, 50, input);
+    expect(buffer.read()).toEqual(['Dead/rage click detected (3x on input "Apply coupon")']);
+  });
+
+  it('reports 5xx responses and network failures without query strings, and keeps fetch semantics', async () => {
+    const failure = new TypeError('Failed to fetch');
+    const response = { status: 503 };
+    const native = vi.fn(async (input: unknown) => {
+      if (String(input).includes('offline')) throw failure;
+      return String(input).includes('/ok') ? { status: 200 } : response;
+    });
+    const { buffer, onError, window } = setup(native);
+    await expect(window.fetch('https://api.example/cart?token=abc#x', { method: 'post' })).resolves.toBe(response);
+    await expect(window.fetch('/offline?session=1')).rejects.toBe(failure);
+    await expect(window.fetch('/ok')).resolves.toEqual({ status: 200 });
+    await Promise.resolve();
+    expect(native).toHaveBeenCalledTimes(3);
+    expect(buffer.read()).toEqual([
+      'Network error: POST https://api.example/cart (HTTP 503)',
+      'Network error: GET https://shop.example/offline (request failed)',
+    ]);
+    expect(onError).toHaveBeenCalledWith(false);
+    expect(buffer.read().join()).not.toMatch(/token|session|SECRET/);
+  });
+
+  it("ignores BugSnap's own report and settings requests and aborted requests", async () => {
+    const abort = Object.assign(new Error('aborted'), { name: 'AbortError' });
+    const native = vi.fn(async (input: unknown) => { if (String(input).includes('abort')) throw abort; return { status: 500 }; });
+    const { onError, window } = setup(native, new URL('https://bugsnap.example/api/reports'));
+    await window.fetch('https://bugsnap.example/api/reports', { method: 'POST' });
+    await window.fetch('https://bugsnap.example/api/widget/key');
+    await expect(window.fetch('https://shop.example/abort')).rejects.toBe(abort);
+    await Promise.resolve();
+    expect(onError).not.toHaveBeenCalled();
+  });
+});
+
+describe('popup re-surfacing', () => {
+  it('brings back a dismissed popup on a rage click, but not on other errors or after a report is sent', () => {
+    const state = { errored: true, dismissed: true, submitted: false };
+    noteError(state, false);
+    expect(triggerView('on-error', state)).toBe('hidden');
+    noteError(state, true);
+    expect(triggerView('on-error', state)).toBe('popup');
+    const sent = { errored: true, dismissed: true, submitted: true };
+    noteError(sent, true);
+    expect(triggerView('on-error', sent)).toBe('hidden');
   });
 });
