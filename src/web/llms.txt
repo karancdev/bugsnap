@@ -1,0 +1,17 @@
+# BugSnap
+> One-line bug report widget for indie SaaS and small agencies.
+
+Visitors submit a description and category with an optional viewport snapshot,
+page URL, browser, viewport size, timestamp, and up to 20 recent console errors.
+An owner reviews reports in the inbox and can resolve or delete them.
+Copy as Markdown exports text for issue trackers and AI coding tools.
+BugSnap does not record sessions, collect network logs, or sync issues.
+
+## Links
+- [Home and install overview](/)
+- [Launch pricing](/#pricing)
+- [Owner inbox](/dashboard)
+
+Free launch plan: $0/month, one project, 25 reports/month, BugSnap badge.
+Pro launch plan: $19/month flat, unlimited projects and reports, webhook alerts,
+and badge removal. Checkout is not available yet.

@@ -2,30 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BugSnap | Better bug reports in one click</title><link rel="stylesheet" href="/site.css">
+  <title>BugSnap | One-line bug reports for indie SaaS</title>
+  <meta name="description" content="Add one script tag to collect bug reports with browser details, console errors and a viewport snapshot. Copy them as Markdown for your AI coding tools.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"/","applicationCategory":"BusinessApplication","operatingSystem":"Web","featureList":["Embeddable bug report widget","Viewport snapshots and recent console errors","Copy as Markdown for AI coding tools"]}]}</script>
+  <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-  <header class="shell bar"><a class="brand" href="/">BugSnap</a><nav><a href="#pricing">Pricing</a> <a href="/dashboard">Demo inbox</a></nav></header>
+  <header class="shell bar"><a class="brand" href="/">BugSnap</a><nav><a href="#pricing">Pricing</a> <a href="/dashboard">Inbox</a></nav></header>
   <main class="shell">
     <section class="hero">
       <p class="eyebrow">Bug reports with context</p>
-      <h1>See what went wrong, without the back-and-forth.</h1>
-      <p class="lead">Add one line to your site. When a visitor reports a bug, BugSnap includes a viewport snapshot, recent errors, and browser details in one inbox.</p>
-      <a class="button" href="/dashboard">Open demo inbox</a>
-      <p>Try <strong>Report Bug</strong> in the corner, then open the inbox. Use fictional details: this demo has no sign-in.</p>
+      <h1>One <code>&lt;script&gt;</code> tag for bug reports with context.</h1>
+      <p class="lead">Visitors click Report Bug and write a short note. BugSnap collects the page URL, browser details, the last 20 errors, and an optional viewport snapshot in one inbox.</p>
+      <a class="button" href="/dashboard">Open inbox</a>
+      <!-- demo-start --><p>Try <strong>Report Bug</strong> in the corner, then open the inbox. Use fictional details: this demo has no sign-in.</p><!-- demo-end -->
     </section>
     <section class="panel" aria-labelledby="install"><h2 id="install">One line to get started</h2>
-      <p>Use the inbox to copy the full script tag for your project. This page uses the demo key:</p>
-      <pre><code>&lt;script src="/widget.js" data-project-key="demo" defer&gt;&lt;/script&gt;</code></pre>
+      <ol><li>Copy the script tag from your inbox and paste it into your site.</li>
+        <li>Visitors pick Bug, UI, or Idea and describe what happened.</li>
+        <li>Review the report in your inbox and copy it as Markdown in one click.</li>
+      </ol>
+      <pre><code>&lt;script src="/widget.js" data-project-key="YOUR_PROJECT_KEY" defer&gt;&lt;/script&gt;</code></pre>
+      <p>The widget is under 20 KB and uses Shadow DOM to keep its styles separate from your site.</p>
+    </section>
+    <section class="panel"><h2>Copy as Markdown for AI coding tools</h2>
+      <p>Paste the description, page URL, viewport, browser, and recent errors into Cursor, Claude Code, Codex, GitHub, or Linear. BugSnap copies text only; it does not sync issues or send reports to AI tools.</p>
     </section>
     <section id="pricing"><h2>Launch pricing</h2>
       <div class="plans">
-        <article class="panel"><h3>Free</h3><p class="price">$0</p><ul><li>1 project</li><li>25 reports per month</li><li>Powered by BugSnap badge</li></ul></article>
+        <article class="panel"><h3>Free</h3><p class="price">$0/mo</p><ul><li>1 project</li><li>25 reports per month</li><li>Inbox and Copy as Markdown</li><li>Powered by BugSnap badge</li></ul></article>
         <article class="panel"><h3>Pro</h3><p class="price">$19/mo flat</p><ul><li>Unlimited projects and reports</li><li>Slack, Discord, and webhook alerts</li><li>Remove the badge</li></ul><p>Checkout is not available yet.</p></article>
       </div>
     </section>
   </main>
-  <footer class="shell">BugSnap · Local demo, no billing</footer>
-  <script src="/widget.js" data-project-key="demo" defer></script>
+  <footer class="shell">BugSnap · No checkout yet · <a href="/llms.txt">Product facts</a></footer>
+  <!-- demo-start --><script src="/widget.js" data-project-key="demo" defer></script><!-- demo-end -->
 </body>
 </html>
