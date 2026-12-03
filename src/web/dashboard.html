@@ -11,9 +11,9 @@
     <div class="shell bar inbox-bar">
       <a class="brand" href="/"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="bg-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bg-mark)"/><path d="M9 12.5V9h3.5m7 0H23v3.5m0 7V23h-3.5m-7 0H9v-3.5m4.2-3.5 2.1 2.1 4.2-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a>
       <div class="toolbar">
-        <label>Project <select id="project"></select></label>
-        <label>Status <select id="filter"><option value="open">Open</option><option value="resolved">Resolved</option><option value="all">All reports</option></select></label>
-        <button class="secondary compact" type="button" id="refresh">Refresh</button>
+        <label class="inbox-control">Project <select id="project"></select></label>
+        <label class="inbox-control">Status <select id="filter"><option value="open">Open</option><option value="resolved">Resolved</option><option value="all">All reports</option></select></label>
+        <button class="secondary compact inbox-control" type="button" id="refresh">Refresh</button>
         <button class="secondary compact" type="button" id="logout">Sign out</button>
       </div>
     </div>
@@ -21,28 +21,60 @@
   <main class="shell inbox">
     <p class="eyebrow">Workspace / Reports</p><h1>Inbox</h1>
     <p class="muted">Review bug reports and copy the context into your issue tracker or AI coding tool.</p>
-    <section class="panel plan-bar" id="plan-bar" aria-label="Plan and billing" hidden>
-      <div class="plan-summary">
-        <span class="pill" id="plan-badge">Free plan</span>
-        <span class="mono plan-email" id="account-email"></span>
-        <span class="muted plan-limits" id="plan-limits"></span>
+    <section class="panel account-bar" id="account-bar" aria-label="Account" hidden>
+      <div class="account-summary">
+        <span class="mono account-email" id="account-email"></span>
+        <span class="pill" id="usage-projects"></span>
+        <span class="pill" id="usage-reports"></span>
       </div>
-      <div class="plan-actions">
-        <span class="muted plan-soon" id="billing-soon" hidden>Pro checkout launching soon</span>
-        <button class="compact" type="button" id="upgrade" hidden>Upgrade to Pro ($19/mo)</button>
-        <button class="secondary compact" type="button" id="manage-billing" hidden>Manage billing</button>
-      </div>
+      <a class="button secondary compact github-link" href="https://github.com/karanchoudharyyt-source/bugsnap" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Open source on GitHub</a>
     </section>
+    <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
     <p id="status" class="feedback" role="status"></p>
-    <div class="workspace">
+    <section class="panel quickstart" id="quickstart" aria-labelledby="quickstart-title" hidden>
+      <p class="eyebrow">Quickstart · 2 steps</p>
+      <h2 id="quickstart-title">Get your first bug report in under a minute</h2>
+      <ol class="quickstart-steps">
+        <li class="quickstart-step" id="step-create">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div class="step-body">
+            <h3>Create your first project</h3>
+            <p class="muted" id="step-create-hint">Name it after the site or app you want bug reports from.</p>
+            <form id="quickstart-form" class="quickstart-form">
+              <label class="sr-only" for="quickstart-name">Project name</label>
+              <input id="quickstart-name" name="name" required maxlength="100" placeholder="e.g. Acme web app" autocomplete="off">
+              <button>Create project</button>
+            </form>
+          </div>
+        </li>
+        <li class="quickstart-step is-waiting" id="step-embed">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div class="step-body">
+            <h3>Paste this tag before <code>&lt;/body&gt;</code></h3>
+            <p class="muted" id="step-embed-hint">Your one-line embed tag appears here as soon as the project exists.</p>
+            <div class="install-strip" id="quickstart-snippet-row" hidden>
+              <span aria-hidden="true" class="prompt">$</span>
+              <code id="quickstart-snippet"></code>
+              <button class="secondary compact" type="button" id="quickstart-copy">Copy</button>
+            </div>
+            <div class="actions quickstart-done" id="quickstart-done" hidden>
+              <button type="button" id="quickstart-open">Open my inbox</button>
+              <span class="muted">Reports from your site land there.</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <div class="workspace" id="workspace">
       <section class="panel report-list"><h2>Reports</h2><ul id="reports" class="reports"></ul>
         <div class="toolbar pagination"><button class="secondary compact" type="button" id="previous" disabled>Previous</button><button class="secondary compact" type="button" id="next" disabled>Next</button></div>
       </section>
       <section class="panel report-detail" id="detail" aria-label="Report details"></section>
     </div>
     <details class="panel settings" id="settings">
-      <summary>Project settings <span class="muted">Embed · webhooks · projects</span></summary>
+      <summary>Project settings <span class="muted">Embed · badge · webhooks · projects</span></summary>
       <h2>Embed snippet</h2><pre><code id="snippet"></code></pre><button class="secondary" type="button" id="copy-snippet">Copy embed snippet</button>
+      <label class="toggle"><input type="checkbox" id="show-badge"> Show the “Powered by BugSnap” badge in the widget</label>
       <form id="webhook"><label>Webhook URL <input type="url" name="url" maxlength="2048" placeholder="https://…"></label>
         <span class="muted" id="webhook-state"></span><button>Save webhook</button><button class="secondary" id="clear-webhook" type="button">Remove webhook</button>
       </form>

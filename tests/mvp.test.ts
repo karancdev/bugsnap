@@ -125,7 +125,7 @@ describe('HTTP API', () => {
     expect(create.status).toBe(201);
     const project = await create.json();
     expect(project.snippet).toContain(`src="http://127.0.0.1:3000/widget.js" data-project-key="${project.projectKey}" defer`);
-    expect(await (await request(`/api/widget/${project.projectKey}`)).json()).toEqual({ hideBadge: false });
+    expect(await (await request(`/api/widget/${project.projectKey}`)).json()).toEqual({ hideBadge: true });
     expect(await (await request('/api/projects')).json()).toContainEqual(project);
     const key = project.projectKey;
     const get = `/api/reports?projectKey=${key}`;
@@ -302,8 +302,8 @@ it('keeps owner login available when the public rate-limit map is full', async (
 
 it('returns seconds until the next UTC month when a project hits its quota', async () => {
   const store = await openStorage();
-  await store.putProject({ projectKey: 'demo', name: 'Demo', hideBadge: false });
-  const server = createBugSnapServer({ store, assets: resolve('dist'), freeCap: 1 }).listen(0, '127.0.0.1');
+  await store.putProject({ projectKey: 'demo', name: 'Demo', hideBadge: false, userId: 'u1' });
+  const server = createBugSnapServer({ store, assets: resolve('dist'), monthlyReportCap: 1 }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No port');
@@ -372,8 +372,14 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   const html = await readFile('dist/index.html', 'utf8');
   expect(html).toContain('<script src="/widget.js" data-project-key="demo" defer></script>');
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
-  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication']);
-  expect(await readFile('dist/llms.txt', 'utf8')).toContain('Copy as Markdown');
+  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'SoftwareSourceCode']);
+  expect(JSON.stringify(schema)).toContain('MIT');
+  expect(html).toContain('Free &amp; Open Source');
+  expect(html).toContain('https://github.com/karanchoudharyyt-source/bugsnap');
+  expect(html).not.toMatch(/\$19|Pro plan|Stripe/);
+  const llms = await readFile('dist/llms.txt', 'utf8');
+  expect(llms).toContain('Copy as Markdown');
+  expect(llms).toContain('MIT');
 });
 
 it('substitutes the public origin into the landing page install snippet', async () => {

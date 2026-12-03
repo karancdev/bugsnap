@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BugSnap | One-line bug reports for indie SaaS</title>
-  <meta name="description" content="Add one script tag to collect bug reports with browser details, console errors and a viewport snapshot. Copy them as Markdown for your AI coding tools.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"/","applicationCategory":"BusinessApplication","operatingSystem":"Web","featureList":["Embeddable bug report widget","Viewport snapshots and recent console errors","Copy as Markdown for AI coding tools"]}]}</script>
+  <meta name="description" content="Add one script tag to collect bug reports with browser details, console errors and a viewport snapshot. Copy them as Markdown for your AI coding tools. Free and open source (MIT).">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Embeddable bug report widget","Viewport snapshots and recent console errors","Copy as Markdown for AI coding tools","Free and open source under the MIT License"]},{"@type":"SoftwareSourceCode","name":"BugSnap","codeRepository":"https://github.com/karanchoudharyyt-source/bugsnap","license":"https://opensource.org/licenses/MIT","programmingLanguage":"TypeScript","runtimePlatform":["Node.js 24","Cloudflare Workers"]}]}</script>
   <link rel="stylesheet" href="/site.css">
   <script type="module" src="/landing.js"></script>
 </head>
@@ -12,7 +12,7 @@
 <header class="masthead">
   <div class="shell bar">
     <a class="brand" href="/"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="bg-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bg-mark)"/><path d="M9 12.5V9h3.5m7 0H23v3.5m0 7V23h-3.5m-7 0H9v-3.5m4.2-3.5 2.1 2.1 4.2-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> BugSnap</a>
-    <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#pricing">Pricing</a></nav>
+    <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#pricing">Open source</a><a href="https://github.com/karanchoudharyyt-source/bugsnap" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
     <div class="toolbar"><a class="nav-signin" href="/login">Sign in</a><a class="button compact" href="/signup">Start free</a></div>
   </div>
 </header>
@@ -20,7 +20,7 @@
 <main class="shell">
   <section class="hero" aria-labelledby="headline">
     <div>
-      <p class="pill kicker"><span class="signal"></span> &lt; 8 KB · Zero dependencies · Shadow DOM</p>
+      <p class="pill kicker"><span class="signal"></span> Open source (MIT) · &lt; 8 KB · Zero dependencies</p>
       <h1 id="headline">Bug reports your AI coder can fix <em>in one paste.</em></h1>
       <p class="lead">Drop in one script tag. When users hit a bug, BugSnap captures the page URL, viewport, last 20 console errors, and an optional snapshot—ready to copy as Markdown.</p>
       <div class="actions">
@@ -178,31 +178,32 @@ Console errors: POST /api/discount 500</code></pre>
   </section>
 
   <section class="landing-section" id="pricing" aria-labelledby="pricing-title">
-    <p class="eyebrow">03 / Pricing</p>
-    <h2 id="pricing-title">Simple, flat pricing. Start free.</h2>
-    <p class="section-intro">No per-seat tax. Start with the free tier and upgrade when your app grows.</p>
+    <p class="eyebrow">03 / Free &amp; Open Source</p>
+    <h2 id="pricing-title">Free &amp; Open Source (MIT). $0, forever.</h2>
+    <p class="section-intro">No paid tiers, no seats, no credit card. Start on the free hosted inbox in 30 seconds, or run the whole thing yourself.</p>
     <div class="plans">
-      <article class="panel plan">
-        <h3>Free</h3>
-        <p class="price">$0 <small>/ mo</small></p>
-        <ul>
-          <li>1 project</li>
-          <li>25 reports per month</li>
-          <li>Inbox &amp; 1-click Copy as Markdown</li>
-          <li>Powered by BugSnap badge</li>
-        </ul>
-        <a class="button secondary" href="/signup">Start free</a>
-      </article>
       <article class="panel plan featured">
-        <div class="mock-top"><h3>Pro</h3><span class="pill tone-open">Most popular</span></div>
-        <p class="price">$19 <small>/ mo flat</small></p>
+        <div class="mock-top"><h3>Free Hosted</h3><span class="pill tone-open">Fastest start</span></div>
+        <p class="price">$0 <small>/ forever</small></p>
         <ul>
-          <li>Unlimited projects and reports</li>
-          <li>Slack, Discord, and webhook alerts (self-hosted Node only)</li>
-          <li>Remove the Powered by BugSnap badge</li>
-          <li>Flat team pricing—no per-seat fees</li>
+          <li>Create an account and start in 30 seconds</li>
+          <li>Up to 5 projects</li>
+          <li>100 reports per month (fair use)</li>
+          <li>Optional “Powered by BugSnap” badge</li>
+          <li>Inbox &amp; 1-click Copy as Markdown</li>
         </ul>
-        <a class="button" href="/signup">Get Pro</a>
+        <a class="button" href="/signup">Start free</a>
+      </article>
+      <article class="panel plan">
+        <div class="mock-top"><h3>Self-Host (MIT)</h3><span class="pill kicker">Open source</span></div>
+        <p class="price">$0 <small>/ forever</small></p>
+        <ul>
+          <li>Clone &amp; deploy on Node 24 or Cloudflare Workers + D1 in 2 minutes</li>
+          <li>Unlimited projects and reports</li>
+          <li>Slack, Discord, and webhook alerts on Node</li>
+          <li>Full source code, MIT licensed</li>
+        </ul>
+        <a class="button secondary" href="https://github.com/karanchoudharyyt-source/bugsnap" target="_blank" rel="noopener noreferrer">View on GitHub</a>
       </article>
     </div>
   </section>
@@ -213,7 +214,8 @@ Console errors: POST /api/discount 500</code></pre>
   <div class="footer-links">
     <a href="#how">How it works</a>
     <a href="#demo">Live demo</a>
-    <a href="#pricing">Pricing</a>
+    <a href="#pricing">Open source</a>
+    <a href="https://github.com/karanchoudharyyt-source/bugsnap" target="_blank" rel="noopener noreferrer">GitHub</a>
     <a href="/dashboard">Open Inbox</a>
     <a href="/llms.txt">Product facts</a>
   </div>

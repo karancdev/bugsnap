@@ -14,11 +14,8 @@ const server = createBugSnapServer({
   publicOrigin, production: process.env.NODE_ENV !== 'development',
   demoMode, adminKey: process.env.BUGSNAP_ADMIN_KEY || process.env.ADMIN_PASSWORD,
   sessionSecret: process.env.BUGSNAP_SESSION_SECRET,
-  freeCap: Number(process.env.BUGSNAP_FREE_REPORT_CAP ?? 25), ipLimit: Number(process.env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
-  stripe: {
-    secretKey: process.env.STRIPE_SECRET_KEY, priceId: process.env.STRIPE_PRO_PRICE_ID,
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
-  },
+  monthlyReportCap: Number(process.env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(process.env.BUGSNAP_MAX_PROJECTS ?? 5),
+  ipLimit: Number(process.env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
 });
 server.listen(port, host, () => {
   const address = server.address();

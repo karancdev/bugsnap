@@ -14,12 +14,9 @@ not_found_handling = "none"
 [vars]
 # Local default only. Before deploying, set this to the route's https:// origin.
 # Before deploying, set these as Worker secrets (npx wrangler secret put NAME), never in [vars]:
-#   BUGSNAP_ADMIN_KEY       owner key for the owner account
-#   BUGSNAP_SESSION_SECRET  long random value used to sign session cookies
-# Optional Stripe billing (checkout and portal return 501 until the first two are set):
-#   STRIPE_SECRET_KEY       Stripe secret or restricted API key
-#   STRIPE_PRO_PRICE_ID     recurring $19/month Price ID for Pro
-#   STRIPE_WEBHOOK_SECRET   signing secret for https://<origin>/api/billing/webhook
+#   BUGSNAP_SESSION_SECRET  long random value used to sign session cookies (required)
+#   BUGSNAP_ADMIN_KEY       optional owner key for the unlimited owner account
+# Optional fair-use limits: BUGSNAP_MONTHLY_REPORT_CAP (default 100), BUGSNAP_MAX_PROJECTS (default 5).
 BUGSNAP_PUBLIC_ORIGIN = "http://localhost:8787"
 
 [[d1_databases]]

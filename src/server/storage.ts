@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { Project, Report, ReportPage, Status, User, UserBilling } from '../shared/model.js';
+import type { Project, Report, ReportPage, Status, User } from '../shared/model.js';
 
 export const ownerUserId = 'owner';
 export const projectOwner = (project: Project) => project.userId ?? ownerUserId;
@@ -17,18 +17,25 @@ export interface Storage {
   listReports(key: string, status?: Status): Promise<Report[]>;
   pageReports(key: string, status: Status | undefined, limit: number, offset: number): Promise<ReportPage>;
   getReport(id: string): Promise<Report | undefined>;
-  addReport(report: Report, monthlyCap?: number): Promise<boolean>;
+  /**
+   * Inserts a report unless the monthly cap is reached. With accountId, the cap counts every report the
+   * account filed this month across all its projects, including deleted ones; otherwise it counts the project.
+   */
+  addReport(report: Report, monthlyCap?: number, accountId?: string): Promise<boolean>;
   setStatus(id: string, status: Status): Promise<Report | undefined>;
   deleteReport(id: string): Promise<boolean>;
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  getUserByCustomer(customerId: string): Promise<User | undefined>;
   /** Inserts a user; false when the email is already registered. */
   addUser(user: User): Promise<boolean>;
-  updateUser(id: string, billing: UserBilling): Promise<User | undefined>;
+  /** Reports the account filed in a UTC month (YYYY-MM), including reports of deleted projects. */
+  monthlyUsage(accountId: string, month: string): Promise<number>;
 }
 
-type Data = { projects: Project[]; reports: Report[]; usage?: Record<string, number>; users?: User[] };
+type Data = {
+  projects: Project[]; reports: Report[]; users?: User[];
+  usage?: Record<string, number>; accountUsage?: Record<string, number>;
+};
 
 export async function openStorage(file?: string): Promise<Storage> {
   let data: Data = { projects: [], reports: [] };
@@ -83,13 +90,21 @@ export async function openStorage(file?: string): Promise<Storage> {
         ({ id, description, category, status, createdAt, context }) => ({ id, description, category, status, createdAt, hasScreenshot: Boolean(context.screenshot) }),
       ) };
     },
-    addReport(report, monthlyCap) { return write(next => {
+    addReport(report, monthlyCap, accountId) { return write(next => {
       const month = report.createdAt.slice(0, 7);
-      const key = `${report.projectKey}:${month}`;
       const usage = next.usage ??= {};
-      const count = usage[key] ?? next.reports.filter(r => r.projectKey === report.projectKey && r.createdAt.startsWith(month)).length;
-      if (monthlyCap !== undefined && count >= monthlyCap) return false;
+      const projectCount = (projectKey: string) => usage[`${projectKey}:${month}`] ??
+        next.reports.filter(r => r.projectKey === projectKey && r.createdAt.startsWith(month)).length;
+      const key = `${report.projectKey}:${month}`;
+      const count = projectCount(report.projectKey);
+      const accountUsage = next.accountUsage ??= {};
+      const accountKey = accountId === undefined ? undefined : `${accountId}:${month}`;
+      // Data written before account counters existed starts from the account's surviving project counters.
+      const accountCount = accountKey === undefined ? 0 : accountUsage[accountKey] ??
+        next.projects.filter(p => p.userId === accountId).reduce((sum, p) => sum + projectCount(p.projectKey), 0);
+      if (monthlyCap !== undefined && (accountKey === undefined ? count : accountCount) >= monthlyCap) return false;
       usage[key] = count + 1;
+      if (accountKey !== undefined) accountUsage[accountKey] = accountCount + 1;
       next.reports.push(report);
       return true;
     }); },
@@ -106,20 +121,15 @@ export async function openStorage(file?: string): Promise<Storage> {
     }); },
     async getUser(id) { return users().find(u => u.id === id); },
     async getUserByEmail(email) { return users().find(u => u.email === email); },
-    async getUserByCustomer(customerId) { return users().find(u => u.stripeCustomerId === customerId); },
     addUser(user) { return write(next => {
       const list = next.users ??= [];
       if (list.some(u => u.email === user.email || u.id === user.id)) return false;
       list.push(user);
       return true;
     }); },
-    updateUser(id, billing) { return write(next => {
-      const user = next.users?.find(u => u.id === id);
-      if (!user) return undefined;
-      user.plan = billing.plan;
-      if (billing.stripeCustomerId) user.stripeCustomerId = billing.stripeCustomerId; else delete user.stripeCustomerId;
-      if (billing.stripeSubscriptionId) user.stripeSubscriptionId = billing.stripeSubscriptionId; else delete user.stripeSubscriptionId;
-      return { ...user };
-    }); },
+    async monthlyUsage(accountId, month) {
+      return data.accountUsage?.[`${accountId}:${month}`] ?? data.projects.filter(p => p.userId === accountId)
+        .reduce((sum, p) => sum + (data.usage?.[`${p.projectKey}:${month}`] ?? 0), 0);
+    },
   };
 }

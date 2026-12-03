@@ -1,40 +1,109 @@
 # BugSnap
 
-An embeddable bug-report button with a local inbox. Reports can include a viewport snapshot, browser details, and the last 20 errors seen after the widget loads.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## Run locally
+BugSnap is a free, open-source bug-report button for any website. Visitors click it, describe the problem, and send. You get the report in an inbox with a page snapshot, browser details, and the last 20 JavaScript errors, ready to copy as Markdown into an issue.
 
-With Node 24: `npm ci`, `npm run build`, `npm test`, then `npm start`. Set a strong random `BUGSNAP_ADMIN_KEY` (or `ADMIN_PASSWORD`) in your environment before starting, then sign in at `http://127.0.0.1:3000/dashboard`. Without a key, owner access stays locked. For fictional local data only, run `BUGSNAP_PUBLIC_ORIGIN=http://127.0.0.1:3000 BUGSNAP_DEMO_MODE=true npm start` to enable the homepage widget and bypass sign-in. Demo mode is refused without a configured HTTP origin on `localhost` or `127.0.0.1`; HTTPS always requires normal sign-in. Set `PORT` to change the port or `BUGSNAP_DATA` to change the JSON store location. The server listens only on loopback. Stop it with Ctrl+C.
+No SDK, no build step, no tracking. One script tag.
 
-The inbox generates a complete script tag for each project. The widget supports `data-project-key`, `data-api-url` (API origin), `data-position="bottom-left"`, and `data-accent="#175846"`. The badge stays on unless the server confirms the project is Pro and badge removal is enabled. The embed needs permission to load the script and send requests to the API, and to display inline styles and JPEG data images under the host page's content security policy.
+## Embed
 
-Snapshots redraw visible page backgrounds and text, rather than capturing browser pixels. They omit form values, frames, images and subtrees marked `data-bugsnap-private`; they can be unavailable or imperfect. The reporter can preview or omit the snapshot. Page URL query strings and fragments are omitted. Error messages and visible page text can still contain private data; use fictional data in this demo.
+```html
+<script src="https://your-bugsnap-host/widget.js" data-project-key="YOUR_PROJECT_KEY" defer></script>
+```
 
-Only report submission and badge configuration are available cross-origin. Owner sessions last eight hours. Signing out clears the browser cookie and revokes that session. Workers persist revocations in D1; self-hosted Node keeps revocations only until process restart, so rotate the owner key if you need to invalidate all outstanding sessions. Free projects accept 25 reports per UTC calendar month by default (`BUGSNAP_FREE_REPORT_CAP`), including reports later deleted. An IP can submit 30 requests per minute by default (`BUGSNAP_REPORTS_PER_MINUTE`). Worker rate counters are per isolate, not a global abuse limit.
+The dashboard generates this tag for each project. Optional attributes: `data-api-url` (API origin, if different from the script origin), `data-position="bottom-left"`, and `data-accent="#175846"`.
 
-## Accounts and plans
+## Hosted or self-hosted
 
-Anyone can create an account at `/signup` with an email and a password of at least 10 characters. Passwords are stored as PBKDF2-SHA256 hashes (100,000 iterations, random 16-byte salt). Sign-up and sign-in share a limit of 8 attempts per IP per minute. Each account sees only its own projects and reports; another account's project or report answers 404. The owner key still works through the "Owner key" link on the sign-in page (`POST /api/session`); the owner account is always Pro and owns projects created before accounts existed.
+- **Free hosted:** sign up and paste the snippet. Each account gets up to 5 projects and 100 reports a month (fair use). The "Powered by BugSnap" badge is optional.
+- **Self-host (MIT):** run it on Node 24 or Cloudflare Workers with D1. No limits beyond the ones you set. Slack and Discord webhook alerts work on Node.
 
-- Free: 1 project, 25 reports per project per month, BugSnap badge always shown. Creating a second project returns 402.
-- Pro ($19/month): unlimited projects and reports, badge removal.
+## Quickstart: Node 24
 
-Set `BUGSNAP_SESSION_SECRET` to a long random value so sessions are signed with it rather than the owner key and survive restarts. `GET /api/me` returns the signed-in account's email, plan, limits, and whether billing is configured. `DELETE /api/projects/:key` permanently deletes a project and its reports.
+```sh
+git clone https://github.com/karanchoudharyyt-source/bugsnap.git
+cd bugsnap
+npm ci
+npm run build
+export BUGSNAP_ADMIN_KEY="$(openssl rand -hex 32)"
+export BUGSNAP_SESSION_SECRET="$(openssl rand -hex 32)"
+npm start
+```
 
-## Stripe billing (optional)
+Open `http://127.0.0.1:3000/signup` to create an account, or sign in with the owner key through the "Owner key" link at `/login`. The server listens only on loopback (127.0.0.1); put a reverse proxy with HTTPS in front of it for public use and set `BUGSNAP_PUBLIC_ORIGIN` to that origin. Data is stored in a JSON file (`.bugsnap/data.json` by default). Stop the server with Ctrl+C.
 
-Billing stays off until these are set (Worker secrets in production, or environment variables for Node):
+For a local demo with fictional data, run `BUGSNAP_PUBLIC_ORIGIN=http://127.0.0.1:3000 BUGSNAP_DEMO_MODE=true npm start`. This turns on the homepage widget and skips sign-in. It is refused unless the origin is plain HTTP on `localhost` or `127.0.0.1`.
 
-- `STRIPE_SECRET_KEY`: a restricted or secret API key.
-- `STRIPE_PRO_PRICE_ID`: the recurring $19/month Price ID.
-- `STRIPE_WEBHOOK_SECRET`: the signing secret of a webhook endpoint pointing at `https://<your origin>/api/billing/webhook`, subscribed to `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`.
+## Quickstart: Cloudflare Workers + D1
 
-Without the key and price, `POST /api/billing/checkout` and `/api/billing/portal` return 501 and the dashboard shows "Pro checkout launching soon". Without the webhook secret, the webhook returns 501. The webhook checks the `Stripe-Signature` HMAC against the raw body and rejects timestamps more than 5 minutes old. A completed subscription checkout or an active subscription upgrades the account to Pro; a deleted subscription moves it back to Free. Enable the Stripe customer portal in your Stripe dashboard before using "Manage billing". BugSnap calls the Stripe REST API with `fetch` and has no Stripe SDK dependency.
+```sh
+npm ci && npm run build
+npx wrangler d1 create bugsnap            # copy the database_id into wrangler.toml
+npx wrangler d1 migrations apply bugsnap --remote
+npx wrangler secret put BUGSNAP_SESSION_SECRET
+npx wrangler secret put BUGSNAP_ADMIN_KEY # optional owner account
+npx wrangler deploy
+```
 
-Webhooks are optional, best-effort alerts with no report content or email. Production-mode delivery (the default) requires a public HTTPS address, pins DNS resolution for each delivery, and does not follow redirects. `NODE_ENV=development` permits a local test webhook. The inbox never returns stored webhook URLs.
+Before deploying, set `BUGSNAP_PUBLIC_ORIGIN` in `wrangler.toml` to the HTTPS origin of your route and replace the placeholder `database_id`. The Worker refuses to start without `BUGSNAP_SESSION_SECRET` or `BUGSNAP_ADMIN_KEY`. For local testing, use `npx wrangler d1 migrations apply bugsnap --local`, put secrets in an ignored `.dev.vars` file, and run `npx wrangler dev`.
 
-## Cloudflare Workers and D1
+Migrations, applied in order:
 
-Build static assets first. For local testing, run `npx wrangler d1 migrations apply bugsnap --local` (this includes `0003_users_and_billing.sql`, which adds the `users` table and `projects.user_id`) and `npx wrangler dev`. Set the owner key in an ignored `.dev.vars` file; keep demo mode off outside local testing. The production configuration needs a real D1 database ID, an HTTPS `BUGSNAP_PUBLIC_ORIGIN` that matches its route, and an owner key and `BUGSNAP_SESSION_SECRET` stored as Worker secrets (plus the Stripe secrets above if billing is on). Do not deploy with the placeholder values.
+- `0001_init.sql`: projects, reports, monthly per-project usage
+- `0002_revoked_sessions.sql`: signed-out sessions
+- `0003_users.sql`: accounts and `projects.user_id`
+- `0004_account_usage.sql`: monthly per-account report counter
 
-The Worker uses the same HTTP router and validation as Node. Webhooks are disabled on the Worker until the runtime has a vetted DNS-pinned outbound transport. Self-hosted Node delivery is unchanged.
+Webhook alerts are disabled on Workers until the runtime has a vetted DNS-pinned outbound transport.
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BUGSNAP_SESSION_SECRET` | none | Long random value that signs session cookies. Required on Workers (unless an owner key is set); recommended on Node so sessions survive restarts. |
+| `BUGSNAP_ADMIN_KEY` (or `ADMIN_PASSWORD`) | none | Owner key. The owner account has no project or report limits and owns projects created before accounts existed. Without it, owner sign-in stays locked. |
+| `BUGSNAP_PUBLIC_ORIGIN` | none | Public origin, such as `https://bugs.example.com`. Required on Workers. |
+| `BUGSNAP_MONTHLY_REPORT_CAP` | `100` | Reports each account can receive per UTC calendar month, across all its projects. Deleted reports and projects still count. |
+| `BUGSNAP_MAX_PROJECTS` | `5` | Projects each account can create. |
+| `BUGSNAP_REPORTS_PER_MINUTE` | `30` | Report submissions per IP per minute. |
+| `BUGSNAP_DATA` | `.bugsnap/data.json` | JSON store path (Node only). |
+| `PORT` | `3000` | Listen port (Node only). |
+| `BUGSNAP_DEMO_MODE` | `false` | Local demo mode, described above. |
+| `NODE_ENV` | `production` | `development` allows webhooks to local addresses for testing. |
+
+Self-hosters can raise the caps as high as they like.
+
+## API
+
+- `POST /api/reports`: submit a report (the only write allowed cross-origin).
+- `GET /api/projects/:key/config`: badge setting for the widget.
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/session` (owner key), `DELETE /api/session`.
+- `GET /api/me`: email, project count and limit, and reports this month and limit.
+- `GET|POST /api/projects`, `PATCH|DELETE /api/projects/:key`, plus report list, resolve, reopen, and delete routes used by the dashboard.
+
+Over the project limit, project creation returns 403. Over the monthly report limit, submission returns 429.
+
+## Security
+
+- Passwords are hashed with PBKDF2-SHA256 (100,000 iterations, random 16-byte salt). Passwords need at least 10 characters.
+- Sign-up and sign-in each allow 8 attempts per IP per minute, counted separately. Worker rate counters are per isolate, not a global abuse limit.
+- Sessions are signed, HTTP-only cookies that last eight hours. Signing out revokes the session. Workers keep revocations in D1; Node keeps them in memory until restart, so rotate `BUGSNAP_SESSION_SECRET` to end every session.
+- Each account sees only its own projects and reports. Another account's project or report answers 404.
+- Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, images, and anything inside `data-bugsnap-private`. Reporters can preview or remove the snapshot. Page URL query strings and fragments are dropped. Error messages and visible text can still contain private data.
+- Webhooks carry no report content or email. In production they require a public HTTPS address, pin DNS for each delivery, and do not follow redirects. Stored webhook URLs are never returned by the API.
+- The widget needs the host page's content security policy to allow the script, requests to the API, inline styles, and JPEG data images.
+
+Please report security issues privately through GitHub security advisories rather than public issues.
+
+## Development
+
+```sh
+npm ci
+npm run build   # type check + bundle
+npm test        # vitest
+```
+
+## License
+
+[MIT](LICENSE) © 2026 Karan Choudhary
