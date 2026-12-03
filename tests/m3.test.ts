@@ -77,9 +77,9 @@ describe('accounts', () => {
   it('rate-limits registration attempts', async () => {
     const { call } = await start();
     const statuses: number[] = [];
-    for (let i = 0; i < 9; i++) statuses.push((await call('/api/auth/register', { method: 'POST', data: { email: `u${i}@example.test`, password: 'x' } })).status);
-    expect(statuses.slice(0, 8).every(status => status === 400)).toBe(true);
-    expect(statuses[8]).toBe(429);
+    for (let i = 0; i < 6; i++) statuses.push((await call('/api/auth/register', { method: 'POST', data: { email: `u${i}@example.test`, password: 'x' } })).status);
+    expect(statuses.slice(0, 5).every(status => status === 400)).toBe(true);
+    expect(statuses[5]).toBe(429);
   });
 
   it('keeps owner admin-key sign-in as an unlimited owner account', async () => {
@@ -220,7 +220,7 @@ describe('launch hardening', () => {
 
     const other = await start();
     const badSignup = () => other.call('/api/auth/register', { method: 'POST', data: { email: 'bad', password: 'x' } });
-    for (let i = 0; i < 8; i++) expect((await badSignup()).status).toBe(400);
+    for (let i = 0; i < 5; i++) expect((await badSignup()).status).toBe(400);
     expect((await badSignup()).status).toBe(429);
     expect((await other.call('/api/session', { method: 'POST', data: { password: 'synthetic-owner-key' } })).status).toBe(204);
   });

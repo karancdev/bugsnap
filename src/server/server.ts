@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
@@ -14,6 +14,8 @@ type Config = {
   store: Storage; assets: string; publicOrigin?: string; production?: boolean;
   demoMode?: boolean; adminKey?: string; sessionSecret?: string; monthlyReportCap?: number; maxProjects?: number; ipLimit?: number;
   edge?: boolean; loadAsset?: (file: string) => Promise<Uint8Array>;
+  /** Node only: take the client IP from the last X-Forwarded-For entry added by a trusted reverse proxy. */
+  trustProxy?: boolean;
   revocations?: SessionRevocations;
 };
 const assets: Record<string, [string, string]> = {
@@ -54,6 +56,23 @@ async function body(req: IncomingMessage): Promise<unknown> {
   catch { throw new ApiError(400, 'Invalid JSON.'); }
 }
 
+/** Groups IPv6 clients by /64, since one host usually controls a whole /64. */
+export function clientNetwork(ip: string): string {
+  const address = ip.trim().replace(/%.*$/, '').toLowerCase();
+  const v4 = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/.exec(address);
+  if (v4) return v4[1]!;
+  if (!address.includes(':')) return address;
+  const [head = '', tail] = address.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map(group => (parseInt(group, 16) || 0).toString(16)).join(':')}::/64`;
+}
+
+const limitKey = (kind: string, value: string) => `${kind}:${createHash('sha256').update(value).digest('hex').slice(0, 32)}`;
+const signInLimit = { attempts: 10, seconds: 15 * 60 };
+const signUpLimit = { attempts: 5, seconds: 60 * 60 };
+
 function rateLimiter(limit: number) {
   const windows = new Map<string, number>();
   let minute = -1;
@@ -73,7 +92,7 @@ function rateLimiter(limit: number) {
 export function createBugSnapServer({
   store, assets: assetDir, publicOrigin, production = true, demoMode: demoRequested = false, adminKey, sessionSecret,
   monthlyReportCap = 100, maxProjects = 5, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
-  revocations = memorySessionRevocations(),
+  revocations = memorySessionRevocations(), trustProxy = false,
 }: Config) {
   const demoMode = localDemoMode(demoRequested, publicOrigin);
   const configuredOrigin = publicOrigin ? new URL(publicOrigin).origin : undefined;
@@ -91,11 +110,31 @@ export function createBugSnapServer({
   // Fair-use limits keep the free hosted service sustainable; the owner (self-host admin) is unlimited.
   const limited = (accountId: string) => accountId !== ownerUserId;
   const currentMonth = () => new Date().toISOString().slice(0, 7);
+  // Persistent limits live in storage so every Worker isolate shares them.
+  const windowOf = (seconds: number) => {
+    const now = Math.floor(Date.now() / 1000);
+    const start = now - (now % seconds);
+    return { now, start, expiresAt: start + seconds, retryAfter: Math.max(1, start + seconds - now) };
+  };
+  const tooMany = (res: ServerResponse, retryAfter: number, message: string): never => {
+    res.setHeader('Retry-After', retryAfter);
+    throw new ApiError(429, message);
+  };
+  const signInBlocked = (minutes: number) => `Too many failed sign-in attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+  // Checks failed sign-ins before verifying; returns a function that records a failure.
+  const guardSignIn = async (keys: string[], res: ServerResponse) => {
+    const window = windowOf(signInLimit.seconds);
+    const counts = await Promise.all(keys.map(key => store.attempts(key, window.start)));
+    if (counts.some(count => count >= signInLimit.attempts)) tooMany(res, window.retryAfter, signInBlocked(Math.ceil(window.retryAfter / 60)));
+    return () => Promise.all(keys.map(key => store.recordAttempt(key, window.start, window.expiresAt, window.now)));
+  };
+  const hstsOn = edge || configuredOrigin?.startsWith('https:') === true;
 
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cache-Control', 'no-store');
+    if (hstsOn) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     try {
       // Parse origin-form only; never let a request path override the configured origin.
       if (!req.url?.startsWith('/') || req.url.startsWith('//')) throw new ApiError(400, 'Invalid URL.');
@@ -132,7 +171,10 @@ export function createBugSnapServer({
       } else if (!configMatch && req.headers.origin && req.headers.origin !== origin) {
         throw new ApiError(403, 'Cross-origin requests are only allowed for report submission.');
       }
-      const ip = (edge && typeof req.headers['x-bugsnap-client-ip'] === 'string' ? req.headers['x-bugsnap-client-ip'] : req.socket.remoteAddress) ?? 'unknown';
+      const forwarded = trustProxy && !edge && typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',').at(-1)?.trim() : undefined;
+      const ip = (edge && typeof req.headers['x-bugsnap-client-ip'] === 'string' ? req.headers['x-bugsnap-client-ip'] : forwarded || req.socket.remoteAddress) ?? 'unknown';
+      const network = clientNetwork(ip);
       const attributes = `Path=/; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
       const startSession = (userId: string) =>
         res.setHeader('Set-Cookie', `bugsnap_session=${makeSession(secret, userId)}; ${attributes}; Max-Age=${sessionSeconds}`);
@@ -144,6 +186,13 @@ export function createBugSnapServer({
           return json(res, 204);
         }
         (path === '/api/auth/register' ? throttleRegister : throttleLogin)(ip, res);
+        if (path === '/api/auth/register') {
+          const window = windowOf(signUpLimit.seconds);
+          // Count every sign-up attempt first, so parallel requests cannot slip past the limit.
+          if (await store.recordAttempt(limitKey('signup-ip', network), window.start, window.expiresAt, window.now) > signUpLimit.attempts) {
+            tooMany(res, window.retryAfter, 'Too many sign-ups from this network. Try again later.');
+          }
+        }
         const data = object(await body(req), path === '/api/session' ? ['password'] : ['email', 'password']);
         if (path === '/api/auth/register') {
           const email = accountEmail(data.email);
@@ -156,13 +205,22 @@ export function createBugSnapServer({
         if (data.email !== undefined) {
           const email = accountEmail(data.email);
           const password = string(data.password, 256, 'password');
+          const fail = await guardSignIn([limitKey('signin-ip', network), limitKey('signin-email', email)], res);
           const user = await store.getUserByEmail(email);
-          if (!await verifyPassword(password, user?.passwordHash) || !user) throw new ApiError(401, 'Invalid email or password.');
+          if (!await verifyPassword(password, user?.passwordHash) || !user) {
+            await fail();
+            throw new ApiError(401, 'Invalid email or password.');
+          }
           startSession(user.id);
           return json(res, 204);
         }
         // Password-only sign-in uses the owner admin key.
-        if (!adminKey || !matchesPassword(string(data.password, 512, 'password'), adminKey)) throw new ApiError(401, 'Invalid owner password.');
+        const password = string(data.password, 512, 'password');
+        const fail = await guardSignIn([limitKey('signin-ip', network)], res);
+        if (!adminKey || !matchesPassword(password, adminKey)) {
+          await fail();
+          throw new ApiError(401, 'Invalid owner password.');
+        }
         startSession(ownerUserId);
         return json(res, 204);
       }
@@ -211,6 +269,7 @@ export function createBugSnapServer({
           email: user.email, owner: user.id === ownerUserId,
           projectCount: (await store.listProjects(user.id)).length, projectLimit: unlimited ? null : maxProjects,
           reportsThisMonth: await store.monthlyUsage(user.id, currentMonth()), monthlyReportLimit: unlimited ? null : monthlyReportCap,
+          webhooksSupported: !edge,
         };
         return json(res, 200, me);
       }
@@ -305,8 +364,14 @@ export function createBugSnapServer({
           html = html.replaceAll('"url":"/"', `"url":${JSON.stringify(`${origin}/`)}`);
           html = html.replaceAll('__BUGSNAP_ORIGIN__', publicBase);
           data = new TextEncoder().encode(html);
-        } else if (path === '/dashboard' && demoMode) {
-          data = new TextEncoder().encode(new TextDecoder().decode(data).replace('id="logout"', 'id="logout" hidden'));
+        } else if (path === '/signup') {
+          data = new TextEncoder().encode(new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>', '<title>Sign up | BugSnap</title>'));
+        } else if (path === '/dashboard' && user) {
+          let html = new TextDecoder().decode(data);
+          if (demoMode) html = html.replace('id="logout"', 'id="logout" hidden');
+          // Webhook delivery is Node-only, so the Worker never shows a form that would always fail.
+          if (edge) html = html.replace('<form id="webhook">', '<form id="webhook" hidden>').replace('Embed · badge · webhooks · projects', 'Embed · badge · projects');
+          data = new TextEncoder().encode(html);
         }
         res.setHeader('Content-Type', `${type}; charset=utf-8`);
         if (type === 'text/html') res.setHeader('Content-Security-Policy',

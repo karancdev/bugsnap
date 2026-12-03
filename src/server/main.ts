@@ -15,7 +15,7 @@ const server = createBugSnapServer({
   demoMode, adminKey: process.env.BUGSNAP_ADMIN_KEY || process.env.ADMIN_PASSWORD,
   sessionSecret: process.env.BUGSNAP_SESSION_SECRET,
   monthlyReportCap: Number(process.env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(process.env.BUGSNAP_MAX_PROJECTS ?? 5),
-  ipLimit: Number(process.env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
+  ipLimit: Number(process.env.BUGSNAP_REPORTS_PER_MINUTE ?? 30), trustProxy: process.env.BUGSNAP_TRUST_PROXY === 'true',
 });
 server.listen(port, host, () => {
   const address = server.address();

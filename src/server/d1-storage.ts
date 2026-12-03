@@ -137,5 +137,20 @@ export function d1Storage(db: D1): Storage {
       const row = await query('SELECT count FROM account_usage WHERE user_id = ? AND month = ?', accountId, month).first<{ count: number }>();
       return row?.count ?? 0;
     },
+    async attempts(key, windowStart) {
+      const row = await query('SELECT count FROM rate_limits WHERE key = ? AND window_start = ?', key, windowStart).first<{ count: number }>();
+      return row?.count ?? 0;
+    },
+    async recordAttempt(key, windowStart, expiresAt, now) {
+      const [, counted] = await db.batch<{ count: number }>([
+        query('DELETE FROM rate_limits WHERE expires_at <= ?', now),
+        query(`INSERT INTO rate_limits (key, window_start, count, expires_at) VALUES (?, ?, 1, ?)
+               ON CONFLICT(key) DO UPDATE SET
+                 count = CASE WHEN rate_limits.window_start = excluded.window_start THEN rate_limits.count + 1 ELSE 1 END,
+                 window_start = excluded.window_start, expires_at = excluded.expires_at
+               RETURNING count`, key, windowStart, expiresAt),
+      ]);
+      return counted?.results[0]?.count ?? 1;
+    },
   };
 }

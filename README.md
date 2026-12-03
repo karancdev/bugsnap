@@ -54,8 +54,9 @@ Migrations, applied in order:
 - `0002_revoked_sessions.sql`: signed-out sessions
 - `0003_users_and_billing.sql`: accounts and `projects.user_id` (its old plan and Stripe columns are no longer used; the filename stays so existing databases do not re-run it)
 - `0004_account_usage.sql`: monthly per-account report counter
+- `0005_rate_limits.sql`: sign-in and sign-up rate-limit counters shared by all Worker isolates
 
-Webhook alerts are disabled on Workers until the runtime has a vetted DNS-pinned outbound transport.
+Apply new migrations before deploying code that needs them. Webhook alerts are disabled on Workers until the runtime has a vetted DNS-pinned outbound transport, so the dashboard hides the webhook form there (`GET /api/me` returns `webhooksSupported: false`).
 
 ## Configuration
 
@@ -67,6 +68,7 @@ Webhook alerts are disabled on Workers until the runtime has a vetted DNS-pinned
 | `BUGSNAP_MONTHLY_REPORT_CAP` | `100` | Reports each account can receive per UTC calendar month, across all its projects. Deleted reports and projects still count. |
 | `BUGSNAP_MAX_PROJECTS` | `5` | Projects each account can create. |
 | `BUGSNAP_REPORTS_PER_MINUTE` | `30` | Report submissions per IP per minute. |
+| `BUGSNAP_TRUST_PROXY` | `false` | Node only. Set to `true` behind a single reverse proxy so rate limits use the last `X-Forwarded-For` address instead of the proxy's. Leave it off when clients can reach Node directly. |
 | `BUGSNAP_DATA` | `.bugsnap/data.json` | JSON store path (Node only). |
 | `PORT` | `3000` | Listen port (Node only). |
 | `BUGSNAP_DEMO_MODE` | `false` | Local demo mode, described above. |
@@ -87,7 +89,8 @@ Over the project limit, project creation returns 403. Over the monthly report li
 ## Security
 
 - Passwords are hashed with PBKDF2-SHA256 (100,000 iterations, random 16-byte salt). Passwords need at least 10 characters.
-- Sign-up and sign-in each allow 8 attempts per IP per minute, counted separately. Worker rate counters are per isolate, not a global abuse limit.
+- Sign-in allows 10 failed attempts per IP and 10 per email address in a 15-minute window, for both email and owner-key sign-in. Sign-up allows 5 attempts per IP per hour. Over a limit, the API answers 429 with `Retry-After`. These counters live in the database (D1 on Workers, the JSON store on Node), so every Worker isolate shares them. IPv6 clients are grouped by /64, and keys are stored as hashes, not raw IPs or emails. A per-isolate burst limit of 8 auth requests per IP per minute also applies.
+- On Workers and HTTPS origins, responses include `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
 - Sessions are signed, HTTP-only cookies that last eight hours. Signing out revokes the session. Workers keep revocations in D1; Node keeps them in memory until restart, so rotate `BUGSNAP_SESSION_SECRET` to end every session.
 - Each account sees only its own projects and reports. Another account's project or report answers 404.
 - Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, images, and anything inside `data-bugsnap-private`. Reporters can preview or remove the snapshot. Page URL query strings and fragments are dropped. Error messages and visible text can still contain private data.

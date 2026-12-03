@@ -30,11 +30,16 @@ export interface Storage {
   addUser(user: User): Promise<boolean>;
   /** Reports the account filed in a UTC month (YYYY-MM), including reports of deleted projects. */
   monthlyUsage(accountId: string, month: string): Promise<number>;
+  /** Attempts counted for key in the fixed window that starts at windowStart (Unix seconds). */
+  attempts(key: string, windowStart: number): Promise<number>;
+  /** Counts one attempt for key in that window, returns the new total, and prunes windows expired by now. */
+  recordAttempt(key: string, windowStart: number, expiresAt: number, now: number): Promise<number>;
 }
 
 type Data = {
   projects: Project[]; reports: Report[]; users?: User[];
   usage?: Record<string, number>; accountUsage?: Record<string, number>;
+  rateLimits?: Record<string, { windowStart: number; count: number; expiresAt: number }>;
 };
 
 export async function openStorage(file?: string): Promise<Storage> {
@@ -131,5 +136,17 @@ export async function openStorage(file?: string): Promise<Storage> {
       return data.accountUsage?.[`${accountId}:${month}`] ?? data.projects.filter(p => p.userId === accountId)
         .reduce((sum, p) => sum + (data.usage?.[`${p.projectKey}:${month}`] ?? 0), 0);
     },
+    async attempts(key, windowStart) {
+      const entry = data.rateLimits?.[key];
+      return entry?.windowStart === windowStart ? entry.count : 0;
+    },
+    recordAttempt(key, windowStart, expiresAt, now) { return write(next => {
+      const limits = next.rateLimits ??= {};
+      for (const [name, entry] of Object.entries(limits)) if (entry.expiresAt <= now) delete limits[name];
+      const entry = limits[key];
+      const count = entry?.windowStart === windowStart ? entry.count + 1 : 1;
+      limits[key] = { windowStart, count, expiresAt };
+      return count;
+    }); },
   };
 }

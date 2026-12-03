@@ -240,6 +240,7 @@ async function loadAccount() {
   projectsPill.className = me.projectLimit !== null && me.projectCount >= me.projectLimit ? 'pill tone-warn' : 'pill';
   reportsPill.className = me.monthlyReportLimit !== null && me.reportsThisMonth >= me.monthlyReportLimit ? 'pill tone-warn' : 'pill';
   reportsPill.title = me.monthlyReportLimit === null ? '' : 'Fair-use limit on the free hosted service. Self-host for unlimited reports.';
+  webhook.hidden = !me.webhooksSupported;
   get('account-bar').hidden = false;
 }
 

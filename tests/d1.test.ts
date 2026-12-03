@@ -3,40 +3,9 @@ import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
-import { d1Storage, type D1 } from '../src/server/d1-storage.js';
+import { d1Storage } from '../src/server/d1-storage.js';
 import { createBugSnapServer } from '../src/server/server.js';
-
-type Value = string | number | null;
-function sqliteD1(): D1 {
-  const db = new DatabaseSync(':memory:');
-  for (const file of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${file}`, 'utf8'));
-  const statement = (sql: string, values: Value[] = []) => {
-    const reads = /^\s*SELECT|RETURNING/i.test(sql);
-    const execute = () => {
-      const prepared = db.prepare(sql);
-      if (reads) { const results = prepared.all(...values); return { results, meta: { changes: results.length } }; }
-      return { results: [], meta: { changes: Number(prepared.run(...values).changes) } };
-    };
-    return {
-      bind: (...next: Value[]) => statement(sql, next),
-      first: async <T>() => (execute().results[0] as T | undefined) ?? null,
-      all: async () => execute(),
-      run: async () => execute(),
-      execute,
-    };
-  };
-  return {
-    prepare: sql => statement(sql),
-    batch: async statements => {
-      db.exec('BEGIN');
-      try {
-        const results = statements.map(s => (s as unknown as { execute: () => never }).execute());
-        db.exec('COMMIT');
-        return results;
-      } catch (error) { db.exec('ROLLBACK'); throw error; }
-    },
-  } as D1;
-}
+import { sqliteD1 } from './sqlite-d1.js';
 
 it('runs accounts, project limits, isolation, and project deletion on the D1 schema', async () => {
   const db = sqliteD1();
@@ -82,7 +51,7 @@ it('runs accounts, project limits, isolation, and project deletion on the D1 sch
 
 it('backfills account usage from existing project counters when migration 0004 runs', () => {
   const files = readdirSync('migrations').sort();
-  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users_and_billing.sql', '0004_account_usage.sql']);
+  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users_and_billing.sql', '0004_account_usage.sql', '0005_rate_limits.sql']);
   const db = new DatabaseSync(':memory:');
   for (const file of files.slice(0, 3)) db.exec(readFileSync(`migrations/${file}`, 'utf8'));
   db.prepare('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?)').run('p1', '{}', 'u1');
