@@ -109,6 +109,10 @@ function setupFunnel(root: HTMLElement) {
   const caption = root.querySelector<HTMLElement>('#funnel-caption')!;
   const url = root.querySelector<HTMLElement>('#stage-url')!;
   const play = root.querySelector<HTMLButtonElement>('#funnel-play')!;
+  const role = root.querySelector<HTMLElement>('#stage-role');
+  const viewButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+  const allSteps = tabs.map((_, i) => i);
+  let view = allSteps;
   const playLabel = play.querySelector<HTMLElement>('.play-label')!;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
@@ -140,8 +144,20 @@ function setupFunnel(root: HTMLElement) {
     clearTimer();
     if (!playing || !visible) return;
     timer = window.setTimeout(() => {
-      if (playing && visible) show(index + 1);
+      if (playing && visible) show(step(1));
     }, stepMs(index));
+  }
+
+  // Next or previous step inside the chosen perspective; steps outside it fall back to its first step.
+  function step(delta: number) {
+    const pos = view.indexOf(index);
+    if (pos < 0) return view[0]!;
+    return view[(pos + delta + view.length) % view.length]!;
+  }
+
+  function setView(steps: number[]) {
+    view = steps;
+    viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === steps.map(i => i + 1).join(','))));
   }
 
   function sync() {
@@ -161,7 +177,8 @@ function setupFunnel(root: HTMLElement) {
       const active = i === index;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
-      tab.classList.toggle('is-done', i < index);
+      tab.classList.toggle('is-done', view.includes(i) && view.indexOf(i) < view.indexOf(index));
+      tab.classList.toggle('is-out', !view.includes(i));
       frames[i]!.inert = !active;
       if (!active) frames[i]!.classList.remove('is-active');
     });
@@ -169,6 +186,11 @@ function setupFunnel(root: HTMLElement) {
     restart(frame, 'is-active');
     restartBar();
     url.textContent = frame.dataset.url ?? '';
+    if (role) {
+      const visitor = frame.dataset.side === 'visitor';
+      role.textContent = visitor ? 'Visitor side · Your website' : 'Your side · BugSnap';
+      role.className = `role-pill ${visitor ? 'side-visitor' : 'side-owner'}`;
+    }
     const lead = document.createElement('b');
     lead.textContent = frame.dataset.lead ?? '';
     caption.replaceChildren(lead, frame.dataset.caption ?? '');
@@ -176,7 +198,18 @@ function setupFunnel(root: HTMLElement) {
     schedule();
   }
 
-  const takeControl = (next: number, focus = false) => { playing = false; sync(); show(next, focus); };
+  const takeControl = (next: number, focus = false) => {
+    const target = (next + tabs.length) % tabs.length;
+    if (!view.includes(target)) setView(allSteps);
+    playing = false;
+    sync();
+    show(target, focus);
+  };
+  viewButtons.forEach(button => button.addEventListener('click', () => {
+    setView((button.dataset.view ?? '').split(',').map(n => Number(n) - 1).filter(i => i >= 0 && i < tabs.length));
+    if (!view.length) setView(allSteps);
+    show(view[0]!);
+  }));
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => takeControl(i));
   });
@@ -186,8 +219,8 @@ function setupFunnel(root: HTMLElement) {
     if (key === 'Home' || key === 'End') { event.preventDefault(); takeControl(key === 'Home' ? 0 : tabs.length - 1, true); }
     else if (step) { event.preventDefault(); takeControl(index + step, true); }
   });
-  root.querySelector('#funnel-prev')!.addEventListener('click', () => takeControl(index - 1));
-  root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(index + 1));
+  root.querySelector('#funnel-prev')!.addEventListener('click', () => takeControl(step(-1)));
+  root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(step(1)));
   play.addEventListener('click', () => {
     playing = !playing;
     if (playing) {
@@ -285,12 +318,12 @@ function setupSimulation(trigger: HTMLButtonElement) {
     send.textContent = 'Sending…';
     later(() => {
       send.textContent = '✓ Sent';
-      simStatus.textContent = 'Report sent. Thank you!';
+      simStatus.textContent = "Report sent! We'll resolve this ASAP.";
       later(() => {
         dialog.close();
         pill.hidden = true;
         status.textContent = 'The popup hid itself after sending, exactly as your visitors will see it. Nothing was sent anywhere.';
-      }, 1400);
+      }, 2200);
     }, 700);
   });
 }

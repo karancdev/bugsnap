@@ -127,14 +127,14 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
               email: values.get('email') || undefined,
               context: { ...context, screenshot: toggle.checked ? context.screenshot : undefined } }) });
           if (!response.ok) throw new Error('Submission failed.');
-          status.textContent = 'Report sent. Thank you!';
+          status.textContent = "Report sent! We'll resolve this ASAP.";
           form.querySelector('textarea')!.value = '';
           setTimeout(() => {
             send.disabled = close.disabled = false;
             dialog.close();
             state.submitted = true;
             render();
-          }, 1400);
+          }, 2200);
         } catch {
           status.textContent = 'Could not send the report. Your note is still here; try again.';
           send.disabled = close.disabled = false;
