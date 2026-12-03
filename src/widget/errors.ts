@@ -15,8 +15,24 @@ function errorText(value: unknown): string {
   return '[non-text value]';
 }
 
-type Click = { t: number; x: number; y: number; href: string; target: Element };
+type Spot = { t: number; x: number; y: number; target: Element };
+type Click = Spot & { href: string };
 const interactive = 'button,a,input,select,summary,label,[role=button],[role=link],[role=menuitem],[role=tab],[onclick],[tabindex]';
+const widget = '[data-bugsnap-widget]';
+const near = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) <= 32;
+const href = () => String(globalThis.location?.href);
+
+/** Remembers reported spots so one broken control is reported once per cooldown. */
+function cooldown(ms: number) {
+  let spots: Spot[] = [];
+  return {
+    busy(spot: Spot) {
+      spots = spots.filter(other => spot.t - other.t < ms);
+      return spots.some(other => other.target === spot.target || near(other, spot));
+    },
+    add(spot: Spot) { spots.push(spot); },
+  };
+}
 
 /** The control under the pointer, even when disabled; null for plain text, so text selection never counts. */
 function clickable(event: PointerEvent): Element | null {
@@ -36,6 +52,23 @@ function label(element: Element): string {
   return text ? `${tag} "${text}"` : tag;
 }
 
+/**
+ * Enabled buttons whose click should visibly do something. Disabled ones are left to the 2-click rule,
+ * form buttons have native behavior, and links can open tabs or downloads that change nothing here.
+ */
+function watchable(button: Element) {
+  const tag = button.tagName;
+  if (['INPUT', 'LABEL', 'SUMMARY', 'SELECT', 'TEXTAREA'].includes(tag) || (tag === 'A' && button.getAttribute('href') !== null)) return false;
+  if (button.getAttribute('disabled') !== null || button.getAttribute('aria-disabled') === 'true') return false;
+  const type = (button.getAttribute('type') || 'submit').toLowerCase();
+  return !(tag === 'BUTTON' && type !== 'button' && (button.getAttribute('form') || button.closest('form')));
+}
+
+/** 5xx always; 404/422/429 only from API routes, where they mean a broken call rather than a missing page. */
+const failed = (status: number, path: string) => status >= 500 || ([404, 422, 429].includes(status) && path.startsWith('/api/'));
+// Query strings and fragments often carry tokens, so only origin and path are kept.
+const where = (url: URL) => `${url.origin}${url.pathname}`;
+
 export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL) {
   const store = errorBuffer();
   const record = (message: string, rage = false) => {
@@ -43,42 +76,82 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
     try { onError?.(rage); } catch { /* never let widget UI break the host's error path */ }
   };
   const buffer = { read: store.read, add: (message: string) => record(message) };
+  const own = (url: URL) => !!endpoint && url.origin === endpoint.origin &&
+    (url.pathname === endpoint.pathname || url.pathname.startsWith('/api/widget/'));
+  let requests = 0;
+
   const original = console.error;
   console.error = function (...args: unknown[]) {
     try { buffer.add(args.slice(0, 8).map(value => errorText(value).slice(0, 500)).join(' ')); }
     catch { buffer.add('[unreadable console error]'); }
     original.apply(this, args);
   };
+  watchResources(record, endpoint);
   window.addEventListener('error', event => buffer.add(event.message || 'A window error occurred.'));
   window.addEventListener('unhandledrejection', event => {
     try { buffer.add(`Unhandled rejection: ${errorText(event.reason)}`); }
     catch { buffer.add('Unhandled rejection.'); }
   });
 
+  const rage = cooldown(5000);
+  const quiet = cooldown(10_000);
+  const reported = (spot: Spot) => rage.busy(spot) || quiet.busy(spot);
+
   // Dead or disabled buttons throw nothing, so a second click on the same control with no navigation is the signal.
   // pointerdown still fires on disabled buttons, unlike click.
   let clicks: Click[] = [];
-  let spots: Click[] = [];
   if (typeof document !== 'undefined') document.addEventListener('pointerdown', event => {
     try {
-      if ((event.target as Element | null)?.closest?.('[data-bugsnap-widget]')) return;
+      if ((event.target as Element | null)?.closest?.(widget)) return;
       const target = clickable(event);
       if (!target) return;
       const now = Date.now();
-      const click = { t: now, x: event.clientX, y: event.clientY, href: String(globalThis.location?.href), target };
-      const near = (other: Click) => Math.hypot(other.x - click.x, other.y - click.y) <= 32;
+      const click = { t: now, x: event.clientX, y: event.clientY, href: href(), target };
       clicks = clicks.filter(other => now - other.t <= 2500);
-      spots = spots.filter(spot => now - spot.t < 5000);
-      const repeat = clicks.some(other => near(other) && other.target === target && other.href === click.href);
+      const repeat = clicks.some(other => near(other, click) && other.target === target && other.href === click.href);
       clicks.push(click);
-      if (!repeat || spots.some(near)) return;
-      clicks = clicks.filter(other => !near(other));
-      spots.push(click);
+      if (!repeat || reported(click)) return;
+      clicks = clicks.filter(other => !near(other, click));
+      rage.add(click);
       record(`Dead/rage click detected (2x on ${label(target)})`, true);
     } catch { /* detection must never break the host page */ }
   }, true);
 
-  // Failed requests that the page swallows never reach the console, so watch fetch itself.
+  // An enabled button that changes nothing at all (DOM, URL, focus, scroll, network) within 900 ms is broken.
+  if (typeof document !== 'undefined') document.addEventListener('click', event => {
+    try {
+      const target = (event.target as Element | null)?.closest?.('button,[role=button]');
+      if (!target || target.closest(widget) || !watchable(target) || typeof MutationObserver !== 'function') return;
+      const root = document.documentElement;
+      const before = { href: href(), requests, active: document.activeElement, x: scrollX, y: scrollY,
+        dialogs: document.querySelectorAll('dialog[open]').length };
+      let changed = false;
+      const outside = (records: MutationRecord[]) => records.some(({ target: node }) => {
+        const element = node.nodeType === 1 ? node as Element : node.parentElement;
+        return !element?.closest(widget);
+      });
+      const observer = new MutationObserver(records => { changed ||= outside(records); });
+      observer.observe(root, { childList: true, subtree: true, attributes: true, characterData: true });
+      setTimeout(() => {
+        try {
+          changed ||= outside(observer.takeRecords());
+          observer.disconnect();
+          const active = document.activeElement;
+          const focused = active !== before.active && active !== target && !!active?.closest?.(`${interactive},dialog`);
+          // A lost focus means a new tab, file picker, or print dialog opened.
+          if (changed || focused || href() !== before.href || requests !== before.requests || scrollX !== before.x ||
+            scrollY !== before.y || document.querySelectorAll('dialog[open]').length > before.dialogs || !document.hasFocus()) return;
+          // Keyboard clicks have no real pointer position, so they match by control only.
+          const spot = { t: Date.now(), x: event.detail ? event.clientX : NaN, y: event.detail ? event.clientY : NaN, target };
+          if (reported(spot)) return;
+          quiet.add(spot);
+          record(`Unresponsive button: ${label(target)} (no UI, URL, or network response)`, true);
+        } catch { /* detection must never break the host page */ }
+      }, 900);
+    } catch { /* detection must never break the host page */ }
+  }, true);
+
+  // Failed requests that the page swallows never reach the console, so watch fetch and XHR themselves.
   const nativeFetch = window.fetch;
   if (typeof nativeFetch === 'function') {
     window.fetch = function (this: unknown, ...args: Parameters<typeof fetch>) {
@@ -86,19 +159,92 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
       try {
         const [input, init] = args;
         const request = typeof Request !== 'undefined' && input instanceof Request ? input : undefined;
-        const url = new URL(request ? request.url : String(input), globalThis.location?.href);
-        const own = endpoint && url.origin === endpoint.origin && (url.pathname === endpoint.pathname || url.pathname.startsWith('/api/widget/'));
-        if (!own) {
-          // Query strings and fragments often carry tokens, so only origin and path are kept.
-          const label = `${(init?.method || request?.method || 'GET').toUpperCase()} ${url.origin}${url.pathname}`;
+        const url = new URL(request ? request.url : String(input), href());
+        if (!own(url)) {
+          requests++;
+          const name = `${(init?.method || request?.method || 'GET').toUpperCase()} ${where(url)}`;
           result.then(
-            response => { if (response.status >= 500) record(`Network error: ${label} (HTTP ${response.status})`); },
-            (error: unknown) => { if ((error as Error)?.name !== 'AbortError') record(`Network error: ${label} (request failed)`); },
+            response => { if (failed(response.status, url.pathname)) record(`Network error: ${name} (HTTP ${response.status})`); },
+            (error: unknown) => { if ((error as Error)?.name !== 'AbortError') record(`Network error: ${name} (request failed)`); },
           );
         }
       } catch { /* an unparseable URL is the page's own problem */ }
       return result;
     };
   }
+  const XHR = globalThis.XMLHttpRequest;
+  if (typeof XHR === 'function' && XHR.prototype) {
+    const { open, send } = XHR.prototype;
+    const targets = new WeakMap<XMLHttpRequest, { name: string; path: string }>();
+    const watched = new WeakSet<XMLHttpRequest>();
+    XHR.prototype.open = function (this: XMLHttpRequest, ...args: unknown[]) {
+      try {
+        const url = new URL(String(args[1]), href());
+        if (own(url)) targets.delete(this);
+        else targets.set(this, { name: `${String(args[0] || 'GET').toUpperCase()} ${where(url)}`, path: url.pathname });
+      } catch { targets.delete(this); }
+      return (open as (...rest: unknown[]) => void).apply(this, args);
+    };
+    XHR.prototype.send = function (this: XMLHttpRequest, ...args: unknown[]) {
+      try {
+        if (targets.has(this)) {
+          requests++;
+          if (!watched.has(this)) {
+            watched.add(this);
+            const report = (problem: (target: { name: string; path: string }) => string | undefined) => () => {
+              try {
+                const target = targets.get(this);
+                const message = target && problem(target);
+                if (message) record(`Network error: ${target.name} (${message})`);
+              } catch { /* never break the host's request handling */ }
+            };
+            this.addEventListener('load', report(({ path }) => failed(this.status, path) ? `HTTP ${this.status}` : undefined));
+            this.addEventListener('error', report(() => 'request failed'));
+            this.addEventListener('timeout', report(() => 'timed out'));
+          }
+        }
+      } catch { /* never break the host's request */ }
+      return (send as (...rest: unknown[]) => void).apply(this, args);
+    };
+  }
+
+  watchFreezes(record);
   return buffer;
+}
+
+/** Images, scripts, and stylesheets that fail to load fire a non-bubbling error event, visible only in capture. */
+function watchResources(record: (message: string) => void, endpoint?: URL) {
+  const seen = new Set<string>();
+  window.addEventListener('error', event => {
+    try {
+      const element = event.target;
+      if (typeof HTMLElement === 'undefined' || !(element instanceof HTMLElement)) return;
+      const tag = element.tagName;
+      // Favicons, preloads, and prefetches fail harmlessly, so only stylesheets count among links.
+      if (!['IMG', 'SCRIPT', 'LINK'].includes(tag) || (tag === 'LINK' && !/\bstylesheet\b/i.test(element.getAttribute('rel') || ''))) return;
+      const source = (element as HTMLImageElement).currentSrc || (element as HTMLImageElement).src || (element as HTMLLinkElement).href;
+      if (!source) return;
+      const url = new URL(source, href());
+      if (!/^https?:$/.test(url.protocol) || url.origin === endpoint?.origin || seen.has(where(url))) return;
+      seen.add(where(url));
+      record(`Broken resource: ${tag.toLowerCase()} failed to load (${where(url)})`);
+    } catch { /* detection must never break the host page */ }
+  }, true);
+}
+
+function watchFreezes(record: (message: string) => void) {
+  try {
+    if (typeof PerformanceObserver !== 'function' || !PerformanceObserver.supportedEntryTypes?.includes('longtask')) return;
+    let last = -Infinity;
+    new PerformanceObserver(list => {
+      try {
+        for (const entry of list.getEntries()) {
+          const now = Date.now();
+          if (entry.duration < 2500 || now - last < 15_000) continue;
+          last = now;
+          record(`UI freeze detected (${Math.round(entry.duration)}ms main-thread stall)`);
+        }
+      } catch { /* detection must never break the host page */ }
+    }).observe({ type: 'longtask', buffered: true });
+  } catch { /* long tasks are unsupported in this browser */ }
 }

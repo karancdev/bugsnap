@@ -61,7 +61,7 @@ describe('error capture', () => {
 
   it('notifies on console errors, window errors, and unhandled rejections', () => {
     const listeners: Record<string, (event: unknown) => void> = {};
-    vi.stubGlobal('window', { addEventListener: (type: string, listener: (event: unknown) => void) => { listeners[type] = listener; } });
+    vi.stubGlobal('window', { addEventListener: (type: string, listener: (event: unknown) => void, capture?: boolean) => { if (!capture) listeners[type] = listener; } });
     console.error = () => {};
     const onError = vi.fn();
     const buffer = captureErrors(onError);
@@ -191,6 +191,272 @@ describe('dead-click and network failure detection', () => {
     await expect(window.fetch('https://shop.example/abort')).rejects.toBe(abort);
     await Promise.resolve();
     expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('reports 404, 422, and 429 only from /api/ routes', async () => {
+    const native = vi.fn(async (input: unknown) => ({ status: Number(String(input).match(/\d{3}/)![0]) }));
+    const { buffer, window } = setup(native);
+    for (const url of ['/api/404?q=1', '/api/422', '/api/429', '/page/404', '/api/401', '/api/200']) await window.fetch(url);
+    await Promise.resolve();
+    expect(buffer.read()).toEqual([
+      'Network error: GET https://shop.example/api/404 (HTTP 404)',
+      'Network error: GET https://shop.example/api/422 (HTTP 422)',
+      'Network error: GET https://shop.example/api/429 (HTTP 429)',
+    ]);
+  });
+
+  class FakeXHR {
+    static instances: FakeXHR[] = [];
+    declare open: (...args: unknown[]) => void;
+    declare send: (...args: unknown[]) => void;
+    status = 0;
+    listeners: Record<string, (() => void)[]> = {};
+    addEventListener(type: string, listener: () => void) { (this.listeners[type] ??= []).push(listener); }
+    fire(type: string, status = 0) { this.status = status; for (const listener of this.listeners[type] ?? []) listener(); }
+  }
+  const nativeOpen = vi.fn();
+  const nativeSend = vi.fn(function (this: FakeXHR) { FakeXHR.instances.push(this); });
+  Object.assign(FakeXHR.prototype, { open: nativeOpen, send: nativeSend });
+
+  it('reports XHR 5xx, errors, and timeouts without query strings, skipping its own endpoint', () => {
+    FakeXHR.prototype.open = nativeOpen;
+    FakeXHR.prototype.send = nativeSend;
+    vi.stubGlobal('XMLHttpRequest', FakeXHR);
+    const { buffer, onError } = setup(undefined, new URL('https://bugsnap.example/api/reports'));
+    const request = (method: string, url: string) => {
+      const xhr = new FakeXHR() as unknown as XMLHttpRequest & FakeXHR;
+      xhr.open(method, url, true);
+      xhr.send('body');
+      return xhr;
+    };
+    request('post', '/api/save?token=abc').fire('load', 502);
+    request('GET', 'https://api.example/list').fire('error');
+    request('GET', '/slow#x').fire('timeout');
+    request('GET', '/fine').fire('load', 200);
+    request('GET', '/api/missing').fire('load', 404);
+    request('POST', 'https://bugsnap.example/api/reports').fire('load', 500);
+    const reused = request('GET', '/again');
+    reused.open('GET', '/again');
+    reused.send();
+    reused.fire('load', 500);
+    expect(nativeOpen).toHaveBeenCalledWith('post', '/api/save?token=abc', true);
+    expect(nativeSend).toHaveBeenCalledWith('body');
+    expect(buffer.read()).toEqual([
+      'Network error: POST https://shop.example/api/save (HTTP 502)',
+      'Network error: GET https://api.example/list (request failed)',
+      'Network error: GET https://shop.example/slow (timed out)',
+      'Network error: GET https://shop.example/api/missing (HTTP 404)',
+      'Network error: GET https://shop.example/again (HTTP 500)',
+    ]);
+    expect(onError).toHaveBeenCalledWith(false);
+    expect(buffer.read().join()).not.toMatch(/token/);
+  });
+});
+
+describe('unresponsive button detection', () => {
+  const original = console.error;
+  afterEach(() => { console.error = original; vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  type Fake = { tagName?: string; attrs?: Record<string, string>; widget?: boolean; inForm?: boolean };
+  const element = ({ tagName = 'BUTTON', attrs = { type: 'button' }, widget = false, inForm = false }: Fake = {}, text = 'Save') => {
+    const el = {
+      tagName, textContent: text, nodeType: 1, getAttribute: (name: string) => attrs[name] ?? null,
+      closest: (selector: string): unknown => selector === '[data-bugsnap-widget]' ? (widget ? el : null)
+        : selector === 'form' ? (inForm ? {} : null) : el,
+    };
+    return el;
+  };
+  function setup(nativeFetch?: (...args: unknown[]) => Promise<unknown>) {
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const observers: { callback: (records: unknown[]) => void; pending: unknown[] }[] = [];
+    const page = { dialogs: 0, active: null as unknown, focus: true };
+    vi.stubGlobal('window', { addEventListener() {}, ...(nativeFetch && { fetch: nativeFetch }) });
+    vi.stubGlobal('document', {
+      addEventListener: (type: string, listener: (event: unknown) => void, capture: boolean) => { if (capture) listeners[type] = listener; },
+      elementsFromPoint: () => [],
+      documentElement: {},
+      get activeElement() { return page.active; },
+      querySelectorAll: () => ({ length: page.dialogs }),
+      hasFocus: () => page.focus,
+    });
+    const location = { href: 'https://shop.example/' };
+    vi.stubGlobal('location', location);
+    vi.stubGlobal('scrollX', 0);
+    vi.stubGlobal('scrollY', 0);
+    vi.stubGlobal('MutationObserver', class {
+      entry = { callback: (_: unknown[]) => {}, pending: [] as unknown[] };
+      constructor(callback: (records: unknown[]) => void) { this.entry.callback = callback; }
+      observe() { observers.push(this.entry); }
+      takeRecords() { const records = this.entry.pending; this.entry.pending = []; return records; }
+      disconnect() { observers.splice(observers.indexOf(this.entry), 1); }
+    });
+    console.error = () => {};
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const onError = vi.fn();
+    const buffer = captureErrors(onError);
+    const press = (target: unknown, x = 100, y = 100, after = 100) => {
+      now += after;
+      listeners.pointerdown!({ clientX: x, clientY: y, target });
+      listeners.click!({ clientX: x, clientY: y, target, detail: 1 });
+    };
+    const wait = (ms: number) => { now += ms; vi.advanceTimersByTime(ms); };
+    const mutate = (target: unknown, live = false) => {
+      for (const observer of observers) live ? observer.callback([{ target }]) : observer.pending.push({ target });
+    };
+    return { buffer, onError, press, wait, mutate, page, location, window: globalThis.window as unknown as { fetch: typeof fetch } };
+  }
+
+  it('reports an enabled button that does nothing for 900 ms, once per 10 s', () => {
+    const { buffer, onError, press, wait } = setup();
+    const save = element();
+    press(save);
+    wait(899);
+    expect(onError).not.toHaveBeenCalled();
+    wait(1);
+    expect(onError).toHaveBeenCalledExactlyOnceWith(true);
+    expect(buffer.read()).toEqual(['Unresponsive button: button "Save" (no UI, URL, or network response)']);
+    wait(3000);
+    press(save);
+    wait(900);
+    expect(onError).toHaveBeenCalledTimes(1);
+    wait(7000);
+    press(save);
+    wait(900);
+    expect(onError).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays quiet when the click changed the DOM, URL, focus, scroll, dialogs, network, or window focus', async () => {
+    const native = vi.fn(async () => ({ status: 200 }));
+    const { onError, press, wait, mutate, page, location, window } = setup(native);
+    const effects: (() => unknown)[] = [
+      () => mutate({ nodeType: 3, parentElement: element() }),
+      () => mutate(element(), true),
+      () => { location.href = `https://shop.example/${Math.random()}`; },
+      () => { page.active = element({ tagName: 'INPUT' }); },
+      () => { vi.stubGlobal('scrollY', 400); },
+      () => { page.dialogs++; },
+      () => window.fetch('/api/cart'),
+      () => { page.focus = false; },
+    ];
+    effects.forEach((effect, i) => {
+      press(element({}, `Button ${i}`), 100 + i * 100, 100);
+      effect();
+      wait(900);
+      page.focus = true;
+    });
+    await Promise.resolve();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("ignores mutations inside BugSnap's own widget", () => {
+    const { onError, press, wait, mutate } = setup();
+    press(element());
+    mutate(element({ widget: true }));
+    wait(900);
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('leaves disabled buttons to the 2-click rule and skips form buttons, links, labels, and the widget', () => {
+    const { buffer, onError, press, wait } = setup();
+    const skipped = [
+      element({ attrs: { disabled: '' } }),
+      element({ attrs: { 'aria-disabled': 'true', role: 'button' }, tagName: 'DIV' }),
+      element({ attrs: {}, inForm: true }),
+      element({ attrs: { type: 'reset' }, inForm: true }),
+      element({ tagName: 'A', attrs: { role: 'button', href: '/file.pdf' } }),
+      element({ tagName: 'LABEL', attrs: { role: 'button' } }),
+      element({ tagName: 'SUMMARY', attrs: { role: 'button' } }),
+      element({ tagName: 'INPUT', attrs: { role: 'button', type: 'checkbox' } }),
+      element({ widget: true }),
+    ];
+    skipped.forEach((target, i) => { press(target, 100 + i * 100, 100); wait(1000); });
+    expect(onError).not.toHaveBeenCalled();
+    const locked = skipped[0]!;
+    press(locked, 50, 50, 6000);
+    press(locked, 50, 50);
+    expect(buffer.read()).toEqual(['Dead/rage click detected (2x on button "Save")']);
+  });
+
+  it('reports a fast double click once, as a rage click, without a later unresponsive entry', () => {
+    const { buffer, onError, press, wait } = setup();
+    const save = element();
+    press(save);
+    press(save);
+    wait(2000);
+    expect(onError).toHaveBeenCalledOnce();
+    expect(buffer.read()).toEqual(['Dead/rage click detected (2x on button "Save")']);
+  });
+});
+
+describe('broken resource and UI freeze detection', () => {
+  const original = console.error;
+  afterEach(() => { console.error = original; vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  class FakeElement {
+    constructor(public tagName: string, public src = '', public href = '', private rel = '') {}
+    currentSrc = '';
+    getAttribute(name: string) { return name === 'rel' ? this.rel : null; }
+  }
+
+  it('reports failed images, scripts, and stylesheets once each, without query strings', () => {
+    let capture: ((event: unknown) => void) | undefined;
+    vi.stubGlobal('window', { addEventListener: (type: string, listener: (event: unknown) => void, useCapture?: boolean) => { if (type === 'error' && useCapture) capture = listener; } });
+    vi.stubGlobal('HTMLElement', FakeElement);
+    vi.stubGlobal('location', { href: 'https://shop.example/' });
+    console.error = () => {};
+    const onError = vi.fn();
+    const buffer = captureErrors(onError, new URL('https://bugsnap.example/api/reports'));
+    const fail = (target: unknown) => capture!({ target });
+    fail(new FakeElement('IMG', 'https://cdn.example/hero.png?sig=SECRET'));
+    fail(new FakeElement('IMG', 'https://cdn.example/hero.png?sig=OTHER'));
+    fail(new FakeElement('SCRIPT', '/app.js'));
+    fail(new FakeElement('LINK', '', 'https://shop.example/site.css?v=2', 'stylesheet'));
+    fail(new FakeElement('LINK', '', 'https://shop.example/favicon.ico', 'icon'));
+    fail(new FakeElement('SCRIPT', 'https://bugsnap.example/widget.js'));
+    fail(new FakeElement('IMG', 'data:image/png;base64,xx'));
+    fail(new FakeElement('VIDEO', 'https://cdn.example/clip.mp4'));
+    fail({ tagName: 'IMG', src: 'https://cdn.example/not-an-element.png' });
+    fail(globalThis.window);
+    expect(buffer.read()).toEqual([
+      'Broken resource: img failed to load (https://cdn.example/hero.png)',
+      'Broken resource: script failed to load (https://shop.example/app.js)',
+      'Broken resource: link failed to load (https://shop.example/site.css)',
+    ]);
+    expect(onError).toHaveBeenCalledWith(false);
+  });
+
+  it('reports main-thread stalls of 2.5 s or more, once per 15 s', () => {
+    let callback: ((list: unknown) => void) | undefined;
+    const observe = vi.fn();
+    vi.stubGlobal('window', { addEventListener() {} });
+    vi.stubGlobal('PerformanceObserver', Object.assign(function (this: unknown, fn: (list: unknown) => void) { callback = fn; return { observe }; }, { supportedEntryTypes: ['longtask'] }));
+    console.error = () => {};
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const onError = vi.fn();
+    const buffer = captureErrors(onError);
+    const stall = (...durations: number[]) => callback!({ getEntries: () => durations.map(duration => ({ duration })) });
+    expect(observe).toHaveBeenCalledWith({ type: 'longtask', buffered: true });
+    stall(800, 2499);
+    stall(3120.6);
+    now += 14_000;
+    stall(4000);
+    now += 1000;
+    stall(2500);
+    expect(buffer.read()).toEqual(['UI freeze detected (3121ms main-thread stall)', 'UI freeze detected (2500ms main-thread stall)']);
+    expect(onError).toHaveBeenCalledWith(false);
+  });
+
+  it('skips freeze detection when longtask is unsupported or the observer throws', () => {
+    vi.stubGlobal('window', { addEventListener() {} });
+    console.error = () => {};
+    vi.stubGlobal('PerformanceObserver', Object.assign(function () { throw new Error('nope'); }, { supportedEntryTypes: ['longtask'] }));
+    expect(() => captureErrors()).not.toThrow();
+    vi.stubGlobal('PerformanceObserver', Object.assign(vi.fn(), { supportedEntryTypes: ['paint'] }));
+    captureErrors();
+    expect(PerformanceObserver).not.toHaveBeenCalled();
   });
 });
 
