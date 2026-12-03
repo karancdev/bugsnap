@@ -105,14 +105,12 @@ if (funnel) setupFunnel(funnel);
 
 function setupFunnel(root: HTMLElement) {
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-  const frames = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')!)!);
+  const beats = tabs.map((_, i) => [...root.querySelectorAll<HTMLElement>(`.frame[data-beat="${i + 1}"]`)]);
+  const duo = root.querySelector<HTMLElement>('#funnel-duo')!;
+  const panels = { visitor: root.querySelector<HTMLElement>('.panel-visitor')!, owner: root.querySelector<HTMLElement>('.panel-owner')! };
   const caption = root.querySelector<HTMLElement>('#funnel-caption')!;
   const url = root.querySelector<HTMLElement>('#stage-url')!;
   const play = root.querySelector<HTMLButtonElement>('#funnel-play')!;
-  const role = root.querySelector<HTMLElement>('#stage-role');
-  const viewButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
-  const allSteps = tabs.map((_, i) => i);
-  let view = allSteps;
   const playLabel = play.querySelector<HTMLElement>('.play-label')!;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
@@ -139,25 +137,34 @@ function setupFunnel(root: HTMLElement) {
     void bar.offsetWidth;
     bar.style.animation = '';
   };
+  const restartBeat = () => beats[index]!.forEach(frame => restart(frame, 'is-active'));
+
+  // Point each demo cursor at its targets using layout offsets, which ignore the entrance transforms still running.
+  function aim(frames: HTMLElement[]) {
+    for (const frame of frames) {
+      const cursor = frame.querySelector<HTMLElement>('.demo-cursor');
+      if (!cursor) continue;
+      for (const n of ['1', '2']) {
+        const target = frame.querySelector<HTMLElement>(cursor.dataset[`t${n}`] ?? '');
+        if (!target) continue;
+        let x = target.offsetWidth / 2;
+        let y = target.offsetHeight / 2;
+        for (let node: HTMLElement | null = target; node && node !== frame; node = node.offsetParent as HTMLElement | null) {
+          x += node.offsetLeft;
+          y += node.offsetTop;
+        }
+        cursor.style.setProperty(`--x${n}`, `${Math.round(x)}px`);
+        cursor.style.setProperty(`--y${n}`, `${Math.round(y)}px`);
+      }
+    }
+  }
 
   function schedule() {
     clearTimer();
     if (!playing || !visible) return;
     timer = window.setTimeout(() => {
-      if (playing && visible) show(step(1));
+      if (playing && visible) show(index + 1);
     }, stepMs(index));
-  }
-
-  // Next or previous step inside the chosen perspective; steps outside it fall back to its first step.
-  function step(delta: number) {
-    const pos = view.indexOf(index);
-    if (pos < 0) return view[0]!;
-    return view[(pos + delta + view.length) % view.length]!;
-  }
-
-  function setView(steps: number[]) {
-    view = steps;
-    viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === steps.map(i => i + 1).join(','))));
   }
 
   function sync() {
@@ -177,39 +184,28 @@ function setupFunnel(root: HTMLElement) {
       const active = i === index;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
-      tab.classList.toggle('is-done', view.includes(i) && view.indexOf(i) < view.indexOf(index));
-      tab.classList.toggle('is-out', !view.includes(i));
-      frames[i]!.inert = !active;
-      if (!active) frames[i]!.classList.remove('is-active');
+      tab.classList.toggle('is-done', i < index);
+      for (const frame of beats[i]!) {
+        frame.inert = !active;
+        if (!active) frame.classList.remove('is-active');
+      }
     });
-    const frame = frames[index]!;
-    restart(frame, 'is-active');
+    const tab = tabs[index]!;
+    aim(beats[index]!);
+    restartBeat();
     restartBar();
-    url.textContent = frame.dataset.url ?? '';
-    if (role) {
-      const visitor = frame.dataset.side === 'visitor';
-      role.textContent = visitor ? 'Visitor side · Your website' : 'Your side · BugSnap';
-      role.className = `role-pill ${visitor ? 'side-visitor' : 'side-owner'}`;
-    }
+    duo.setAttribute('aria-labelledby', tab.id);
+    panels.visitor.classList.toggle('is-lead', tab.dataset.side === 'visitor');
+    panels.owner.classList.toggle('is-lead', tab.dataset.side !== 'visitor');
+    url.textContent = tab.dataset.ourl ?? '';
     const lead = document.createElement('b');
-    lead.textContent = frame.dataset.lead ?? '';
-    caption.replaceChildren(lead, frame.dataset.caption ?? '');
-    if (focus) tabs[index]!.focus();
+    lead.textContent = tab.dataset.lead ?? '';
+    caption.replaceChildren(lead, tab.dataset.caption ?? '');
+    if (focus) tab.focus();
     schedule();
   }
 
-  const takeControl = (next: number, focus = false) => {
-    const target = (next + tabs.length) % tabs.length;
-    if (!view.includes(target)) setView(allSteps);
-    playing = false;
-    sync();
-    show(target, focus);
-  };
-  viewButtons.forEach(button => button.addEventListener('click', () => {
-    setView((button.dataset.view ?? '').split(',').map(n => Number(n) - 1).filter(i => i >= 0 && i < tabs.length));
-    if (!view.length) setView(allSteps);
-    show(view[0]!);
-  }));
+  const takeControl = (next: number, focus = false) => { playing = false; sync(); show(next, focus); };
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => takeControl(i));
   });
@@ -219,23 +215,27 @@ function setupFunnel(root: HTMLElement) {
     if (key === 'Home' || key === 'End') { event.preventDefault(); takeControl(key === 'Home' ? 0 : tabs.length - 1, true); }
     else if (step) { event.preventDefault(); takeControl(index + step, true); }
   });
-  root.querySelector('#funnel-prev')!.addEventListener('click', () => takeControl(step(-1)));
-  root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(step(1)));
+  root.querySelector('#funnel-prev')!.addEventListener('click', () => takeControl(index - 1));
+  root.querySelector('#funnel-next')!.addEventListener('click', () => takeControl(index + 1));
   play.addEventListener('click', () => {
     playing = !playing;
     if (playing) {
-      restart(frames[index]!, 'is-active');
+      restartBeat();
       restartBar();
     }
     sync();
   });
+  let aimFrame = 0;
+  const reaim = () => { cancelAnimationFrame(aimFrame); aimFrame = requestAnimationFrame(() => aim(beats[index]!)); };
+  addEventListener('resize', reaim);
+  addEventListener('load', reaim);
   if (!visible) {
     new IntersectionObserver(entries => {
       const nextVisible = entries.some(entry => entry.isIntersecting);
       if (nextVisible === visible) return;
       visible = nextVisible;
       if (visible && playing) {
-        restart(frames[index]!, 'is-active');
+        restartBeat();
         restartBar();
       }
       sync();
@@ -244,7 +244,6 @@ function setupFunnel(root: HTMLElement) {
   show(0);
   sync();
 }
-
 const funnelSnippet = document.querySelector<HTMLElement>('#funnel-snippet');
 const funnelPrompt = document.querySelector<HTMLElement>('#funnel-prompt');
 const funnelCopy = document.querySelector<HTMLButtonElement>('#funnel-copy');
