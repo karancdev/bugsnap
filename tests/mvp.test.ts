@@ -375,3 +375,27 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication']);
   expect(await readFile('dist/llms.txt', 'utf8')).toContain('Copy as Markdown');
 });
+
+it('substitutes the public origin into the landing page install snippet', async () => {
+  const store = await openStorage();
+  const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  try {
+    const html = await new Promise<string>((done, fail) => {
+      const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path: '/', headers: { host: 'bugsnap.example' } }, res => {
+        const chunks: Buffer[] = [];
+        res.on('data', chunk => chunks.push(chunk as Buffer));
+        res.on('end', () => done(Buffer.concat(chunks).toString('utf8')));
+        res.on('error', fail);
+      });
+      req.on('error', fail);
+      req.end();
+    });
+    expect(html).toContain('https://bugsnap.example/widget.js');
+    expect(html).not.toContain('__BUGSNAP_ORIGIN__');
+  } finally {
+    await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
+  }
+});

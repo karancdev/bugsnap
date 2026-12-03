@@ -221,7 +221,9 @@ export function createBugSnapServer({
         if (path === '/') {
           let html = new TextDecoder().decode(data);
           if (!demoMode) html = html.replace(/<!-- demo-start -->[\s\S]*?<!-- demo-end -->/g, '');
+          const snippetOrigin = configuredOrigin ?? origin;
           html = html.replaceAll('"url":"/"', `"url":${JSON.stringify(`${origin}/`)}`);
+          html = html.replaceAll('__BUGSNAP_ORIGIN__', snippetOrigin);
           data = new TextEncoder().encode(html);
         } else if (path === '/dashboard' && demoMode) {
           data = new TextEncoder().encode(new TextDecoder().decode(data).replace('id="logout"', 'id="logout" hidden'));
