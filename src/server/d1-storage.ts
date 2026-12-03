@@ -152,5 +152,19 @@ export function d1Storage(db: D1): Storage {
       ]);
       return counted?.results[0]?.count ?? 1;
     },
+    async createPasswordReset({ tokenHash, userId, expiresAt, createdAt }) {
+      await db.batch([
+        query('DELETE FROM password_resets WHERE expires_at <= ? OR (user_id = ? AND used_at IS NULL)', createdAt, userId),
+        query('INSERT INTO password_resets (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)', tokenHash, userId, expiresAt, createdAt),
+      ]);
+    },
+    async consumePasswordReset(tokenHash, now) {
+      const row = await query(`UPDATE password_resets SET used_at = ?
+        WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING user_id`, now, tokenHash, now).first<{ user_id: string }>();
+      return row ? { userId: row.user_id } : undefined;
+    },
+    async updateUserPassword(userId, passwordHash) {
+      await query('UPDATE users SET password_hash = ? WHERE id = ?', passwordHash, userId).run();
+    },
   };
 }

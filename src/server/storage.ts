@@ -34,12 +34,18 @@ export interface Storage {
   attempts(key: string, windowStart: number): Promise<number>;
   /** Counts one attempt for key in that window, returns the new total, and prunes windows expired by now. */
   recordAttempt(key: string, windowStart: number, expiresAt: number, now: number): Promise<number>;
+  /** Stores a reset token hash, replacing the user's earlier unused tokens and pruning expired ones. */
+  createPasswordReset(reset: { tokenHash: string; userId: string; expiresAt: string; createdAt: string }): Promise<void>;
+  /** Marks a reset token used if it is unused and unexpired at now; returns its user, or undefined. */
+  consumePasswordReset(tokenHash: string, now: string): Promise<{ userId: string } | undefined>;
+  updateUserPassword(userId: string, passwordHash: string): Promise<void>;
 }
 
 type Data = {
   projects: Project[]; reports: Report[]; users?: User[];
   usage?: Record<string, number>; accountUsage?: Record<string, number>;
   rateLimits?: Record<string, { windowStart: number; count: number; expiresAt: number }>;
+  passwordResets?: Record<string, { userId: string; expiresAt: string; usedAt?: string; createdAt: string }>;
 };
 
 export async function openStorage(file?: string): Promise<Storage> {
@@ -147,6 +153,23 @@ export async function openStorage(file?: string): Promise<Storage> {
       const count = entry?.windowStart === windowStart ? entry.count + 1 : 1;
       limits[key] = { windowStart, count, expiresAt };
       return count;
+    }); },
+    createPasswordReset({ tokenHash, userId, expiresAt, createdAt }) { return write(next => {
+      const resets = next.passwordResets ??= {};
+      for (const [hash, entry] of Object.entries(resets)) {
+        if (entry.expiresAt <= createdAt || (entry.userId === userId && !entry.usedAt)) delete resets[hash];
+      }
+      resets[tokenHash] = { userId, expiresAt, createdAt };
+    }); },
+    consumePasswordReset(tokenHash, now) { return write(next => {
+      const entry = next.passwordResets?.[tokenHash];
+      if (!entry || entry.usedAt || entry.expiresAt <= now) return undefined;
+      entry.usedAt = now;
+      return { userId: entry.userId };
+    }); },
+    updateUserPassword(userId, passwordHash) { return write(next => {
+      const user = next.users?.find(u => u.id === userId);
+      if (user) user.passwordHash = passwordHash;
     }); },
   };
 }

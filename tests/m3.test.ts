@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hashPassword, passwordIterations, verifyPassword } from '../src/server/accounts.js';
 import { createBugSnapServer } from '../src/server/server.js';
 import { openStorage, type Storage } from '../src/server/storage.js';
@@ -223,5 +223,89 @@ describe('launch hardening', () => {
     for (let i = 0; i < 5; i++) expect((await badSignup()).status).toBe(400);
     expect((await badSignup()).status).toBe(429);
     expect((await other.call('/api/session', { method: 'POST', data: { password: 'synthetic-owner-key' } })).status).toBe(204);
+  });
+});
+
+describe('password reset', () => {
+  const outbox = () => {
+    const sent: { to: string; link: string }[] = [];
+    return { sent, sendResetEmail: async (email: { to: string; link: string }) => { sent.push(email); } };
+  };
+  const tokenOf = (link: string) => new URL(link).searchParams.get('token')!;
+  const generic = { ok: true, message: 'If an account exists for that email, a reset link has been sent.' };
+
+  it('accepts 6-character passwords and rejects 5-character ones', async () => {
+    const { call } = await start();
+    expect((await call('/api/auth/register', { method: 'POST', data: { email: 'six@example.test', password: 'abcdef' } })).status).toBe(201);
+    const short = await call('/api/auth/register', { method: 'POST', data: { email: 'five@example.test', password: 'abcde' } });
+    expect(short.status).toBe(400);
+    expect((await short.json()).error).toContain('6');
+  });
+
+  it('answers 503 when no reset email sender is configured', async () => {
+    const { call, register } = await start();
+    await register('ada@example.test');
+    const response = await call('/api/auth/forgot-password', { method: 'POST', data: { email: 'ada@example.test' } });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'Password reset email is not configured yet.' });
+  });
+
+  it('emails a one-time link that sets a new password', async () => {
+    const mail = outbox();
+    const { base, call, register } = await start({ sendResetEmail: mail.sendResetEmail });
+    await register('ada@example.test');
+    const forgot = await call('/api/auth/forgot-password', { method: 'POST', data: { email: 'ADA@example.test' } });
+    expect(forgot.status).toBe(200);
+    expect(await forgot.json()).toEqual(generic);
+    expect(mail.sent).toHaveLength(1);
+    expect(mail.sent[0]!.to).toBe('ada@example.test');
+    expect(mail.sent[0]!.link).toMatch(new RegExp(`^${base}/reset-password\\?token=[\\w-]{43}$`));
+    const token = tokenOf(mail.sent[0]!.link);
+    expect((await call('/api/auth/reset-password', { method: 'POST', data: { token, newPassword: 'abcde' } })).status).toBe(400);
+    const reset = await call('/api/auth/reset-password', { method: 'POST', data: { token, newPassword: 'fresh1' } });
+    expect(reset.status).toBe(200);
+    expect(await reset.json()).toEqual({ ok: true });
+    expect((await call('/api/auth/login', { method: 'POST', data: { email: 'ada@example.test', password: 'correct horse battery' } })).status).toBe(401);
+    expect((await call('/api/auth/login', { method: 'POST', data: { email: 'ada@example.test', password: 'fresh1' } })).status).toBe(204);
+    const reused = await call('/api/auth/reset-password', { method: 'POST', data: { token, newPassword: 'another1' } });
+    expect(reused.status).toBe(400);
+    expect((await reused.json()).error).toMatch(/invalid, expired, or already used/);
+    const page = await call('/reset-password?token=abc');
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain('<title>Reset password | BugSnap</title>');
+  });
+
+  it('rejects invalid and expired tokens', async () => {
+    const mail = outbox();
+    const { call, register } = await start({ sendResetEmail: mail.sendResetEmail });
+    await register('ada@example.test');
+    for (const token of ['nope', 'A'.repeat(43), 42]) {
+      expect((await call('/api/auth/reset-password', { method: 'POST', data: { token, newPassword: 'fresh1' } })).status).toBe(400);
+    }
+    await call('/api/auth/forgot-password', { method: 'POST', data: { email: 'ada@example.test' } });
+    const token = tokenOf(mail.sent[0]!.link);
+    const later = Date.now() + 61 * 60 * 1000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    try {
+      expect((await call('/api/auth/reset-password', { method: 'POST', data: { token, newPassword: 'fresh1' } })).status).toBe(400);
+    } finally { clock.mockRestore(); }
+    expect((await call('/api/auth/login', { method: 'POST', data: { email: 'ada@example.test', password: 'correct horse battery' } })).status).toBe(204);
+  });
+
+  it('gives the same answer for unknown emails and sends nothing', async () => {
+    const mail = outbox();
+    const { call } = await start({ sendResetEmail: mail.sendResetEmail });
+    const response = await call('/api/auth/forgot-password', { method: 'POST', data: { email: 'nobody@example.test' } });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(generic);
+    expect(mail.sent).toHaveLength(0);
+  });
+
+  it('rate-limits reset requests to 5 an hour per network', async () => {
+    const mail = outbox();
+    const { call } = await start({ sendResetEmail: mail.sendResetEmail });
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) statuses.push((await call('/api/auth/forgot-password', { method: 'POST', data: { email: `u${i}@example.test` } })).status);
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
   });
 });

@@ -14,6 +14,8 @@ interface Env {
   BUGSNAP_MAX_PROJECTS?: string;
   BUGSNAP_REPORTS_PER_MINUTE?: string;
   BUGSNAP_SESSION_SECRET?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
 }
 
 const handlers = new WeakMap<D1, Promise<ReturnType<typeof httpServerHandler>>>();
@@ -36,6 +38,7 @@ export default {
           adminKey: env.BUGSNAP_ADMIN_KEY || env.ADMIN_PASSWORD, demoMode, sessionSecret: env.BUGSNAP_SESSION_SECRET,
           monthlyReportCap: Number(env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(env.BUGSNAP_MAX_PROJECTS ?? 5),
           ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
+          resendApiKey: env.RESEND_API_KEY, resendFromEmail: env.RESEND_FROM_EMAIL,
           loadAsset: async file => {
             const response = await env.ASSETS.fetch(new Request(new URL(`/files/${file}`, origin)));
             if (!response.ok) throw new Error('Asset unavailable.');

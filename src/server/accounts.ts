@@ -2,7 +2,7 @@ import { ApiError, string } from './validation.js';
 
 const encoder = new TextEncoder();
 export const passwordIterations = 100_000; // Cloudflare Workers cap PBKDF2 at 100,000 iterations.
-const minPassword = 10;
+export const minPassword = 6;
 const maxPassword = 256;
 
 export function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {

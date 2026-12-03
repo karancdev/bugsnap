@@ -1,4 +1,6 @@
 import type { Me, ProjectView, Report, ReportPage } from '../shared/model.js';
+import { embedSnippet, triggerModes } from '../shared/embed.js';
+import type { TriggerMode } from '../widget/trigger.js';
 import { markdown, reportMetadata } from './markdown.js';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -16,6 +18,8 @@ const quickstart = get('quickstart');
 const quickstartForm = get<HTMLFormElement>('quickstart-form');
 const quickstartCopy = get<HTMLButtonElement>('quickstart-copy');
 let quickstartProject: string | undefined;
+let quickstartSnippet = '';
+let triggerChoice: TriggerMode = 'on-error';
 let noticeTimer: number | undefined;
 let projects: ProjectView[] = [];
 let generation = 0;
@@ -175,10 +179,32 @@ async function refresh(): Promise<void> {
   else { selected = undefined; detail.replaceChildren(element('p', total ? 'Select a report to see its details.' : 'No reports match this filter.')); }
 }
 
+function renderSnippets() {
+  const current = projects.find(entry => entry.projectKey === project.value);
+  snippet.textContent = current ? embedSnippet(current.snippet, triggerChoice) : 'Create a project to get its embed snippet.';
+  if (quickstartSnippet) get('quickstart-snippet').textContent = embedSnippet(quickstartSnippet, triggerChoice);
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.mode-picker [data-mode]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === triggerChoice));
+  }
+  const hint = triggerModes.find(entry => entry.mode === triggerChoice)!.hint;
+  for (const node of document.querySelectorAll('.mode-hint')) node.textContent = hint;
+}
+
+for (const picker of document.querySelectorAll('.mode-picker')) {
+  picker.replaceChildren(...triggerModes.map(({ mode, label }) => {
+    const button = element('button', label);
+    button.type = 'button';
+    button.className = 'secondary compact';
+    button.dataset.mode = mode;
+    button.onclick = () => { triggerChoice = mode; renderSnippets(); };
+    return button;
+  }));
+}
+
 function showSettings() {
   const current = projects.find(entry => entry.projectKey === project.value);
   get<HTMLButtonElement>('delete-project').disabled = !current;
-  snippet.textContent = current?.snippet ?? 'Create a project to get its embed snippet.';
+  renderSnippets();
   for (const id of ['copy-snippet', 'clear-webhook']) get<HTMLButtonElement>(id).disabled = !current;
   webhook.querySelector<HTMLButtonElement>('button:not([type])')!.disabled = !current;
   get('webhook-state').textContent = !current ? '' : current.webhookConfigured ? 'Webhook configured.' : 'No webhook configured.';
@@ -201,7 +227,8 @@ function resetQuickstart() {
   quickstartForm.reset();
   get('step-create-hint').textContent = 'Name it after the site or app you want bug reports from.';
   get('step-embed-hint').textContent = 'Your one-line embed tag appears here as soon as the project exists.';
-  get('quickstart-snippet-row').hidden = get('quickstart-done').hidden = true;
+  quickstartSnippet = '';
+  get('quickstart-snippet-row').hidden = get('quickstart-done').hidden = get('quickstart-modes').hidden = true;
 }
 
 async function loadProjects(key?: string) {
@@ -299,9 +326,10 @@ quickstartForm.onsubmit = event => {
       get('step-create').classList.add('is-done');
       get('step-create-hint').textContent = `"${created.name}" is ready.`;
       get('step-embed').classList.remove('is-waiting');
-      get('step-embed-hint').textContent = 'Copy it into your site. A Report Bug button appears in the corner.';
-      get('quickstart-snippet').textContent = created.snippet;
-      get('quickstart-snippet-row').hidden = get('quickstart-done').hidden = false;
+      get('step-embed-hint').textContent = 'Pick how the widget appears, then copy the tag into your site.';
+      quickstartSnippet = created.snippet;
+      renderSnippets();
+      get('quickstart-snippet-row').hidden = get('quickstart-done').hidden = get('quickstart-modes').hidden = false;
       quickstartCopy.focus();
       await loadProjects(created.projectKey);
     } finally { submit.disabled = false; }

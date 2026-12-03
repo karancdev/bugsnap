@@ -17,6 +17,11 @@ type Config = {
   /** Node only: take the client IP from the last X-Forwarded-For entry added by a trusted reverse proxy. */
   trustProxy?: boolean;
   revocations?: SessionRevocations;
+  /** Resend API key for password reset emails; without it (or sendResetEmail) reset requests answer 503. */
+  resendApiKey?: string;
+  resendFromEmail?: string;
+  /** Overrides email delivery, mainly for tests. */
+  sendResetEmail?: (email: ResetEmail) => Promise<void>;
 };
 const assets: Record<string, [string, string]> = {
   '/': ['index.html', 'text/html'], '/dashboard': ['dashboard.html', 'text/html'],
@@ -24,8 +29,24 @@ const assets: Record<string, [string, string]> = {
   '/dashboard.js': ['dashboard.js', 'text/javascript'],
   '/llms.txt': ['llms.txt', 'text/plain'], '/login.js': ['login.js', 'text/javascript'],
   '/landing.js': ['landing.js', 'text/javascript'], '/login': ['login.html', 'text/html'],
-  '/signup': ['login.html', 'text/html'],
+  '/signup': ['login.html', 'text/html'], '/reset-password': ['login.html', 'text/html'],
 };
+const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];
+export type ResetEmail = { to: string; link: string };
+
+/** Sends a reset link through the Resend REST API (free tier); no SDK, just fetch. */
+export async function sendWithResend(apiKey: string, from: string, { to, link }: ResetEmail): Promise<void> {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST', signal: AbortSignal.timeout(10_000),
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from, to: [to], subject: 'Reset your BugSnap password',
+      text: `Someone asked to reset the password for your BugSnap account.\n\nSet a new password here (the link works once and expires in 1 hour):\n${link}\n\nIf this wasn't you, ignore this email. Your password stays the same.`,
+      html: `<p>Someone asked to reset the password for your BugSnap account.</p><p><a href="${link}">Set a new password</a>. The link works once and expires in 1 hour.</p><p>If this wasn't you, ignore this email. Your password stays the same.</p>`,
+    }),
+  });
+  if (!response.ok) throw new Error(`Resend answered ${response.status}.`);
+}
 const ownerAccount: User = { id: ownerUserId, email: 'owner', passwordHash: '', createdAt: '' };
 
 function json(res: ServerResponse, status: number, data?: unknown) {
@@ -72,6 +93,10 @@ export function clientNetwork(ip: string): string {
 const limitKey = (kind: string, value: string) => `${kind}:${createHash('sha256').update(value).digest('hex').slice(0, 32)}`;
 const signInLimit = { attempts: 10, seconds: 15 * 60 };
 const signUpLimit = { attempts: 5, seconds: 60 * 60 };
+const resetRequestLimit = { attempts: 5, seconds: 60 * 60 };
+const resetLimit = { attempts: 10, seconds: 15 * 60 };
+const resetTokenSeconds = 60 * 60;
+const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
 function rateLimiter(limit: number) {
   const windows = new Map<string, number>();
@@ -92,8 +117,10 @@ function rateLimiter(limit: number) {
 export function createBugSnapServer({
   store, assets: assetDir, publicOrigin, production = true, demoMode: demoRequested = false, adminKey, sessionSecret,
   monthlyReportCap = 100, maxProjects = 5, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
-  revocations = memorySessionRevocations(), trustProxy = false,
+  revocations = memorySessionRevocations(), trustProxy = false, resendApiKey, resendFromEmail, sendResetEmail,
 }: Config) {
+  const sendEmail = sendResetEmail ?? (resendApiKey
+    ? (email: ResetEmail) => sendWithResend(resendApiKey, resendFromEmail || 'BugSnap <onboarding@resend.dev>', email) : undefined);
   const demoMode = localDemoMode(demoRequested, publicOrigin);
   const configuredOrigin = publicOrigin ? new URL(publicOrigin).origin : undefined;
   if (configuredOrigin && !/^https?:\/\//.test(configuredOrigin)) throw new Error('Invalid public origin.');
@@ -153,7 +180,7 @@ export function createBugSnapServer({
       const configMatch = /^\/api\/widget\/([\w-]+)$/.exec(path);
       const authPaths = ['/api/auth/login', '/api/auth/logout', '/api/auth/register'];
       const allow = path === '/api/health' || path === '/api/me' || configMatch ? 'GET' :
-        path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) ? 'POST' :
+        path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) || resetPaths.includes(path) ? 'POST' :
         path === '/api/projects' ? 'GET, POST' :
         projectMatch ? 'PATCH, DELETE' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
         reportId ? 'GET, PATCH, DELETE' : Object.hasOwn(assets, path) ? 'GET, HEAD' : undefined;
@@ -178,6 +205,40 @@ export function createBugSnapServer({
       const attributes = `Path=/; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
       const startSession = (userId: string) =>
         res.setHeader('Set-Cookie', `bugsnap_session=${makeSession(secret, userId)}; ${attributes}; Max-Age=${sessionSeconds}`);
+      if (resetPaths.includes(path)) {
+        const now = new Date(Date.now());
+        if (path === '/api/auth/forgot-password') {
+          if (!sendEmail) throw new ApiError(503, 'Password reset email is not configured yet.');
+          const window = windowOf(resetRequestLimit.seconds);
+          const overLimit = async (key: string) =>
+            await store.recordAttempt(key, window.start, window.expiresAt, window.now) > resetRequestLimit.attempts;
+          if (await overLimit(limitKey('forgot-ip', network))) tooMany(res, window.retryAfter, 'Too many reset requests. Try again later.');
+          const email = accountEmail(object(await body(req), ['email']).email);
+          // Also cap per address, so nobody can flood one inbox from many networks.
+          if (await overLimit(limitKey('forgot-email', email))) tooMany(res, window.retryAfter, 'Too many reset requests. Try again later.');
+          const account = await store.getUserByEmail(email);
+          if (account) {
+            const token = randomBytes(32).toString('base64url');
+            await store.createPasswordReset({ tokenHash: sha256(token), userId: account.id,
+              expiresAt: new Date(now.getTime() + resetTokenSeconds * 1000).toISOString(), createdAt: now.toISOString() });
+            try { await sendEmail({ to: account.email, link: `${configuredOrigin ?? origin}/reset-password?token=${token}` }); }
+            catch { console.warn('BugSnap could not send a password reset email.'); }
+          }
+          // Same answer whether or not the account exists, so the endpoint cannot be used to find accounts.
+          return json(res, 200, { ok: true, message: 'If an account exists for that email, a reset link has been sent.' });
+        }
+        const window = windowOf(resetLimit.seconds);
+        if (await store.recordAttempt(limitKey('reset-ip', network), window.start, window.expiresAt, window.now) > resetLimit.attempts) {
+          tooMany(res, window.retryAfter, 'Too many reset attempts. Try again later.');
+        }
+        const data = object(await body(req), ['token', 'newPassword']);
+        const password = newPassword(data.newPassword);
+        const token = typeof data.token === 'string' && /^[\w-]{43}$/.test(data.token) ? data.token : undefined;
+        const reset = token && await store.consumePasswordReset(sha256(token), now.toISOString());
+        if (!reset) throw new ApiError(400, 'This reset link is invalid, expired, or already used. Request a new one.');
+        await store.updateUserPassword(reset.userId, await hashPassword(password));
+        return json(res, 200, { ok: true });
+      }
       if (path === '/api/session' || authPaths.includes(path)) {
         if (method === 'DELETE' || path === '/api/auth/logout') {
           const session = readSession(req.headers.cookie, secret);
@@ -364,8 +425,9 @@ export function createBugSnapServer({
           html = html.replaceAll('"url":"/"', `"url":${JSON.stringify(`${origin}/`)}`);
           html = html.replaceAll('__BUGSNAP_ORIGIN__', publicBase);
           data = new TextEncoder().encode(html);
-        } else if (path === '/signup') {
-          data = new TextEncoder().encode(new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>', '<title>Sign up | BugSnap</title>'));
+        } else if (path === '/signup' || path === '/reset-password') {
+          data = new TextEncoder().encode(new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>',
+            `<title>${path === '/signup' ? 'Sign up' : 'Reset password'} | BugSnap</title>`));
         } else if (path === '/dashboard' && user) {
           let html = new TextDecoder().decode(data);
           if (demoMode) html = html.replace('id="logout"', 'id="logout" hidden');

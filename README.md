@@ -12,7 +12,13 @@ No SDK, no build step, no tracking. One script tag.
 <script src="https://your-bugsnap-host/widget.js" data-project-key="YOUR_PROJECT_KEY" defer></script>
 ```
 
-The dashboard generates this tag for each project. Optional attributes: `data-api-url` (API origin, if different from the script origin), `data-position="bottom-left"`, and `data-accent="#175846"`.
+The dashboard generates this tag for each project. Optional attributes: `data-api-url` (API origin, if different from the script origin), `data-position="bottom-left"`, `data-accent="#175846"`, and `data-trigger`:
+
+- `data-trigger="floating"` (default): a "Report Bug" button always sits in the corner.
+- `data-trigger="on-error"`: nothing shows until the page logs an error or throws, then a small "Something broke? Report bug" popup appears. Visitors can dismiss it.
+- `data-trigger="custom"`: no built-in button. Add `data-bugsnap-open` to any element, such as `<button data-bugsnap-open>Report a bug</button>`.
+
+In every mode, clicking an element with `data-bugsnap-open` or calling `window.BugSnap.open()` opens the report form. After a report is sent, the widget closes and hides its button or popup for the rest of the page visit.
 
 ## Hosted or self-hosted
 
@@ -43,6 +49,7 @@ npx wrangler d1 create bugsnap            # copy the database_id into wrangler.t
 npx wrangler d1 migrations apply bugsnap --remote
 npx wrangler secret put BUGSNAP_SESSION_SECRET
 npx wrangler secret put BUGSNAP_ADMIN_KEY # optional owner account
+npx wrangler secret put RESEND_API_KEY # optional, enables password reset emails
 npx wrangler deploy
 ```
 
@@ -69,6 +76,8 @@ Apply new migrations before deploying code that needs them. Webhook alerts are d
 | `BUGSNAP_MAX_PROJECTS` | `5` | Projects each account can create. |
 | `BUGSNAP_REPORTS_PER_MINUTE` | `30` | Report submissions per IP per minute. |
 | `BUGSNAP_TRUST_PROXY` | `false` | Node only. Set to `true` behind a single reverse proxy so rate limits use the last `X-Forwarded-For` address instead of the proxy's. Leave it off when clients can reach Node directly. |
+| `RESEND_API_KEY` | none | [Resend](https://resend.com) API key for password reset emails. Without it, "Forgot password?" answers that reset email is not configured yet. Set it as a Worker secret. |
+| `RESEND_FROM_EMAIL` | `BugSnap <onboarding@resend.dev>` | Sender for reset emails. Use an address on a domain verified in Resend. |
 | `BUGSNAP_DATA` | `.bugsnap/data.json` | JSON store path (Node only). |
 | `PORT` | `3000` | Listen port (Node only). |
 | `BUGSNAP_DEMO_MODE` | `false` | Local demo mode, described above. |
@@ -88,7 +97,8 @@ Over the project limit, project creation returns 403. Over the monthly report li
 
 ## Security
 
-- Passwords are hashed with PBKDF2-SHA256 (100,000 iterations, random 16-byte salt). Passwords need at least 10 characters.
+- Passwords are hashed with PBKDF2-SHA256 (100,000 iterations, random 16-byte salt). Passwords need at least 6 characters.
+- Password reset links are single-use, expire after one hour, and are stored only as SHA-256 hashes. Reset requests are limited to 5 an hour per network and per email, and the answer is the same whether or not the account exists.
 - Sign-in allows 10 failed attempts per IP and 10 per email address in a 15-minute window, for both email and owner-key sign-in. Sign-up allows 5 attempts per IP per hour. Over a limit, the API answers 429 with `Retry-After`. These counters live in the database (D1 on Workers, the JSON store on Node), so every Worker isolate shares them. IPv6 clients are grouped by /64, and keys are stored as hashes, not raw IPs or emails. A per-isolate burst limit of 8 auth requests per IP per minute also applies.
 - On Workers and HTTPS origins, responses include `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
 - Sessions are signed, HTTP-only cookies that last eight hours. Signing out revokes the session. Workers keep revocations in D1; Node keeps them in memory until restart, so rotate `BUGSNAP_SESSION_SECRET` to end every session.

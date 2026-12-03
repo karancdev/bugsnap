@@ -15,8 +15,15 @@ function errorText(value: unknown): string {
   return '[non-text value]';
 }
 
-export function captureErrors() {
-  const buffer = errorBuffer();
+export function captureErrors(onError?: () => void) {
+  const store = errorBuffer();
+  const buffer = {
+    read: store.read,
+    add(message: string) {
+      store.add(message);
+      try { onError?.(); } catch { /* never let widget UI break the host's error path */ }
+    },
+  };
   const original = console.error;
   console.error = function (...args: unknown[]) {
     try { buffer.add(args.slice(0, 8).map(value => errorText(value).slice(0, 500)).join(' ')); }

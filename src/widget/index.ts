@@ -1,6 +1,7 @@
 import { categories, type Context } from '../shared/model.js';
 import { captureErrors } from './errors.js';
 import { snapshot } from './snapshot.js';
+import { triggerMode, triggerView } from './trigger.js';
 
 const script = document.currentScript;
 const marker = 'data-bugsnap-initialized';
@@ -9,7 +10,10 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
   const endpoint = new URL('/api/reports', new URL(config.apiUrl || script.src, location.href));
   if (/^https?:$/.test(endpoint.protocol)) {
     document.documentElement.setAttribute(marker, '');
-    const errors = captureErrors();
+    const mode = triggerMode(config.trigger);
+    const state = { errored: false, dismissed: false, submitted: false };
+    let render = () => {};
+    const errors = captureErrors(() => { state.errored = true; render(); });
     const mount = () => {
       const host = document.createElement('div');
       host.dataset.bugsnapWidget = '';
@@ -23,6 +27,8 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         button.primary{background:var(--bs-accent,#0f172a);color:#fff;font-weight:650}
         .trigger{position:fixed;bottom:1rem;right:1rem;z-index:2147483647;display:flex;align-items:center;gap:.5rem;padding:.45rem 1rem .45rem .45rem;box-shadow:0 .5rem 1.5rem #0f172a40}
         .trigger svg{width:28px;height:28px;padding:4px;background:#fff;border-radius:99px}
+        .popup{position:fixed;bottom:1rem;right:1rem;z-index:2147483647;display:flex;align-items:center;gap:.5rem;padding:.4rem .4rem .4rem 1rem;background:#fff;border:1px solid #e2e8f0;border-radius:99px;box-shadow:0 .5rem 1.5rem #0f172a40;font-size:.9rem}
+        .popup button{padding:.45rem .9rem}.popup .x{padding:.45rem .6rem;background:none;line-height:1}
         .left{right:auto;left:1rem}
         dialog{width:min(30rem,calc(100% - 2rem));max-height:calc(100% - 2rem);padding:1.5rem;border:1px solid #e2e8f0;border-radius:1.25rem;background:#fff;color:#0f172a}
         dialog::backdrop{background:#0f172a66}
@@ -39,6 +45,10 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
       trigger.className = `trigger primary${config.position === 'bottom-left' ? ' left' : ''}`;
       // Static pixel-art mascot markup; no user or host text is involved.
       trigger.innerHTML = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/></svg>Report Bug';
+      const popup = document.createElement('div');
+      popup.className = `popup${config.position === 'bottom-left' ? ' left' : ''}`;
+      popup.setAttribute('role', 'alert');
+      popup.innerHTML = '<span>Something broke?</span><button class="primary" type="button">Report bug</button><button class="x" type="button" aria-label="Dismiss">×</button>';
       const dialog = document.createElement('dialog');
       dialog.setAttribute('aria-labelledby', 'bs-heading');
       // Static markup only. User and host text is assigned with textContent below.
@@ -51,7 +61,7 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         <div class="actions"><button class="primary" type="submit">Send report</button><button type="button">Close</button></div>
         <p role="status" aria-live="polite"></p></form>
         <p class="badge">Powered by BugSnap</p>`;
-      root.append(style, trigger, dialog);
+      root.append(style, trigger, popup, dialog);
       document.body.append(host);
       const settings = new URL(`/api/widget/${encodeURIComponent(config.projectKey!)}`, endpoint);
       void fetch(settings, { credentials: 'omit', signal: AbortSignal.timeout(5000) })
@@ -65,7 +75,8 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
       const status = form.querySelector<HTMLParagraphElement>('[role=status]')!;
       const send = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
       let context: Context | undefined;
-      trigger.addEventListener('click', () => {
+      const open = () => {
+        if (dialog.open) return;
         const width = Math.max(1, innerWidth), height = Math.max(1, innerHeight);
         const url = new URL(location.href);
         url.search = ''; url.hash = ''; url.username = ''; url.password = '';
@@ -82,7 +93,20 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
           ...context.errors].join('\n');
         status.textContent = '';
         dialog.showModal();
+      };
+      render = () => {
+        const view = triggerView(mode, state);
+        trigger.hidden = view !== 'button';
+        popup.hidden = view !== 'popup';
+      };
+      render();
+      trigger.addEventListener('click', open);
+      popup.querySelector('.primary')!.addEventListener('click', open);
+      popup.querySelector('.x')!.addEventListener('click', () => { state.dismissed = true; render(); });
+      document.addEventListener('click', event => {
+        if (event.target instanceof Element && event.target.closest('[data-bugsnap-open]')) { event.preventDefault(); open(); }
       });
+      Object.assign(window, { BugSnap: { open } });
       form.querySelector('button[type=button]')!.addEventListener('click', () => dialog.close());
       dialog.addEventListener('cancel', event => { if (send.disabled) event.preventDefault(); });
       form.addEventListener('submit', async event => {
@@ -105,8 +129,16 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
           if (!response.ok) throw new Error('Submission failed.');
           status.textContent = 'Report sent. Thank you!';
           form.querySelector('textarea')!.value = '';
-        } catch { status.textContent = 'Could not send the report. Your note is still here; try again.'; }
-        finally { send.disabled = close.disabled = false; }
+          setTimeout(() => {
+            send.disabled = close.disabled = false;
+            dialog.close();
+            state.submitted = true;
+            render();
+          }, 1400);
+        } catch {
+          status.textContent = 'Could not send the report. Your note is still here; try again.';
+          send.disabled = close.disabled = false;
+        }
       });
     };
     if (document.body) mount();

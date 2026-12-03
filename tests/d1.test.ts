@@ -51,7 +51,7 @@ it('runs accounts, project limits, isolation, and project deletion on the D1 sch
 
 it('backfills account usage from existing project counters when migration 0004 runs', () => {
   const files = readdirSync('migrations').sort();
-  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users_and_billing.sql', '0004_account_usage.sql', '0005_rate_limits.sql']);
+  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users_and_billing.sql', '0004_account_usage.sql', '0005_rate_limits.sql', '0006_password_resets.sql']);
   const db = new DatabaseSync(':memory:');
   for (const file of files.slice(0, 3)) db.exec(readFileSync(`migrations/${file}`, 'utf8'));
   db.prepare('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?)').run('p1', '{}', 'u1');
@@ -84,6 +84,31 @@ it('keeps the account monthly cap across project delete and recreate on D1', asy
     expect((await call(`/api/projects/${first}`, 'DELETE', undefined, cookie)).status).toBe(204);
     const second = (await (await call('/api/projects', 'POST', { name: 'Two' }, cookie)).json()).projectKey;
     expect((await report(second)).status).toBe(429);
+  } finally {
+    await new Promise<void>(done => server.close(() => done()));
+  }
+});
+
+it('runs the password reset flow on the D1 schema', async () => {
+  const store = d1Storage(sqliteD1());
+  const sent: { to: string; link: string }[] = [];
+  const server = createBugSnapServer({ store, assets: resolve('dist'), adminKey: 'synthetic-owner-key',
+    sendResetEmail: async email => { sent.push(email); } }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  const call = (path: string, data: unknown) => fetch(`http://127.0.0.1:${address.port}${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  try {
+    expect((await call('/api/auth/register', { email: 'ada@example.test', password: 'abcdef' })).status).toBe(201);
+    expect((await call('/api/auth/forgot-password', { email: 'ada@example.test' })).status).toBe(200);
+    expect((await call('/api/auth/forgot-password', { email: 'ada@example.test' })).status).toBe(200);
+    const [first, second] = sent.map(email => new URL(email.link).searchParams.get('token'));
+    // A newer request replaces older unused links.
+    expect((await call('/api/auth/reset-password', { token: first, newPassword: 'fresh1' })).status).toBe(400);
+    expect((await call('/api/auth/reset-password', { token: second, newPassword: 'fresh1' })).status).toBe(200);
+    expect((await call('/api/auth/reset-password', { token: second, newPassword: 'fresh2' })).status).toBe(400);
+    expect((await call('/api/auth/login', { email: 'ada@example.test', password: 'fresh1' })).status).toBe(204);
   } finally {
     await new Promise<void>(done => server.close(() => done()));
   }

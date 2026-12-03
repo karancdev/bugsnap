@@ -1,59 +1,116 @@
-type Mode = 'signup' | 'signin';
+type Mode = 'signup' | 'signin' | 'forgot' | 'reset';
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = get<HTMLFormElement>('account-form');
 const ownerForm = get<HTMLFormElement>('owner-form');
+const forgotForm = get<HTMLFormElement>('forgot-form');
+const resetForm = get<HTMLFormElement>('reset-form');
 const submit = get<HTMLButtonElement>('account-submit');
 const password = form.querySelector<HTMLInputElement>('input[name=password]')!;
-const toggles: Record<Mode, HTMLButtonElement> = { signup: get('mode-signup'), signin: get('mode-signin') };
+const toggles = { signup: get<HTMLButtonElement>('mode-signup'), signin: get<HTMLButtonElement>('mode-signin') };
+const copy: Record<Mode, [title: string, intro: string, doc: string]> = {
+  signup: ['Create your account', 'Start free. Add the widget to your app in two minutes.', 'Sign up'],
+  signin: ['Welcome back', 'Sign in to open your BugSnap inbox.', 'Sign in'],
+  forgot: ['Reset your password', 'Enter your account email and we will send you a reset link.', 'Forgot password'],
+  reset: ['Choose a new password', 'Enter a new password for your BugSnap account.', 'Reset password'],
+};
+
+let resetToken = '';
 let mode: Mode = location.pathname === '/signup' ? 'signup' : 'signin';
+if (location.pathname === '/reset-password') {
+  mode = 'reset';
+  resetToken = new URLSearchParams(location.search).get('token') ?? '';
+  // Keep the token out of history and referrers once it has been read.
+  history.replaceState(null, '', '/reset-password');
+}
+
+function clearStatus(target: HTMLFormElement) {
+  const status = target.querySelector('[role=status]')!;
+  status.textContent = '';
+  status.classList.remove('is-error');
+}
 
 function setMode(next: Mode, updateUrl = true) {
   mode = next;
+  const account = next === 'signup' || next === 'signin';
   const signup = next === 'signup';
   for (const [name, node] of Object.entries(toggles)) node.setAttribute('aria-pressed', String(name === next));
-  get('login-title').textContent = signup ? 'Create your account' : 'Welcome back';
-  get('login-intro').textContent = signup ? 'Start free. Add the widget to your app in two minutes.' : 'Sign in to open your BugSnap inbox.';
+  const [title, intro, doc] = copy[next];
+  get('login-title').textContent = title;
+  get('login-intro').textContent = intro;
+  document.title = `${doc} | BugSnap`;
+  form.hidden = !account;
+  forgotForm.hidden = next !== 'forgot';
+  resetForm.hidden = next !== 'reset';
+  get('reset-done').hidden = true;
+  get('auth-toggle').hidden = get('owner-key').hidden = !account;
+  get('forgot-row').hidden = next !== 'signin';
+  get('back-to-signin').hidden = account;
   submit.textContent = signup ? 'Create free account' : 'Sign in';
   password.autocomplete = signup ? 'new-password' : 'current-password';
-  password.minLength = signup ? 10 : 0;
+  password.minLength = signup ? 6 : 0;
   get('password-hint').hidden = get('signup-note').hidden = !signup;
-  document.title = `${signup ? 'Sign up' : 'Sign in'} | BugSnap`;
-  const status = form.querySelector('[role=status]')!;
-  status.textContent = '';
-  status.classList.remove('is-error');
+  for (const target of [form, forgotForm, resetForm]) clearStatus(target);
+  if (next === 'reset' && !resetToken) {
+    const status = resetForm.querySelector('[role=status]')!;
+    status.textContent = 'This reset link is invalid. Request a new one.';
+    status.classList.add('is-error');
+  }
   if (updateUrl && location.pathname !== '/dashboard') history.replaceState(null, '', signup ? '/signup' : '/login');
 }
 
-async function send(target: HTMLFormElement, path: string, data: Record<string, unknown>, fallback: string) {
+async function post(target: HTMLFormElement, path: string, data: Record<string, unknown>, pending: string, fallback: string) {
   const status = target.querySelector('[role=status]')!;
   const button = target.querySelector('button')!;
   button.disabled = true;
   status.classList.remove('is-error');
-  status.textContent = mode === 'signup' && target === form ? 'Creating your account…' : 'Signing in…';
+  status.textContent = pending;
   try {
     const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-    if (response.ok) return location.replace('/dashboard');
-    const payload = await response.json().catch(() => ({})) as { error?: string };
+    const payload = await response.json().catch(() => ({})) as { error?: string; message?: string };
+    if (response.ok) return payload;
     status.textContent = response.status === 429 ? 'Too many attempts. Try again shortly.' : payload.error ?? fallback;
-    status.classList.add('is-error');
   } catch {
     status.textContent = 'Could not connect. Try again.';
-    status.classList.add('is-error');
+  } finally {
+    button.disabled = false;
   }
-  finally { button.disabled = false; }
+  status.classList.add('is-error');
+  return undefined;
+}
+
+async function signIn(target: HTMLFormElement, path: string, data: Record<string, unknown>, fallback: string) {
+  const pending = mode === 'signup' && target === form ? 'Creating your account…' : 'Signing in…';
+  if (await post(target, path, data, pending, fallback)) location.replace('/dashboard');
 }
 
 toggles.signup.onclick = () => setMode('signup');
 toggles.signin.onclick = () => setMode('signin');
+get('show-forgot').onclick = () => setMode('forgot', false);
+get('show-signin').onclick = () => setMode('signin');
 form.onsubmit = event => {
   event.preventDefault();
   const values = new FormData(form);
-  void send(form, mode === 'signup' ? '/api/auth/register' : '/api/auth/login',
+  void signIn(form, mode === 'signup' ? '/api/auth/register' : '/api/auth/login',
     { email: values.get('email'), password: values.get('password') }, 'Could not sign in with those details.');
 };
 ownerForm.onsubmit = event => {
   event.preventDefault();
-  void send(ownerForm, '/api/session', { password: new FormData(ownerForm).get('password') }, 'Could not sign in with that owner key.');
+  void signIn(ownerForm, '/api/session', { password: new FormData(ownerForm).get('password') }, 'Could not sign in with that owner key.');
+};
+forgotForm.onsubmit = async event => {
+  event.preventDefault();
+  const payload = await post(forgotForm, '/api/auth/forgot-password', { email: new FormData(forgotForm).get('email') },
+    'Sending reset link…', 'Could not send a reset link.');
+  if (payload) forgotForm.querySelector('[role=status]')!.textContent = payload.message ?? 'Check your email for a reset link.';
+};
+resetForm.onsubmit = async event => {
+  event.preventDefault();
+  const payload = await post(resetForm, '/api/auth/reset-password',
+    { token: resetToken, newPassword: new FormData(resetForm).get('newPassword') }, 'Saving…', 'Could not reset your password.');
+  if (!payload) return;
+  resetForm.hidden = true;
+  get('back-to-signin').hidden = true;
+  get('reset-done').hidden = false;
 };
 setMode(mode, false);
 export {};
