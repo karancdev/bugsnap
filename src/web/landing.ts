@@ -35,7 +35,7 @@ function generatePreview() {
       url: location.origin + location.pathname,
       viewport: { width: innerWidth, height: innerHeight },
       userAgent: navigator.userAgent, capturedAt: new Date().toISOString(),
-      errors: ['[Simulated] TypeError: Cannot read properties of undefined (reading “total”)'],
+      errors: ["[Simulated] TypeError: Cannot read properties of undefined (reading 'total')"],
     },
   });
   copyReport.disabled = false;

@@ -25,16 +25,37 @@ export interface Report extends ReportInput {
   status: Status;
   createdAt: string;
 }
+export type Plan = 'free' | 'pro';
 export interface Project {
   projectKey: string;
   name: string;
   hideBadge: boolean;
-  plan?: 'free' | 'pro';
+  plan?: Plan;
   webhookUrl?: string;
+  userId?: string;
+}
+export interface User {
+  id: string;
+  email: string;
+  passwordHash: string;
+  plan: Plan;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  createdAt: string;
+}
+export type UserBilling = Pick<User, 'plan' | 'stripeCustomerId' | 'stripeSubscriptionId'>;
+export interface Me {
+  email: string;
+  plan: Plan;
+  owner: boolean;
+  projectLimit: number | null;
+  monthlyReportLimit: number | null;
+  billingConfigured: boolean;
+  billingPortal: boolean;
 }
 export type ReportSummary = Pick<Report, 'id' | 'description' | 'category' | 'status' | 'createdAt'> & { hasScreenshot: boolean };
 export type ReportPage = { items: ReportSummary[]; total: number; limit: number; offset: number };
-export interface ProjectView extends Omit<Project, 'webhookUrl'> {
+export interface ProjectView extends Omit<Project, 'webhookUrl' | 'userId'> {
   webhookConfigured: boolean;
   snippet: string;
 }

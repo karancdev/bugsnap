@@ -12,6 +12,10 @@ interface Env {
   BUGSNAP_DEMO_MODE?: string;
   BUGSNAP_FREE_REPORT_CAP?: string;
   BUGSNAP_REPORTS_PER_MINUTE?: string;
+  BUGSNAP_SESSION_SECRET?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_PRO_PRICE_ID?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
 }
 
 const handlers = new WeakMap<D1, Promise<ReturnType<typeof httpServerHandler>>>();
@@ -26,12 +30,13 @@ export default {
       const demoMode = localDemoMode(env.BUGSNAP_DEMO_MODE === 'true', env.BUGSNAP_PUBLIC_ORIGIN);
       handler = (async () => {
         const store = d1Storage(env.DB);
-        if (demoMode) await env.DB.prepare('INSERT OR IGNORE INTO projects VALUES (?, ?)')
+        if (demoMode) await env.DB.prepare('INSERT OR IGNORE INTO projects (key, data) VALUES (?, ?)')
           .bind('demo', JSON.stringify({ projectKey: 'demo', name: 'Demo inbox', hideBadge: false })).run();
         return httpServerHandler(createBugSnapServer({
           store, assets: '', edge: true, publicOrigin: origin,
           revocations: d1SessionRevocations(env.DB),
-          adminKey: env.BUGSNAP_ADMIN_KEY || env.ADMIN_PASSWORD, demoMode,
+          adminKey: env.BUGSNAP_ADMIN_KEY || env.ADMIN_PASSWORD, demoMode, sessionSecret: env.BUGSNAP_SESSION_SECRET,
+          stripe: { secretKey: env.STRIPE_SECRET_KEY, priceId: env.STRIPE_PRO_PRICE_ID, webhookSecret: env.STRIPE_WEBHOOK_SECRET },
           freeCap: Number(env.BUGSNAP_FREE_REPORT_CAP ?? 25), ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
           loadAsset: async file => {
             const response = await env.ASSETS.fetch(new Request(new URL(`/files/${file}`, origin)));
