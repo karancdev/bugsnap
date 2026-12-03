@@ -375,7 +375,7 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'SoftwareSourceCode']);
   expect(JSON.stringify(schema)).toContain('MIT');
   expect(html).toContain('Free &amp; Open Source');
-  expect(html).toContain('https://github.com/karanchoudharyyt-source/bugsnap');
+  expect(html).toContain('https://github.com/karancdev/bugsnap');
   expect(html).not.toMatch(/\$19|Pro plan|Stripe/);
   const llms = await readFile('dist/llms.txt', 'utf8');
   expect(llms).toContain('Copy as Markdown');

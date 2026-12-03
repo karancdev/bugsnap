@@ -22,7 +22,7 @@ The dashboard generates this tag for each project. Optional attributes: `data-ap
 ## Quickstart: Node 24
 
 ```sh
-git clone https://github.com/karanchoudharyyt-source/bugsnap.git
+git clone https://github.com/karancdev/bugsnap.git
 cd bugsnap
 npm ci
 npm run build

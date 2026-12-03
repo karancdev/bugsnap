@@ -12,7 +12,7 @@ BugSnap does not record sessions, collect network logs, or sync issues.
 - [Free & open source details](/#pricing)
 - [Create a free account](/signup)
 - [Inbox](/dashboard)
-- [Source code (MIT)](https://github.com/karanchoudharyyt-source/bugsnap)
+- [Source code (MIT)](https://github.com/karancdev/bugsnap)
 
 BugSnap is free and open source under the MIT License. There are no paid plans.
 Free hosted: $0 forever, up to 5 projects and 100 reports per month per
