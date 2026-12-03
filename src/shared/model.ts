@@ -1,0 +1,37 @@
+export const categories = ['bug', 'ui', 'idea'] as const;
+export const statuses = ['open', 'resolved'] as const;
+export const maxBodyBytes = 512 * 1024;
+export const maxScreenshotChars = 420_000;
+
+export type Category = typeof categories[number];
+export type Status = typeof statuses[number];
+export interface Context {
+  url: string;
+  viewport: { width: number; height: number };
+  userAgent: string;
+  capturedAt: string;
+  errors: string[];
+  screenshot?: string;
+}
+export interface ReportInput {
+  projectKey: string;
+  description: string;
+  category: Category;
+  email?: string;
+  context: Context;
+}
+export interface Report extends ReportInput {
+  id: string;
+  status: Status;
+  createdAt: string;
+}
+export interface Project {
+  projectKey: string;
+  name: string;
+  hideBadge: boolean;
+  webhookUrl?: string;
+}
+export interface ProjectView extends Omit<Project, 'webhookUrl'> {
+  webhookConfigured: boolean;
+  snippet: string;
+}
