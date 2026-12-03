@@ -10,12 +10,10 @@ interface Env {
   BUGSNAP_ADMIN_KEY?: string;
   ADMIN_PASSWORD?: string;
   BUGSNAP_DEMO_MODE?: string;
-  BUGSNAP_FREE_REPORT_CAP?: string;
+  BUGSNAP_MONTHLY_REPORT_CAP?: string;
+  BUGSNAP_MAX_PROJECTS?: string;
   BUGSNAP_REPORTS_PER_MINUTE?: string;
   BUGSNAP_SESSION_SECRET?: string;
-  STRIPE_SECRET_KEY?: string;
-  STRIPE_PRO_PRICE_ID?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
 }
 
 const handlers = new WeakMap<D1, Promise<ReturnType<typeof httpServerHandler>>>();
@@ -36,8 +34,8 @@ export default {
           store, assets: '', edge: true, publicOrigin: origin,
           revocations: d1SessionRevocations(env.DB),
           adminKey: env.BUGSNAP_ADMIN_KEY || env.ADMIN_PASSWORD, demoMode, sessionSecret: env.BUGSNAP_SESSION_SECRET,
-          stripe: { secretKey: env.STRIPE_SECRET_KEY, priceId: env.STRIPE_PRO_PRICE_ID, webhookSecret: env.STRIPE_WEBHOOK_SECRET },
-          freeCap: Number(env.BUGSNAP_FREE_REPORT_CAP ?? 25), ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
+          monthlyReportCap: Number(env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(env.BUGSNAP_MAX_PROJECTS ?? 5),
+          ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
           loadAsset: async file => {
             const response = await env.ASSETS.fetch(new Request(new URL(`/files/${file}`, origin)));
             if (!response.ok) throw new Error('Asset unavailable.');

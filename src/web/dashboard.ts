@@ -10,6 +10,13 @@ const status = get('status');
 const snippet = get('snippet');
 const webhook = get<HTMLFormElement>('webhook');
 const addProject = get<HTMLFormElement>('new-project');
+const showBadge = get<HTMLInputElement>('show-badge');
+const notice = get('notice');
+const quickstart = get('quickstart');
+const quickstartForm = get<HTMLFormElement>('quickstart-form');
+const quickstartCopy = get<HTMLButtonElement>('quickstart-copy');
+let quickstartProject: string | undefined;
+let noticeTimer: number | undefined;
 let projects: ProjectView[] = [];
 let generation = 0;
 let detailGeneration = 0;
@@ -44,9 +51,17 @@ function act(action: () => Promise<void>) {
   });
 }
 
+function notify(message: string) {
+  notice.textContent = message;
+  notice.hidden = false;
+  window.clearTimeout(noticeTimer);
+  noticeTimer = window.setTimeout(() => { notice.hidden = true; }, 4000);
+}
+
 async function copy(text: string, message: string) {
-  await navigator.clipboard.writeText(text);
-  status.textContent = message;
+  try { await navigator.clipboard.writeText(text); }
+  catch { throw new Error('Clipboard unavailable. Select the text and copy it manually.'); }
+  notify(message);
 }
 
 function button(label: string, action: () => Promise<void>) {
@@ -75,12 +90,15 @@ function show(report: Report) {
   const reportProject = report.projectKey;
   actions.append(button('Copy as Markdown', () => copy(markdown(report), 'Report copied as Markdown.')),
     button(report.status === 'open' ? 'Resolve' : 'Reopen', async () => {
-      await api(path, 'PATCH', { status: report.status === 'open' ? 'resolved' : 'open' });
+      const resolving = report.status === 'open';
+      await api(path, 'PATCH', { status: resolving ? 'resolved' : 'open' });
+      notify(resolving ? 'Report marked resolved.' : 'Report reopened.');
       if (project.value === reportProject) await refresh();
     }),
     button('Delete', async () => {
       if (!window.confirm('Delete this report permanently?')) return;
       await api(path, 'DELETE');
+      notify('Report deleted.');
       if (project.value === reportProject) await refresh();
     }));
   actions.querySelectorAll('button').forEach((node, index) => { if (index) node.classList.add('secondary'); });
@@ -164,7 +182,26 @@ function showSettings() {
   for (const id of ['copy-snippet', 'clear-webhook']) get<HTMLButtonElement>(id).disabled = !current;
   webhook.querySelector<HTMLButtonElement>('button:not([type])')!.disabled = !current;
   get('webhook-state').textContent = !current ? '' : current.webhookConfigured ? 'Webhook configured.' : 'No webhook configured.';
+  showBadge.disabled = !current;
+  showBadge.checked = !current?.hideBadge;
   webhook.reset();
+}
+
+function showInbox(visible: boolean) {
+  quickstart.hidden = visible;
+  get('workspace').hidden = get('settings').hidden = !visible;
+  for (const control of document.querySelectorAll<HTMLElement>('.inbox-control')) control.hidden = !visible;
+}
+
+function resetQuickstart() {
+  quickstartProject = undefined;
+  get('step-create').classList.remove('is-done');
+  get('step-embed').classList.add('is-waiting');
+  quickstartForm.hidden = false;
+  quickstartForm.reset();
+  get('step-create-hint').textContent = 'Name it after the site or app you want bug reports from.';
+  get('step-embed-hint').textContent = 'Your one-line embed tag appears here as soon as the project exists.';
+  get('quickstart-snippet-row').hidden = get('quickstart-done').hidden = true;
 }
 
 async function loadProjects(key?: string) {
@@ -178,49 +215,47 @@ async function loadProjects(key?: string) {
   else if (projects.some(entry => entry.projectKey === 'demo')) project.value = 'demo';
   offset = 0;
   showSettings();
-  if (project.value) await refresh();
-  else {
-    const empty = element('li', 'No projects yet.');
-    empty.className = 'muted empty-row';
-    list.replaceChildren(empty);
-    previous.disabled = next.disabled = true;
+  if (!projects.length) {
+    resetQuickstart();
+    showInbox(false);
     status.textContent = '';
-    get<HTMLDetailsElement>('settings').open = true;
-    detail.replaceChildren(element('p', 'Create a project in Project settings to start collecting reports.'));
+    return;
   }
+  if (quickstartProject) { status.textContent = ''; return; }
+  showInbox(true);
+  await refresh();
+}
+
+function usage(count: number, limit: number | null, noun: string) {
+  return limit === null ? `${count} ${noun} · unlimited` : `${count} / ${limit} ${noun}`;
 }
 
 async function loadAccount() {
   const me = await api<Me>('/api/me');
-  const pro = me.plan === 'pro';
-  const badge = get('plan-badge');
-  badge.textContent = me.owner ? 'Owner · Pro' : pro ? 'Pro plan' : 'Free plan';
-  badge.className = pro ? 'pill tone-open' : 'pill';
-  get('account-email').textContent = me.owner ? 'Owner key' : me.email;
-  get('plan-limits').textContent = pro ? 'Unlimited projects and reports'
-    : `${me.projectLimit} project · ${me.monthlyReportLimit} reports/month`;
-  const upgrade = get<HTMLButtonElement>('upgrade');
-  const manage = get<HTMLButtonElement>('manage-billing');
-  upgrade.hidden = pro;
-  upgrade.disabled = !me.billingConfigured;
-  upgrade.title = me.billingConfigured ? '' : 'Pro checkout is not available yet.';
-  get('billing-soon').hidden = pro || me.billingConfigured;
-  manage.hidden = !me.billingPortal;
-  get('plan-bar').hidden = false;
+  get('account-email').textContent = me.owner ? 'Owner (self-hosted)' : me.email;
+  const projectsPill = get('usage-projects');
+  const reportsPill = get('usage-reports');
+  projectsPill.textContent = usage(me.projectCount, me.projectLimit, 'projects');
+  reportsPill.textContent = usage(me.reportsThisMonth, me.monthlyReportLimit, 'reports this month');
+  projectsPill.className = me.projectLimit !== null && me.projectCount >= me.projectLimit ? 'pill tone-warn' : 'pill';
+  reportsPill.className = me.monthlyReportLimit !== null && me.reportsThisMonth >= me.monthlyReportLimit ? 'pill tone-warn' : 'pill';
+  reportsPill.title = me.monthlyReportLimit === null ? '' : 'Fair-use limit on the free hosted service. Self-host for unlimited reports.';
+  get('account-bar').hidden = false;
 }
 
-async function redirectTo(path: string) {
-  const { url } = await api<{ url: string }>(path, 'POST');
-  location.assign(url);
-}
-
-async function saveWebhook(value: string | null) {
+async function saveProject(change: { webhookUrl?: string | null; hideBadge?: boolean }, message: string) {
   const key = project.value;
   if (!key) return;
-  const updated = await api<ProjectView>(`/api/projects/${encodeURIComponent(key)}`, 'PATCH', { webhookUrl: value });
+  const updated = await api<ProjectView>(`/api/projects/${encodeURIComponent(key)}`, 'PATCH', change);
   projects = projects.map(entry => entry.projectKey === key ? updated : entry);
   if (project.value === key) showSettings();
-  status.textContent = value ? 'Webhook saved.' : 'Webhook removed.';
+  notify(message);
+}
+
+async function createProject(name: FormDataEntryValue | null) {
+  const created = await api<ProjectView>('/api/projects', 'POST', { name });
+  act(loadAccount);
+  return created;
 }
 
 project.onchange = () => { selected = undefined; offset = 0; showSettings(); act(refresh); };
@@ -228,38 +263,68 @@ filter.onchange = () => { offset = 0; act(refresh); };
 previous.onclick = () => { offset = Math.max(0, offset - limit); act(refresh); };
 next.onclick = () => { offset += limit; act(refresh); };
 get('logout').onclick = () => act(async () => { await api('/api/auth/logout', 'POST'); location.reload(); });
-get('refresh').onclick = () => act(refresh);
+get('refresh').onclick = () => act(async () => { await refresh(); await loadAccount(); });
 get('copy-snippet').onclick = () => act(() => copy(snippet.textContent ?? '', 'Embed snippet copied.'));
-get('clear-webhook').onclick = () => act(() => saveWebhook(null));
+get('clear-webhook').onclick = () => act(() => saveProject({ webhookUrl: null }, 'Webhook removed.'));
+showBadge.onchange = () => act(async () => {
+  try { await saveProject({ hideBadge: !showBadge.checked }, showBadge.checked ? 'Badge shown in the widget.' : 'Badge hidden from the widget.'); }
+  catch (error) { showSettings(); throw error; }
+});
 webhook.onsubmit = event => {
   event.preventDefault();
   const value = String(new FormData(webhook).get('url') ?? '').trim();
-  if (value) act(() => saveWebhook(value));
+  if (value) act(() => saveProject({ webhookUrl: value }, 'Webhook saved.'));
 };
 addProject.onsubmit = event => {
   event.preventDefault();
   const values = new FormData(addProject);
   act(async () => {
-    const created = await api<ProjectView>('/api/projects', 'POST', { name: values.get('name') });
+    const created = await createProject(values.get('name'));
     addProject.reset();
     await loadProjects(created.projectKey);
+    notify(`Created "${created.name}".`);
   });
 };
-get('upgrade').onclick = () => act(() => redirectTo('/api/billing/checkout'));
-get('manage-billing').onclick = () => act(() => redirectTo('/api/billing/portal'));
+quickstartForm.onsubmit = event => {
+  event.preventDefault();
+  const submit = quickstartForm.querySelector('button')!;
+  const name = new FormData(quickstartForm).get('name');
+  submit.disabled = true;
+  act(async () => {
+    try {
+      const created = await createProject(name);
+      quickstartProject = created.projectKey;
+      quickstartForm.hidden = true;
+      get('step-create').classList.add('is-done');
+      get('step-create-hint').textContent = `"${created.name}" is ready.`;
+      get('step-embed').classList.remove('is-waiting');
+      get('step-embed-hint').textContent = 'Copy it into your site. A Report Bug button appears in the corner.';
+      get('quickstart-snippet').textContent = created.snippet;
+      get('quickstart-snippet-row').hidden = get('quickstart-done').hidden = false;
+      quickstartCopy.focus();
+      await loadProjects(created.projectKey);
+    } finally { submit.disabled = false; }
+  });
+};
+quickstartCopy.onclick = () => act(async () => {
+  await copy(get('quickstart-snippet').textContent ?? '', 'Embed tag copied. Paste it before </body>.');
+  quickstartCopy.textContent = 'Copied!';
+  window.setTimeout(() => { quickstartCopy.textContent = 'Copy'; }, 1800);
+});
+get('quickstart-open').onclick = () => act(async () => {
+  const key = quickstartProject;
+  quickstartProject = undefined;
+  showInbox(true);
+  await Promise.all([loadProjects(key), loadAccount()]);
+});
 get('delete-project').onclick = () => act(async () => {
   const current = projects.find(entry => entry.projectKey === project.value);
   if (!current || !window.confirm(`Delete "${current.name}" and all of its reports? This cannot be undone.`)) return;
   await api(`/api/projects/${encodeURIComponent(current.projectKey)}`, 'DELETE');
   selected = undefined;
   await loadProjects();
-  status.textContent = `Deleted "${current.name}".`;
+  await loadAccount();
+  notify(`Deleted "${current.name}".`);
 });
-const billing = new URLSearchParams(location.search).get('billing');
-if (billing) history.replaceState(null, '', '/dashboard');
 act(loadAccount);
-act(async () => {
-  await loadProjects();
-  if (billing === 'success') status.textContent = 'Thanks for upgrading. Pro activates as soon as Stripe confirms payment.';
-  else if (billing === 'cancelled') status.textContent = 'Checkout cancelled. You are still on the Free plan.';
-});
+act(() => loadProjects());

@@ -16,7 +16,7 @@ function setMode(next: Mode, updateUrl = true) {
   submit.textContent = signup ? 'Create free account' : 'Sign in';
   password.autocomplete = signup ? 'new-password' : 'current-password';
   password.minLength = signup ? 10 : 0;
-  get('password-hint').hidden = get('plan-note').hidden = !signup;
+  get('password-hint').hidden = get('signup-note').hidden = !signup;
   document.title = `${signup ? 'Sign up' : 'Sign in'} | BugSnap`;
   const status = form.querySelector('[role=status]')!;
   status.textContent = '';

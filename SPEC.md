@@ -3,9 +3,9 @@
 ## 1. Product Summary
 **BugSnap** is a 1-line `<script>` widget that indie SaaS founders and small web agencies paste into any site. Visitors click **Report Bug**, write a quick note, and BugSnap automatically attaches a screenshot, page URL, viewport/browser info, and recent console errors—sending the report to the BugSnap Inbox (and optionally to Slack/Discord/webhook).
 
-- **Pricing model (launch):**
-  - **Free:** 1 project, up to 25 reports/month, includes "Powered by BugSnap" badge.
-  - **Pro ($19/mo flat):** Unlimited projects & reports, Slack/Discord/webhook alerts, remove badge. (Checkout link stays placeholder until Karan connects Stripe/LemonSqueezy.)
+- **Model:** Free and open source (MIT). No paid plans.
+  - **Free hosted:** up to 5 projects and 100 reports/month per account (fair use); "Powered by BugSnap" badge optional.
+  - **Self-host:** Node 24 or Cloudflare Workers + D1, unlimited, Slack/Discord/webhook alerts on Node.
 - **Hosting & cost:** $0 cash spend. Runs locally on Node 24 and targets Cloudflare Pages / Workers (or Vercel free tier) with zero paid third-party APIs.
 
 ## 2. MVP Scope (Milestone 1)
@@ -29,7 +29,7 @@
      - `DELETE /api/reports/:id`
    - Security hygiene: strict input validation, payload size cap, XSS-safe rendering (never `innerHTML` untrusted user text), sanitized webhook URLs (block private/localhost SSRF targets in production mode).
 3. **Web App (`src/web/`)**:
-   - **Landing Page (`/`)**: Plain-English pitch, 1-line `<script>` snippet preview, **live working BugSnap widget embedded right on the page** so visitors can submit a test bug and see it land in the demo inbox immediately, plus Free vs. Pro ($19/mo) pricing section.
+   - **Landing Page (`/`)**: Plain-English pitch, 1-line `<script>` snippet preview, **live working BugSnap widget embedded right on the page** so visitors can submit a test bug and see it land in the demo inbox immediately, plus a "Free & Open Source (MIT)" section (Free hosted vs. Self-host).
    - **Inbox Dashboard (`/dashboard`)**: View reports list, filter open/resolved, inspect screenshot preview + console errors + device metadata, one-click "Copy as Markdown" (for GitHub/Linear), mark resolved, and manage project embed snippet + optional webhook URL.
 4. **Tests & Verification (`tests/`)**:
    - Comprehensive `vitest` suite covering: console-error ring buffer, payload validation & size limits, API CRUD lifecycle, CORS headers, SSRF guard on webhook URLs, and widget bundle build output.
@@ -37,5 +37,5 @@
 
 ## 3. Non-Goals for Milestone 1
 - No user auth/OAuth yet (demo workspace + project keys first; add auth in Milestone 2).
-- No live Stripe billing integration yet (pricing UI + waitlist/placeholder CTA until Karan approves payment setup).
+- No billing; BugSnap is free and open source.
 - No paid external services, no heavy databases, no Docker.

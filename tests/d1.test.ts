@@ -38,12 +38,12 @@ function sqliteD1(): D1 {
   } as D1;
 }
 
-it('runs accounts, plan limits, isolation, and project deletion on the D1 schema', async () => {
+it('runs accounts, project limits, isolation, and project deletion on the D1 schema', async () => {
   const db = sqliteD1();
   const store = d1Storage(db);
   // Rows from before migration 0003 have no user_id and stay with the owner.
   await db.prepare('INSERT INTO projects (key, data) VALUES (?, ?)').bind('legacy', JSON.stringify({ projectKey: 'legacy', name: 'Legacy', hideBadge: false })).run();
-  const server = createBugSnapServer({ store, assets: resolve('dist'), adminKey: 'synthetic-owner-key' }).listen(0, '127.0.0.1');
+  const server = createBugSnapServer({ store, assets: resolve('dist'), adminKey: 'synthetic-owner-key', maxProjects: 1 }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No port');
@@ -60,7 +60,8 @@ it('runs accounts, plan limits, isolation, and project deletion on the D1 schema
     const created = await call('/api/projects', 'POST', { name: 'Ada app' }, ada);
     expect(created.status).toBe(201);
     const { projectKey } = await created.json();
-    expect((await call('/api/projects', 'POST', { name: 'Second' }, ada)).status).toBe(402);
+    expect((await call('/api/projects', 'POST', { name: 'Second' }, ada)).status).toBe(403);
+    expect((await call(`/api/projects/${projectKey}`, 'PATCH', { hideBadge: true }, ada)).status).toBe(200);
     expect(await (await call('/api/projects', 'GET', undefined, bob)).json()).toEqual([]);
     expect((await call(`/api/projects/${projectKey}`, 'DELETE', undefined, bob)).status).toBe(404);
     const owner = cookieOf(await call('/api/session', 'POST', { password: 'synthetic-owner-key' }));
@@ -70,10 +71,50 @@ it('runs accounts, plan limits, isolation, and project deletion on the D1 schema
     expect((await call(`/api/reports/${report.id}`, 'GET', undefined, bob)).status).toBe(404);
     expect((await call(`/api/projects/${projectKey}`, 'DELETE', undefined, ada)).status).toBe(204);
     expect((await call(`/api/reports/${report.id}`, 'GET', undefined, ada)).status).toBe(404);
+    expect((await call('/api/projects', 'POST', { name: 'Again' }, ada)).status).toBe(201);
+    for (const name of ['One', 'Two']) expect((await call('/api/projects', 'POST', { name }, owner)).status).toBe(201);
     const user = (await store.getUserByEmail('ada@example.test'))!;
-    expect(await store.updateUser(user.id, { plan: 'pro', stripeCustomerId: 'cus_1' })).toMatchObject({ plan: 'pro', stripeCustomerId: 'cus_1' });
-    expect((await store.getUserByCustomer('cus_1'))?.id).toBe(user.id);
-    for (const name of ['One', 'Two']) expect((await call('/api/projects', 'POST', { name }, ada)).status).toBe(201);
+    expect(await store.monthlyUsage(user.id, new Date().toISOString().slice(0, 7))).toBe(1);
+  } finally {
+    await new Promise<void>(done => server.close(() => done()));
+  }
+});
+
+it('backfills account usage from existing project counters when migration 0004 runs', () => {
+  const files = readdirSync('migrations').sort();
+  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users.sql', '0004_account_usage.sql']);
+  const db = new DatabaseSync(':memory:');
+  for (const file of files.slice(0, 3)) db.exec(readFileSync(`migrations/${file}`, 'utf8'));
+  db.prepare('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?)').run('p1', '{}', 'u1');
+  db.prepare('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?)').run('p2', '{}', 'u1');
+  db.prepare('INSERT INTO projects (key, data) VALUES (?, ?)').run('legacy', '{}');
+  for (const [key, count] of [['p1', 4], ['p2', 3], ['legacy', 9]] as const) {
+    db.prepare('INSERT INTO usage VALUES (?, ?, ?)').run(key, '2026-12', count);
+  }
+  db.exec(readFileSync('migrations/0004_account_usage.sql', 'utf8'));
+  expect(db.prepare('SELECT user_id, month, count FROM account_usage').all()).toEqual([{ user_id: 'u1', month: '2026-12', count: 7 }]);
+});
+
+it('keeps the account monthly cap across project delete and recreate on D1', async () => {
+  const store = d1Storage(sqliteD1());
+  const server = createBugSnapServer({ store, assets: resolve('dist'), adminKey: 'synthetic-owner-key', monthlyReportCap: 2 }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  const call = (path: string, method = 'GET', data?: unknown, cookie?: string) => fetch(`http://127.0.0.1:${address.port}${path}`, {
+    method, headers: { ...(data !== undefined && { 'Content-Type': 'application/json' }), ...(cookie && { Cookie: cookie }) },
+    body: data === undefined ? undefined : JSON.stringify(data),
+  });
+  const report = (projectKey: string) => call('/api/reports', 'POST', { projectKey, description: 'Example', category: 'bug', context: {
+    url: 'https://example.test/', viewport: { width: 800, height: 600 }, capturedAt: '2026-12-03T00:00:00.000Z', userAgent: 'Test', errors: [] } });
+  try {
+    const cookie = (await call('/api/auth/register', 'POST', { email: 'ada@example.test', password: 'correct horse battery' }))
+      .headers.get('set-cookie')!.split(';')[0]!;
+    const first = (await (await call('/api/projects', 'POST', { name: 'One' }, cookie)).json()).projectKey;
+    expect([(await report(first)).status, (await report(first)).status, (await report(first)).status]).toEqual([201, 201, 429]);
+    expect((await call(`/api/projects/${first}`, 'DELETE', undefined, cookie)).status).toBe(204);
+    const second = (await (await call('/api/projects', 'POST', { name: 'Two' }, cookie)).json()).projectKey;
+    expect((await report(second)).status).toBe(429);
   } finally {
     await new Promise<void>(done => server.close(() => done()));
   }

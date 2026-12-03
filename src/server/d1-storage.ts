@@ -41,22 +41,15 @@ const decodeProject = ({ data, user_id }: ProjectRow): Project => {
   const { userId: _ignored, ...project } = JSON.parse(data) as Project;
   return { ...project, ...(user_id ? { userId: user_id } : {}) };
 };
-type UserRow = {
-  id: string; email: string; password_hash: string; plan: User['plan'];
-  stripe_customer_id: string | null; stripe_subscription_id: string | null; created_at: string;
-};
-const decodeUser = (row: UserRow): User => ({
-  id: row.id, email: row.email, passwordHash: row.password_hash, plan: row.plan, createdAt: row.created_at,
-  ...(row.stripe_customer_id ? { stripeCustomerId: row.stripe_customer_id } : {}),
-  ...(row.stripe_subscription_id ? { stripeSubscriptionId: row.stripe_subscription_id } : {}),
-});
+type UserRow = { id: string; email: string; password_hash: string; created_at: string };
+const decodeUser = (row: UserRow): User => ({ id: row.id, email: row.email, passwordHash: row.password_hash, createdAt: row.created_at });
 
 export function d1Storage(db: D1): Storage {
   const query = (sql: string, ...values: (string | number | null)[]) => db.prepare(sql).bind(...values);
   const where = (status?: Status) => `WHERE project_key = ?${status ? ' AND status = ?' : ''}`;
   const order = 'ORDER BY created_at DESC, id DESC';
   const owner = `COALESCE(user_id, '${ownerUserId}')`;
-  const userColumns = 'id, email, password_hash, plan, stripe_customer_id, stripe_subscription_id, created_at';
+  const userColumns = 'id, email, password_hash, created_at';
   const oneUser = async (sql: string, value: string) => {
     const row = await query(`SELECT ${userColumns} FROM users WHERE ${sql} = ?`, value).first<UserRow>();
     return row ? decodeUser(row) : undefined;
@@ -113,14 +106,16 @@ export function d1Storage(db: D1): Storage {
       const row = await query('SELECT data, status, screenshot FROM reports WHERE id = ?', id).first<Row>();
       return row ? decode(row) : undefined;
     },
-    async addReport(report, cap) {
+    async addReport(report, cap, accountId) {
       const { screenshot, ...context } = report.context;
+      // Triggers count the insert in usage and account_usage, so the check and the count are one statement.
+      const counter = accountId === undefined ? 'usage WHERE project_key = ?' : 'account_usage WHERE user_id = ?';
       const result = await query(
         `INSERT INTO reports (id, project_key, status, created_at, description, category, data, screenshot)
          SELECT ?, ?, ?, ?, ?, ?, ?, ?
-         WHERE COALESCE((SELECT count FROM usage WHERE project_key = ? AND month = ?), 0) < ?`,
+         WHERE COALESCE((SELECT count FROM ${counter} AND month = ?), 0) < ?`,
         report.id, report.projectKey, report.status, report.createdAt, report.description, report.category,
-        JSON.stringify({ ...report, context }), screenshot ?? null, report.projectKey, report.createdAt.slice(0, 7), cap ?? Number.MAX_SAFE_INTEGER,
+        JSON.stringify({ ...report, context }), screenshot ?? null, accountId ?? report.projectKey, report.createdAt.slice(0, 7), cap ?? Number.MAX_SAFE_INTEGER,
       ).run();
       return result.meta.changes > 0;
     },
@@ -133,18 +128,14 @@ export function d1Storage(db: D1): Storage {
     },
     getUser: id => oneUser('id', id),
     getUserByEmail: email => oneUser('email', email),
-    getUserByCustomer: customerId => oneUser('stripe_customer_id', customerId),
     async addUser(user) {
-      const result = await query(`INSERT OR IGNORE INTO users (${userColumns}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        user.id, user.email, user.passwordHash, user.plan, user.stripeCustomerId ?? null, user.stripeSubscriptionId ?? null, user.createdAt).run();
+      const result = await query(`INSERT OR IGNORE INTO users (${userColumns}) VALUES (?, ?, ?, ?)`,
+        user.id, user.email, user.passwordHash, user.createdAt).run();
       return result.meta.changes > 0;
     },
-    async updateUser(id, billing) {
-      const row = await query(
-        `UPDATE users SET plan = ?, stripe_customer_id = ?, stripe_subscription_id = ? WHERE id = ? RETURNING ${userColumns}`,
-        billing.plan, billing.stripeCustomerId ?? null, billing.stripeSubscriptionId ?? null, id,
-      ).first<UserRow>();
-      return row ? decodeUser(row) : undefined;
+    async monthlyUsage(accountId, month) {
+      const row = await query('SELECT count FROM account_usage WHERE user_id = ? AND month = ?', accountId, month).first<{ count: number }>();
+      return row?.count ?? 0;
     },
   };
 }

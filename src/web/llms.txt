@@ -9,12 +9,14 @@ BugSnap does not record sessions, collect network logs, or sync issues.
 
 ## Links
 - [Home and install overview](/)
-- [Launch pricing](/#pricing)
+- [Free & open source details](/#pricing)
 - [Create a free account](/signup)
 - [Inbox](/dashboard)
+- [Source code (MIT)](https://github.com/karanchoudharyyt-source/bugsnap)
 
-Free launch plan: $0/month, one project, 25 reports/month, BugSnap badge.
-Pro launch plan: $19/month flat, unlimited projects and reports and badge
-removal. Webhook alerts (including Slack and Discord) are available only on
-self-hosted Node, not Cloudflare Workers. Upgrade to Pro from the inbox when
-the server has Stripe billing configured.
+BugSnap is free and open source under the MIT License. There are no paid plans.
+Free hosted: $0 forever, up to 5 projects and 100 reports per month per
+account (fair use), optional "Powered by BugSnap" badge.
+Self-hosted: $0 forever on Node 24 or Cloudflare Workers + D1, with no project
+or report limits for the owner account. Webhook alerts (including Slack and
+Discord) are available only on self-hosted Node, not Cloudflare Workers.

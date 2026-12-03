@@ -2,9 +2,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { maxBodyBytes, type Me, type Plan, type Project, type ProjectView, type Report, type User } from '../shared/model.js';
+import { maxBodyBytes, type Me, type Project, type ProjectView, type Report, type User } from '../shared/model.js';
 import { accountEmail, hashPassword, newPassword, verifyPassword } from './accounts.js';
-import { applyStripeEvent, stripePost, verifyStripeSignature, type StripeConfig } from './billing.js';
 import { ownerUserId, projectOwner, type Storage } from './storage.js';
 import { ApiError, object, projectKey, reportInput, reportStatus, string } from './validation.js';
 import { deliverWebhook, webhookTarget } from './webhook.js';
@@ -13,9 +12,9 @@ import { makeSession, matchesPassword, memorySessionRevocations, readSession, se
 
 type Config = {
   store: Storage; assets: string; publicOrigin?: string; production?: boolean;
-  demoMode?: boolean; adminKey?: string; sessionSecret?: string; freeCap?: number; freeProjects?: number; ipLimit?: number;
+  demoMode?: boolean; adminKey?: string; sessionSecret?: string; monthlyReportCap?: number; maxProjects?: number; ipLimit?: number;
   edge?: boolean; loadAsset?: (file: string) => Promise<Uint8Array>;
-  revocations?: SessionRevocations; stripe?: StripeConfig;
+  revocations?: SessionRevocations;
 };
 const assets: Record<string, [string, string]> = {
   '/': ['index.html', 'text/html'], '/dashboard': ['dashboard.html', 'text/html'],
@@ -25,7 +24,7 @@ const assets: Record<string, [string, string]> = {
   '/landing.js': ['landing.js', 'text/javascript'], '/login': ['login.html', 'text/html'],
   '/signup': ['login.html', 'text/html'],
 };
-const ownerAccount: User = { id: ownerUserId, email: 'owner', passwordHash: '', plan: 'pro', createdAt: '' };
+const ownerAccount: User = { id: ownerUserId, email: 'owner', passwordHash: '', createdAt: '' };
 
 function json(res: ServerResponse, status: number, data?: unknown) {
   res.statusCode = status;
@@ -73,27 +72,25 @@ function rateLimiter(limit: number) {
 
 export function createBugSnapServer({
   store, assets: assetDir, publicOrigin, production = true, demoMode: demoRequested = false, adminKey, sessionSecret,
-  freeCap = 25, freeProjects = 1, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
-  revocations = memorySessionRevocations(), stripe = {},
+  monthlyReportCap = 100, maxProjects = 5, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
+  revocations = memorySessionRevocations(),
 }: Config) {
   const demoMode = localDemoMode(demoRequested, publicOrigin);
   const configuredOrigin = publicOrigin ? new URL(publicOrigin).origin : undefined;
   if (configuredOrigin && !/^https?:\/\//.test(configuredOrigin)) throw new Error('Invalid public origin.');
-  for (const limit of [freeCap, freeProjects, ipLimit]) if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Invalid limit.');
-  if (!sessionSecret && !adminKey && edge) console.warn('BugSnap: set BUGSNAP_SESSION_SECRET so account sessions survive Worker restarts.');
+  for (const limit of [monthlyReportCap, maxProjects, ipLimit]) if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Invalid limit.');
+  // A random per-isolate secret would silently sign users out whenever the Worker moves isolates.
+  if (edge && !sessionSecret && !adminKey) throw new Error('BugSnap: set BUGSNAP_SESSION_SECRET (or BUGSNAP_ADMIN_KEY) before starting the Worker.');
   const secret = sessionSecret || adminKey || randomBytes(32).toString('hex');
-  const billingConfigured = Boolean(stripe.secretKey && stripe.priceId);
   const throttleLogin = rateLimiter(8);
+  const throttleRegister = rateLimiter(8);
   const throttleIngest = rateLimiter(ipLimit);
   let activeWebhooks = 0;
 
   const userById = async (id: string) => id === ownerUserId ? ownerAccount : await store.getUser(id);
-  const planOf = async (project: Project): Promise<Plan> => {
-    if (project.plan === 'pro') return 'pro';
-    // Legacy projects without an owner keep their own plan; owned projects follow the owner's plan.
-    if (!project.userId) return 'free';
-    return (await userById(project.userId))?.plan ?? 'free';
-  };
+  // Fair-use limits keep the free hosted service sustainable; the owner (self-host admin) is unlimited.
+  const limited = (accountId: string) => accountId !== ownerUserId;
+  const currentMonth = () => new Date().toISOString().slice(0, 7);
 
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -116,9 +113,8 @@ export function createBugSnapServer({
       const reportId = /^\/api\/reports\/([a-f0-9-]{36})$/.exec(path)?.[1];
       const configMatch = /^\/api\/widget\/([\w-]+)$/.exec(path);
       const authPaths = ['/api/auth/login', '/api/auth/logout', '/api/auth/register'];
-      const billingPaths = ['/api/billing/checkout', '/api/billing/portal', '/api/billing/webhook'];
       const allow = path === '/api/health' || path === '/api/me' || configMatch ? 'GET' :
-        path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) || billingPaths.includes(path) ? 'POST' :
+        path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) ? 'POST' :
         path === '/api/projects' ? 'GET, POST' :
         projectMatch ? 'PATCH, DELETE' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
         reportId ? 'GET, PATCH, DELETE' : Object.hasOwn(assets, path) ? 'GET, HEAD' : undefined;
@@ -126,7 +122,6 @@ export function createBugSnapServer({
         res.setHeader('Allow', allow);
         throw new ApiError(405, 'Method not allowed.');
       }
-      const stripeWebhook = path === '/api/billing/webhook';
       if (path === '/api/reports' && (method === 'POST' || method === 'OPTIONS')) {
         res.setHeader('Access-Control-Allow-Origin', '*');
         if (method === 'OPTIONS') {
@@ -134,22 +129,8 @@ export function createBugSnapServer({
           res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
           return json(res, 204);
         }
-      } else if (!configMatch && !stripeWebhook && req.headers.origin && req.headers.origin !== origin) {
+      } else if (!configMatch && req.headers.origin && req.headers.origin !== origin) {
         throw new ApiError(403, 'Cross-origin requests are only allowed for report submission.');
-      }
-      // Stripe calls this directly: it is authenticated by the signed body, not by a cookie or Origin.
-      if (stripeWebhook) {
-        if (!stripe.webhookSecret) throw new ApiError(501, 'Stripe webhooks are not configured on this server.');
-        const raw = await rawBody(req);
-        const header = req.headers['stripe-signature'];
-        if (typeof header !== 'string' || !await verifyStripeSignature(raw, header, stripe.webhookSecret)) {
-          throw new ApiError(400, 'Invalid Stripe signature.');
-        }
-        let event: unknown;
-        try { event = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)); }
-        catch { throw new ApiError(400, 'Invalid JSON.'); }
-        await applyStripeEvent(store, event);
-        return json(res, 200, { received: true });
       }
       const ip = (edge && typeof req.headers['x-bugsnap-client-ip'] === 'string' ? req.headers['x-bugsnap-client-ip'] : req.socket.remoteAddress) ?? 'unknown';
       const attributes = `Path=/; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
@@ -162,15 +143,15 @@ export function createBugSnapServer({
           res.setHeader('Set-Cookie', `bugsnap_session=; ${attributes}; Max-Age=0`);
           return json(res, 204);
         }
-        throttleLogin(ip, res);
+        (path === '/api/auth/register' ? throttleRegister : throttleLogin)(ip, res);
         const data = object(await body(req), path === '/api/session' ? ['password'] : ['email', 'password']);
         if (path === '/api/auth/register') {
           const email = accountEmail(data.email);
           const password = newPassword(data.password);
-          const user: User = { id: randomUUID(), email, passwordHash: await hashPassword(password), plan: 'free', createdAt: new Date().toISOString() };
+          const user: User = { id: randomUUID(), email, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() };
           if (!await store.addUser(user)) throw new ApiError(409, 'An account with this email already exists. Sign in instead.');
           startSession(user.id);
-          return json(res, 201, { email, plan: user.plan });
+          return json(res, 201, { email });
         }
         if (data.email !== undefined) {
           const email = accountEmail(data.email);
@@ -185,8 +166,7 @@ export function createBugSnapServer({
         startSession(ownerUserId);
         return json(res, 204);
       }
-      const accountApi = path === '/api/me' || path === '/api/billing/checkout' || path === '/api/billing/portal';
-      const ownerApi = accountApi || path === '/api/projects' || projectMatch || reportId || (path === '/api/reports' && method !== 'POST');
+      const ownerApi = path === '/api/me' || path === '/api/projects' || projectMatch || reportId || (path === '/api/reports' && method !== 'POST');
       let user: User | undefined;
       if (demoMode) user = ownerAccount;
       else if (ownerApi || path === '/dashboard') {
@@ -196,8 +176,8 @@ export function createBugSnapServer({
         }
       }
       if (ownerApi && !user) throw new ApiError(401, 'Sign in to manage reports and projects.');
-      const view = (project: Project, plan: Plan): ProjectView => ({
-        projectKey: project.projectKey, name: project.name, plan, hideBadge: plan === 'pro' && project.hideBadge,
+      const view = (project: Project): ProjectView => ({
+        projectKey: project.projectKey, name: project.name, hideBadge: project.hideBadge,
         webhookConfigured: Boolean(project.webhookUrl),
         snippet: `<script src="${configuredOrigin ?? origin}/widget.js" data-project-key="${project.projectKey}" defer></script>`,
       });
@@ -223,59 +203,38 @@ export function createBugSnapServer({
       if (method === 'GET' && configMatch) {
         res.setHeader('Access-Control-Allow-Origin', '*');
         const project = await findProject(projectKey(configMatch[1]));
-        return json(res, 200, { hideBadge: (await planOf(project)) === 'pro' && project.hideBadge });
+        return json(res, 200, { hideBadge: project.hideBadge });
       }
       if (user && path === '/api/me') {
+        const unlimited = !limited(user.id);
         const me: Me = {
-          email: user.email, plan: user.plan, owner: user.id === ownerUserId,
-          projectLimit: user.plan === 'pro' ? null : freeProjects, monthlyReportLimit: user.plan === 'pro' ? null : freeCap,
-          billingConfigured, billingPortal: billingConfigured && Boolean(user.stripeCustomerId),
+          email: user.email, owner: user.id === ownerUserId,
+          projectCount: (await store.listProjects(user.id)).length, projectLimit: unlimited ? null : maxProjects,
+          reportsThisMonth: await store.monthlyUsage(user.id, currentMonth()), monthlyReportLimit: unlimited ? null : monthlyReportCap,
         };
         return json(res, 200, me);
       }
-      if (user && path === '/api/billing/checkout') {
-        if (!billingConfigured) throw new ApiError(501, 'Pro billing is not configured on this server yet.');
-        if (user.id === ownerUserId) throw new ApiError(400, 'The owner account already includes Pro.');
-        if (user.plan === 'pro') throw new ApiError(409, 'Your account is already on Pro.');
-        const session = await stripePost(stripe, '/v1/checkout/sessions', {
-          mode: 'subscription', 'line_items[0][price]': stripe.priceId!, 'line_items[0][quantity]': '1',
-          client_reference_id: user.id, 'metadata[userId]': user.id, 'subscription_data[metadata][userId]': user.id,
-          success_url: `${publicBase}/dashboard?billing=success`, cancel_url: `${publicBase}/dashboard?billing=cancelled`,
-          ...(user.stripeCustomerId ? { customer: user.stripeCustomerId } : { customer_email: user.email }),
-        });
-        return json(res, 200, { url: session.url });
-      }
-      if (user && path === '/api/billing/portal') {
-        if (!stripe.secretKey) throw new ApiError(501, 'Billing is not configured on this server yet.');
-        if (!user.stripeCustomerId) throw new ApiError(400, 'No billing account yet. Upgrade to Pro first.');
-        const session = await stripePost(stripe, '/v1/billing_portal/sessions', {
-          customer: user.stripeCustomerId, return_url: `${publicBase}/dashboard`,
-        });
-        return json(res, 200, { url: session.url });
-      }
       if (user && method === 'GET' && path === '/api/projects') {
         const owned = await store.listProjects(user.id);
-        return json(res, 200, await Promise.all(owned.map(async project => view(project, await planOf(project)))));
+        return json(res, 200, owned.map(view));
       }
       if (user && method === 'POST' && path === '/api/projects') {
         const data = object(await body(req), ['name', 'hideBadge', 'webhookUrl']);
         if (data.hideBadge !== undefined && typeof data.hideBadge !== 'boolean') throw new ApiError(400, 'Invalid badge setting.');
-        const project: Project = { projectKey: randomUUID(), name: string(data.name, 100, 'name').trim(), plan: 'free', hideBadge: false, userId: user.id };
+        const project: Project = { projectKey: randomUUID(), name: string(data.name, 100, 'name').trim(), hideBadge: data.hideBadge === true, userId: user.id };
         if (edge && data.webhookUrl !== undefined) throw new ApiError(501, 'Webhook delivery is not configured on this runtime.');
         if (data.webhookUrl !== undefined) project.webhookUrl = (await webhookTarget(data.webhookUrl, production)).url.href;
-        if (!await store.addProject(project, user.plan === 'pro' ? undefined : freeProjects)) {
-          throw new ApiError(402, `The Free plan includes ${freeProjects} project. Upgrade to Pro for unlimited projects.`);
+        if (!await store.addProject(project, limited(user.id) ? maxProjects : undefined)) {
+          throw new ApiError(403, `Each account can have up to ${maxProjects} projects. Delete one to add another, or self-host BugSnap for unlimited projects.`);
         }
-        return json(res, 201, view(project, await planOf(project)));
+        return json(res, 201, view(project));
       }
       if (user && method === 'PATCH' && projectMatch) {
         const current = await ownedProject(projectKey(projectMatch[1]));
         const data = object(await body(req), ['webhookUrl', 'hideBadge']);
-        const plan = await planOf(current);
         const next: Project = { ...current };
         if (data.hideBadge !== undefined) {
           if (typeof data.hideBadge !== 'boolean') throw new ApiError(400, 'Invalid badge setting.');
-          if (data.hideBadge && plan !== 'pro') throw new ApiError(402, 'Removing the BugSnap badge requires Pro.');
           next.hideBadge = data.hideBadge;
         }
         if (data.webhookUrl === null) delete next.webhookUrl;
@@ -284,7 +243,7 @@ export function createBugSnapServer({
           next.webhookUrl = (await webhookTarget(data.webhookUrl, production)).url.href;
         }
         await store.putProject(next);
-        return json(res, 200, view(next, plan));
+        return json(res, 200, view(next));
       }
       if (user && method === 'DELETE' && projectMatch) {
         const current = await ownedProject(projectKey(projectMatch[1]));
@@ -296,11 +255,11 @@ export function createBugSnapServer({
         const input = reportInput(await body(req));
         const project = await findProject(input.projectKey);
         const report: Report = { ...input, id: randomUUID(), status: 'open', createdAt: new Date().toISOString() };
-        if (!await store.addReport(report, (await planOf(project)) === 'pro' ? undefined : freeCap)) {
+        if (!await store.addReport(report, limited(projectOwner(project)) ? monthlyReportCap : undefined, project.userId)) {
           const created = new Date(report.createdAt);
           const reset = Date.UTC(created.getUTCFullYear(), created.getUTCMonth() + 1, 1);
           res.setHeader('Retry-After', Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
-          throw new ApiError(429, 'This project reached its monthly report limit.');
+          throw new ApiError(429, 'This BugSnap account reached its monthly fair-use report limit.');
         }
         if (!edge && project.webhookUrl && activeWebhooks < 4) {
           activeWebhooks++;
