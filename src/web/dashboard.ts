@@ -1,5 +1,5 @@
 import type { Me, ProjectView, Report, ReportPage } from '../shared/model.js';
-import { embedSnippet, triggerModes } from '../shared/embed.js';
+import { aiPrompt, embedSnippet, triggerModes } from '../shared/embed.js';
 import type { TriggerMode } from '../widget/trigger.js';
 import { markdown, reportMetadata } from './markdown.js';
 
@@ -205,7 +205,7 @@ function showSettings() {
   const current = projects.find(entry => entry.projectKey === project.value);
   get<HTMLButtonElement>('delete-project').disabled = !current;
   renderSnippets();
-  for (const id of ['copy-snippet', 'clear-webhook']) get<HTMLButtonElement>(id).disabled = !current;
+  for (const id of ['copy-snippet', 'copy-ai-prompt', 'clear-webhook']) get<HTMLButtonElement>(id).disabled = !current;
   webhook.querySelector<HTMLButtonElement>('button:not([type])')!.disabled = !current;
   get('webhook-state').textContent = !current ? '' : current.webhookConfigured ? 'Webhook configured.' : 'No webhook configured.';
   showBadge.disabled = !current;
@@ -293,6 +293,7 @@ next.onclick = () => { offset += limit; act(refresh); };
 get('logout').onclick = () => act(async () => { await api('/api/auth/logout', 'POST'); location.reload(); });
 get('refresh').onclick = () => act(async () => { await refresh(); await loadAccount(); });
 get('copy-snippet').onclick = () => act(() => copy(snippet.textContent ?? '', 'Embed snippet copied.'));
+get('copy-ai-prompt').onclick = () => act(() => copy(aiPrompt(snippet.textContent ?? '', triggerChoice), 'AI prompt copied. Paste it into your AI coding agent.'));
 get('clear-webhook').onclick = () => act(() => saveProject({ webhookUrl: null }, 'Webhook removed.'));
 showBadge.onchange = () => act(async () => {
   try { await saveProject({ hideBadge: !showBadge.checked }, showBadge.checked ? 'Badge shown in the widget.' : 'Badge hidden from the widget.'); }
@@ -339,6 +340,12 @@ quickstartCopy.onclick = () => act(async () => {
   await copy(get('quickstart-snippet').textContent ?? '', 'Embed tag copied. Paste it before </body>.');
   quickstartCopy.textContent = 'Copied!';
   window.setTimeout(() => { quickstartCopy.textContent = 'Copy'; }, 1800);
+});
+const quickstartAi = get<HTMLButtonElement>('quickstart-ai');
+quickstartAi.onclick = () => act(async () => {
+  await copy(aiPrompt(get('quickstart-snippet').textContent ?? '', triggerChoice), 'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable.');
+  quickstartAi.textContent = 'Copied!';
+  window.setTimeout(() => { quickstartAi.textContent = 'Copy AI prompt'; }, 1800);
 });
 get('quickstart-open').onclick = () => act(async () => {
   const key = quickstartProject;

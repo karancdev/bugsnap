@@ -36,6 +36,7 @@
         <span aria-hidden="true" class="prompt">$</span>
         <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code>
         <button class="secondary compact" type="button" id="copy-install">Copy</button>
+        <button class="secondary compact" type="button" id="copy-install-ai">Copy for AI</button>
       </div>
       <p class="feedback" id="snippet-status" role="status"></p>
       <!-- demo-start --><p class="muted">Try <strong>Report Bug</strong> in the corner, then open the inbox. Use fictional details: this demo has no sign-in.</p><!-- demo-end -->
@@ -106,45 +107,38 @@ Checkout stalls after applying coupon.
     <div class="section-head">
       <p class="eyebrow">how it works</p>
       <h2 id="how-title">from visitor bug to AI fix in 30 seconds.</h2>
-      <p class="section-intro">Watch one bug go from a frozen checkout to a Markdown report your AI coder can fix. No floating button cluttering the page: the popup shows up only when something breaks, and hides itself after the report is sent.</p>
+      <p class="section-intro">Watch your AI install it, a visitor report a frozen checkout, and your AI fix it from the Markdown report. No floating button cluttering the page: the popup shows up only when something breaks, and hides itself after the report is sent.</p>
     </div>
 
-    <div class="funnel card" id="funnel" aria-roledescription="carousel" aria-label="BugSnap walkthrough, 4 steps">
-      <div class="funnel-head">
-        <div class="funnel-steps" role="tablist" aria-label="Walkthrough steps">
-          <button type="button" role="tab" id="fstep-1" aria-controls="frame-1" aria-selected="true" style="--dur:3.6s"><span class="fs-num">1</span><span class="fs-label">Paste 1 line</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
-          <button type="button" role="tab" id="fstep-2" aria-controls="frame-2" aria-selected="false" tabindex="-1" style="--dur:3.6s"><span class="fs-num">2</span><span class="fs-label">Error pops up</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
-          <button type="button" role="tab" id="fstep-3" aria-controls="frame-3" aria-selected="false" tabindex="-1" style="--dur:4.8s"><span class="fs-num">3</span><span class="fs-label">Visitor submits</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
-          <button type="button" role="tab" id="fstep-4" aria-controls="frame-4" aria-selected="false" tabindex="-1" style="--dur:3.6s"><span class="fs-num">4</span><span class="fs-label">Copy to AI</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
-        </div>
-        <div class="funnel-controls">
-          <button type="button" class="secondary" id="funnel-prev" aria-label="Previous step"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H2zM3 5h1v1H3zM4 6h1v1H4zM5 7h1v1H5z"/></svg></button>
-          <button type="button" id="funnel-play" aria-label="Pause walkthrough"><svg class="i-pause" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h2v6H1zM5 1h2v6H5z"/></svg><svg class="i-play" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v6H2zM3 2h1v4H3zM4 3h1v2H4zM5 3h1v2H5z"/></svg></button>
-          <button type="button" class="secondary" id="funnel-next" aria-label="Next step"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM3 1h1v1H3zM4 2h1v1H4zM5 3h1v2H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2z"/></svg></button>
-        </div>
+    <div class="funnel card" id="funnel" aria-roledescription="carousel" aria-label="BugSnap walkthrough, 5 steps">
+      <div class="funnel-steps" role="tablist" aria-label="Walkthrough steps">
+        <button type="button" role="tab" id="fstep-1" aria-controls="frame-1" aria-selected="true" style="--dur:5s"><span class="fs-num">1</span><span class="fs-label">AI installs it</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+        <button type="button" role="tab" id="fstep-2" aria-controls="frame-2" aria-selected="false" tabindex="-1" style="--dur:3.6s"><span class="fs-num">2</span><span class="fs-label">Bug pops up</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+        <button type="button" role="tab" id="fstep-3" aria-controls="frame-3" aria-selected="false" tabindex="-1" style="--dur:7.5s"><span class="fs-num">3</span><span class="fs-label">User sends</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+        <button type="button" role="tab" id="fstep-4" aria-controls="frame-4" aria-selected="false" tabindex="-1" style="--dur:4s"><span class="fs-num">4</span><span class="fs-label">Copy report</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
+        <button type="button" role="tab" id="fstep-5" aria-controls="frame-5" aria-selected="false" tabindex="-1" style="--dur:6s"><span class="fs-num">5</span><span class="fs-label">AI fixes it</span><span class="fs-bar" aria-hidden="true"><i></i></span></button>
       </div>
 
       <div class="stage">
-        <div class="stage-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="stage-url" id="stage-url">yourapp.com · index.html</span></div>
+        <div class="stage-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="stage-url" id="stage-url">your AI coding agent · chat</span></div>
         <div class="stage-body">
-          <div class="frame f1 is-active" id="frame-1" role="tabpanel" aria-labelledby="fstep-1" data-url="yourapp.com · index.html" data-lead="Paste one line" data-caption=" before &lt;/body&gt; and pick how it shows up. That's the whole install.">
-            <div class="f1-editor">
-              <div class="f1-tabs"><span>index.html</span></div>
-              <div class="f1-lines">
-                <div><span class="ln">40</span><code>  <span class="t-tag">&lt;footer&gt;</span>…<span class="t-tag">&lt;/footer&gt;</span></code></div>
-                <div class="f1-new"><span class="ln">41</span><code id="funnel-snippet">  <span class="t-tag">&lt;script</span> <span class="t-attr">src</span>=<span class="t-str">"__BUGSNAP_ORIGIN__/widget.js"</span> <span class="t-attr">data-project-key</span>=<span class="t-str">"YOUR_PROJECT_KEY"</span> <span class="t-attr">data-trigger</span>=<span class="t-str">"on-error"</span> <span class="t-attr">defer</span><span class="t-tag">&gt;&lt;/script&gt;</span></code></div>
-                <div><span class="ln">42</span><code><span class="t-tag">&lt;/body&gt;</span></code></div>
+          <div class="frame f1 is-active" id="frame-1" role="tabpanel" aria-labelledby="fstep-1" data-url="your AI coding agent · chat" data-lead="Ask your AI to install it." data-caption=" One prompt, one script tag, live in seconds. Or paste the line yourself.">
+            <div class="chat">
+              <div class="chat-head"><span class="chat-avatar" aria-hidden="true">AI</span><b>AI coding agent</b><small>Cursor · Claude · Droid · Lovable</small></div>
+              <div class="msg msg-user">
+                <small>You</small>
+                <p id="funnel-prompt">Add BugSnap to my website before &lt;/body&gt; so it pops up only when a bug happens:</p>
+                <code class="chat-code" id="funnel-snippet"><span class="t-tag">&lt;script</span> <span class="t-attr">src</span>=<span class="t-str">"__BUGSNAP_ORIGIN__/widget.js"</span> <span class="t-attr">data-project-key</span>=<span class="t-str">"YOUR_PROJECT_KEY"</span> <span class="t-attr">data-trigger</span>=<span class="t-str">"on-error"</span> <span class="t-attr">defer</span><span class="t-tag">&gt;&lt;/script&gt;</span></code>
               </div>
+              <div class="msg msg-ai"><small>Agent</small><span class="ok-badge">✓ Added to index.html — live in 10 seconds</span></div>
             </div>
             <div class="f1-row">
               <div class="f1-modes" aria-label="Trigger choices"><small>data-trigger</small><span class="is-on">Popup on error</span><span>Page button</span><span>Floating</span></div>
-              <button class="compact" type="button" id="funnel-copy">Copy snippet</button>
+              <button class="compact" type="button" id="funnel-copy">Copy AI prompt</button>
             </div>
-            <p class="frame-note"><span>~30 seconds</span><span>no build step</span><span>any site or framework</span></p>
           </div>
 
-          <div class="frame f2" id="frame-2" role="tabpanel" aria-labelledby="fstep-2" data-url="shop.example/checkout" data-lead="A visitor hits a bug." data-caption=" The page had no extra button on it. BugSnap's popup slides in only now.">
-            <div class="app">
+          <div class="frame f2" id="frame-2" role="tabpanel" aria-labelledby="fstep-2" data-url="shop.example/checkout" data-lead="A visitor hits a bug." data-caption=" The page had no extra button on it. BugSnap's popup slides in only now.">            <div class="app">
               <div class="app-nav"><b>Acme Shop</b><span>checkout · step 2 of 2</span></div>
               <div class="app-body">
                 <div class="mini-product"><div class="product-art" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8h14"/></svg></div><div><strong>Studio Desk Mat</strong><small>Graphite · Qty 1</small></div><span>$48.00</span></div>
@@ -175,8 +169,7 @@ Checkout stalls after applying coupon.
             <p class="bs-gone">Popup hidden. The visitor keeps shopping.</p>
           </div>
 
-          <div class="frame f4" id="frame-4" role="tabpanel" aria-labelledby="fstep-4" data-url="bugsnap · inbox" data-lead="It lands in your inbox." data-caption=" One click copies clean Markdown for Cursor, Claude or Droid.">
-            <div class="inbox-list">
+          <div class="frame f4" id="frame-4" role="tabpanel" aria-labelledby="fstep-4" data-url="bugsnap · inbox" data-lead="It lands in your inbox." data-caption=" One click copies clean Markdown with the error, URL and screen size.">            <div class="inbox-list">
               <div class="inbox-row is-new"><span class="pill tone-bug">BUG</span><b>Checkout button froze on mobile</b><small>just now · 390×844 · 3 errors</small><span class="new-dot">new</span></div>
               <div class="inbox-row is-faded"><span class="pill">UI</span><b>Header overlaps pricing on Safari</b><small>2h ago · 1280×720</small></div>
               <div class="inbox-row is-faded"><span class="pill">IDEA</span><b>Keyboard shortcut to copy reports</b><small>yesterday</small></div>
@@ -191,14 +184,44 @@ Checkout button froze on mobile.
 
 ### Recent console errors
 - TypeError: Cannot read properties of undefined (reading 'total')</pre>
-              <div class="ai-targets">paste into <span>Cursor</span><span>Claude</span><span>Droid</span></div>
+              <div class="ai-targets">paste into <span>Cursor</span><span>Claude</span><span>Droid</span><span>Lovable</span></div>
+            </div>
+          </div>
+
+          <div class="frame f5" id="frame-5" role="tabpanel" aria-labelledby="fstep-5" data-url="your AI coding agent · chat" data-lead="Paste to your AI. Bug solved." data-caption=" No back-and-forth, no guessing — your agent already has the exact error, URL, and screen size.">
+            <div class="chat">
+              <div class="chat-head"><span class="chat-avatar" aria-hidden="true">AI</span><b>AI coding agent</b><small>Cursor · Claude · Droid · Lovable</small></div>
+              <div class="msg msg-user">
+                <small>You · pasted report.md</small>
+                <pre class="chat-md">## BugSnap report (bug)
+Checkout button froze on mobile.
+- Page: https://shop.example/checkout
+- Viewport: 390 × 844
+- TypeError: Cannot read properties of undefined (reading 'total')</pre>
+              </div>
+              <div class="msg msg-ai">
+                <small>Agent</small>
+                <p class="f5-read">Found it: <code>TypeError: Cannot read properties of undefined (reading 'total')</code> at <code>checkout.ts:42</code>. Carts without a coupon have no discount.</p>
+                <div class="diff" aria-label="Code change in checkout.ts">
+                  <div class="diff-file">checkout.ts</div>
+                  <div class="del"><span class="ln">42</span><code>- const off = cart.discount.total;</code></div>
+                  <div class="add"><span class="ln">42</span><code>+ const off = cart.discount?.total ?? 0;</code></div>
+                </div>
+                <span class="ok-badge">✓ Fixed &amp; deployed</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <p class="frame-caption" id="funnel-caption"><b>Paste one line</b> before &lt;/body&gt; and pick how it shows up. That's the whole install.</p>
+      <div class="funnel-foot">
+        <p class="frame-caption" id="funnel-caption"><b>Ask your AI to install it.</b> One prompt, one script tag, live in seconds. Or paste the line yourself.</p>
+        <div class="funnel-controls">
+          <button type="button" class="secondary" id="funnel-prev" aria-label="Previous step"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H2zM3 5h1v1H3zM4 6h1v1H4zM5 7h1v1H5z"/></svg></button>
+          <button type="button" id="funnel-play" aria-pressed="true" aria-label="Auto-play on. Pause walkthrough"><svg class="i-pause" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h2v6H1zM5 1h2v6H5z"/></svg><svg class="i-play" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v6H2zM3 2h1v4H3zM4 3h1v2H4zM5 3h1v2H5z"/></svg><span class="play-label">Auto-play</span></button>
+          <button type="button" class="secondary" id="funnel-next" aria-label="Next step"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM3 1h1v1H3zM4 2h1v1H4zM5 3h1v2H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2z"/></svg></button>
+        </div>
+      </div>
     </div>
-
     <div class="simulate">
       <button type="button" class="sim-btn" id="simulate-bug"><svg viewBox="0 0 10 10" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM7 0h1v1H7zM3 1h1v1H3zM6 1h1v1H6zM2 2h6v1H2zM0 3h1v1H0zM9 3h1v1H9zM1 4h8v1H1zM2 3h6v1H2zM2 5h6v3H2zM0 6h2v1H0zM8 6h2v1H8zM3 8h4v1H3z"/></svg>Simulate a bug on this page</button>
       <p>Fires a fake error right here and shows the real <code>on-error</code> popup flow: report it, see the thank-you, watch the popup hide itself. Nothing is sent or stored.</p>

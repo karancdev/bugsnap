@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { embedSnippet, triggerModes } from '../src/shared/embed.js';
+import { aiPrompt, embedSnippet, triggerModes } from '../src/shared/embed.js';
 import { captureErrors } from '../src/widget/errors.js';
 import { triggerMode, triggerView } from '../src/widget/trigger.js';
 
@@ -39,6 +39,19 @@ describe('embed snippets', () => {
     expect(embedSnippet(base, 'on-error')).toBe(base.replace(' defer>', ' data-trigger="on-error" defer>'));
     expect(embedSnippet(base, 'floating')).toBe(base.replace(' defer>', ' data-trigger="floating" defer>'));
     expect(embedSnippet(base, 'custom')).toBe(`${base.replace(' defer>', ' data-trigger="custom" defer>')}\n<button data-bugsnap-open>Report a bug</button>`);
+  });
+
+  it('wraps the chosen snippet in a ready-to-paste AI prompt for each mode', () => {
+    const onError = embedSnippet(base, 'on-error');
+    expect(aiPrompt(onError, 'on-error')).toBe(`Add this BugSnap script to my website's main HTML/layout file before </body> so it pops up only when a bug happens:\n\n${onError}`);
+    for (const { mode } of triggerModes) {
+      const prompt = aiPrompt(embedSnippet(base, mode), mode);
+      expect(prompt.startsWith("Add this BugSnap script to my website's main HTML/layout file before </body>")).toBe(true);
+      expect(prompt.endsWith(`\n\n${embedSnippet(base, mode)}`)).toBe(true);
+      expect(prompt).toContain(`data-trigger="${mode}"`);
+    }
+    expect(aiPrompt(embedSnippet(base, 'custom'), 'custom')).toContain('data-bugsnap-open');
+    expect(aiPrompt(embedSnippet(base, 'floating'), 'floating')).toContain('in the corner');
   });
 });
 

@@ -10,3 +10,13 @@ export function embedSnippet(base: string, mode: TriggerMode) {
   const tag = base.replace(/(\s+defer)?><\/script>$/, (end) => ` data-trigger="${mode}"${end}`);
   return mode === 'custom' ? `${tag}\n<button data-bugsnap-open>Report a bug</button>` : tag;
 }
+
+const promptGoals: Record<TriggerMode, string> = {
+  'on-error': ' so it pops up only when a bug happens',
+  custom: ' and keep the "Report a bug" button below (or add data-bugsnap-open to an existing link or button instead)',
+  floating: ' so a "Report bug" button shows in the corner of every page',
+};
+
+export function aiPrompt(snippet: string, mode: TriggerMode) {
+  return `Add this BugSnap script to my website's main HTML/layout file before </body>${promptGoals[mode]}:\n\n${snippet}`;
+}

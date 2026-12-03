@@ -1,4 +1,5 @@
 import { categories, type Category } from '../shared/model.js';
+import { aiPrompt } from '../shared/embed.js';
 import { markdown } from './markdown.js';
 
 const form = document.querySelector<HTMLFormElement>('#demo-form')!;
@@ -9,6 +10,7 @@ const announcement = document.querySelector<HTMLElement>('#demo-status')!;
 const snippet = document.querySelector<HTMLElement>('#install-snippet')!;
 const snippetStatus = document.querySelector<HTMLElement>('#snippet-status')!;
 const copyInstall = document.querySelector<HTMLButtonElement>('#copy-install')!;
+const copyInstallAi = document.querySelector<HTMLButtonElement>('#copy-install-ai');
 const tabInbox = document.querySelector<HTMLButtonElement>('#tab-inbox');
 const tabMd = document.querySelector<HTMLButtonElement>('#tab-md');
 const panelInbox = document.querySelector<HTMLElement>('#panel-inbox');
@@ -82,6 +84,7 @@ async function copy(text: string, message: HTMLElement, success: string, btn?: H
 
 copyReport.onclick = () => void copy(output.textContent ?? '', announcement, 'Markdown copied.', copyReport);
 copyInstall.onclick = () => void copy(snippet.textContent ?? '', snippetStatus, 'Install snippet copied.', copyInstall);
+if (copyInstallAi) copyInstallAi.onclick = () => void copy(aiPrompt(snippet.textContent ?? '', 'on-error'), snippetStatus, 'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable.', copyInstallAi);
 copyMockMd?.addEventListener('click', () => {
   if (mockMdCode && mockCopyStatus) {
     void copy(mockMdCode.textContent ?? '', mockCopyStatus, 'Example Markdown copied to clipboard.', copyMockMd);
@@ -106,6 +109,7 @@ function setupFunnel(root: HTMLElement) {
   const caption = root.querySelector<HTMLElement>('#funnel-caption')!;
   const url = root.querySelector<HTMLElement>('#stage-url')!;
   const play = root.querySelector<HTMLButtonElement>('#funnel-play')!;
+  const playLabel = play.querySelector<HTMLElement>('.play-label')!;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
   let playing = !reduceMotion;
@@ -127,7 +131,9 @@ function setupFunnel(root: HTMLElement) {
   function sync() {
     root.classList.toggle('is-stopped', !playing);
     root.classList.toggle('is-running', playing && !hovering && visible);
-    play.setAttribute('aria-label', playing ? 'Pause walkthrough' : 'Play walkthrough');
+    play.setAttribute('aria-pressed', String(playing));
+    play.setAttribute('aria-label', playing ? 'Auto-play on. Pause walkthrough' : 'Manual mode. Resume auto-play');
+    playLabel.textContent = playing ? 'Auto-play' : 'Manual';
   }
 
   function show(next: number, focus = false) {
@@ -183,12 +189,14 @@ function setupFunnel(root: HTMLElement) {
 }
 
 const funnelSnippet = document.querySelector<HTMLElement>('#funnel-snippet');
+const funnelPrompt = document.querySelector<HTMLElement>('#funnel-prompt');
 const funnelCopy = document.querySelector<HTMLButtonElement>('#funnel-copy');
 const funnelMd = document.querySelector<HTMLElement>('#funnel-md');
 const funnelMdCopy = document.querySelector<HTMLButtonElement>('#funnel-md-copy');
 const funnelCaption = document.querySelector<HTMLElement>('#funnel-caption');
 if (funnelSnippet && funnelCopy && funnelCaption) {
-  funnelCopy.onclick = () => void copy(funnelSnippet.textContent?.trim() ?? '', funnelCaption, 'Snippet copied. Paste it before </body>.', funnelCopy);
+  const prompt = () => `${funnelPrompt?.textContent?.trim() ?? ''}\n\n${funnelSnippet.textContent?.trim() ?? ''}`;
+  funnelCopy.onclick = () => void copy(prompt(), funnelCaption, 'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable.', funnelCopy);
 }
 if (funnelMd && funnelMdCopy && funnelCaption) {
   funnelMdCopy.onclick = () => void copy(funnelMd.textContent ?? '', funnelCaption, 'Example Markdown copied.', funnelMdCopy);

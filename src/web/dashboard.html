@@ -58,6 +58,7 @@
               <span aria-hidden="true" class="prompt">$</span>
               <code id="quickstart-snippet"></code>
               <button class="secondary compact" type="button" id="quickstart-copy">Copy</button>
+              <button class="secondary compact" type="button" id="quickstart-ai">Copy AI prompt</button>
             </div>
             <div class="actions quickstart-done" id="quickstart-done" hidden>
               <button type="button" id="quickstart-open">Open my inbox</button>
@@ -75,7 +76,7 @@
     </div>
     <details class="panel settings" id="settings">
       <summary>Project settings <span class="muted">Embed · badge · webhooks · projects</span></summary>
-      <h2>Embed snippet</h2><div class="mode-row"><div class="mode-picker" role="group" aria-label="How the widget appears"></div><p class="muted mode-hint"></p></div><pre><code id="snippet"></code></pre><button class="secondary" type="button" id="copy-snippet">Copy embed snippet</button>
+      <h2>Embed snippet</h2><div class="mode-row"><div class="mode-picker" role="group" aria-label="How the widget appears"></div><p class="muted mode-hint"></p></div><pre><code id="snippet"></code></pre><div class="actions"><button class="secondary" type="button" id="copy-snippet">Copy embed snippet</button><button class="secondary" type="button" id="copy-ai-prompt">Copy AI prompt</button></div>
       <label class="toggle"><input type="checkbox" id="show-badge"> Show the "Powered by BugSnap" badge in the widget</label>
       <form id="webhook"><label>Webhook URL <input type="url" name="url" maxlength="2048" placeholder="https://…"></label>
         <span class="muted" id="webhook-state"></span><button>Save webhook</button><button class="secondary" id="clear-webhook" type="button">Remove webhook</button>
