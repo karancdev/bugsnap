@@ -448,7 +448,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .bs-pill b { padding: .4rem .8rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 650; }
 .bs-pill i { padding: 0 .4rem; color: var(--muted); font-style: normal; }
 .frame.is-active .app-pay { animation: press var(--dur, 3.6s) both; }
-.frame.is-active .err-toast { animation: drop .45s .85s both; }
+.frame.is-active .err-toast { animation: drop .45s 1.1s both; }
 .frame.is-active .bs-pill { animation: rise .5s cubic-bezier(.2, .9, .3, 1.25) 1.75s both; }
 
 .f3 { grid-template-areas: "stack"; place-items: center; --dur: 7.5s; }
@@ -505,7 +505,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.95); } }
 @keyframes slide-in { from { opacity: 0; transform: translateY(-10px); } }
-@keyframes press { 0%, 12% { transform: none; } 16% { transform: scale(.96); } 20% { transform: none; background: var(--ink); } 26%, 100% { background: #94a3b8; } }
+@keyframes press { 0%, 24% { transform: none; } 27% { transform: scale(.96); } 31% { transform: none; background: var(--ink); } 37%, 100% { background: #94a3b8; } }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); } 70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); } 100% { box-shadow: none; } }
 @keyframes send-1 { 0%, 54% { opacity: 1; } 55%, 100% { opacity: 0; } }
 @keyframes send-2 { 0%, 54% { opacity: 0; } 55%, 64% { opacity: 1; } 65%, 100% { opacity: 0; } }
@@ -514,6 +514,102 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 @keyframes modal-out { 0%, 82% { opacity: 1; transform: none; } 89%, 100% { opacity: 0; transform: translateY(10px) scale(.96); } }
 @keyframes undim { 0%, 84% { opacity: .45; filter: saturate(.5); } 92%, 100% { opacity: 1; filter: none; } }
 @keyframes gone { 0%, 88% { opacity: 0; } 93%, 100% { opacity: 1; } }
+
+/* Demo cursor: a scripted pointer that clicks through each frame */
+.demo-cursor {
+  --pad: clamp(1rem, 3vw, 1.75rem);
+  --half: min(352px, 50% - var(--pad));
+  position: absolute; left: 50%; top: 50%; z-index: 20; width: 18px; height: 24px; margin: -1px 0 0 -1px;
+  pointer-events: none; opacity: 0; transform-origin: 1px 1px; will-change: left, top, opacity;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35));
+}
+.demo-cursor svg { display: block; width: 18px; height: 24px; }
+.click-ring {
+  position: absolute; left: -15px; top: -15px; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid #34d399; background: rgba(52, 211, 153, 0.3); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+  pointer-events: none; opacity: 0; transform: scale(.2); z-index: 20;
+}
+.f1 .demo-cursor { --x1: calc(50% + min(288px, var(--half) - 64px)); --y1: calc(50% + 146px); --x2: calc(50% - var(--half) + 172px); --y2: calc(50% + 78px); }
+.f2 .demo-cursor { --x1: 50%; --y1: calc(50% + 74px); --x2: calc(100% - 99px); --y2: calc(100% - 39px); }
+.f3 .demo-cursor { --x1: calc(50% + 40px); --y1: calc(50% - 54px); --x2: 50%; --y2: calc(50% + 67px); }
+.f4 .demo-cursor { --x1: 25%; --y1: calc(50% - 102px); --x2: calc(100% - 110px); --y2: calc(50% - 108px); }
+@media (max-width: 845px) { .f4 .demo-cursor { --x2: calc(100% - 105px); --y2: calc(50% - 122px); } }
+.f5 .demo-cursor { --x1: calc(50% + var(--half) - 262px); --y1: calc(50% - 70px); --x2: calc(50% - var(--half) + 100px); --y2: calc(50% + 171px); }
+.frame.is-active .demo-cursor { animation: var(--cursor) both; }
+.frame.is-active .click-ring { animation: var(--ring) both; }
+.f1 { --cursor: cur-f1 5s ease-in-out; --ring: ring-f1 5s linear; }
+.f2 { --cursor: cur-f2 3.6s ease-in-out; --ring: ring-f2 3.6s linear; }
+.f3 { --cursor: cur-f3 7.5s ease-in-out; --ring: ring-f3 7.5s linear; }
+.f4 { --cursor: cur-f4 4s ease-in-out; --ring: ring-f4 4s linear; }
+.f5 { --cursor: cur-f5 6s ease-in-out; --ring: ring-f5 6s linear; }
+.frame.is-active #funnel-copy { animation: tap-f1 5s both; }
+.funnel:not(.is-running) .demo-cursor, .funnel:not(.is-running) .click-ring { animation-play-state: paused; }
+/* Auto-play waiting off-screen: hold every frame animation so the cursor stays in sync with the buttons it presses. */
+.funnel:not(.is-running):not(.is-stopped) .frame.is-active * { animation-play-state: paused; }
+.funnel.is-stopped .demo-cursor { display: none; }
+/* Below this width the frames reflow (buttons wrap), so the scripted path no longer lines up. */
+@media (max-width: 720px) { .demo-cursor { display: none; } }
+
+@keyframes cur-f1 {
+  0% { left: calc(var(--x1) + 70px); top: calc(var(--y1) + 60px); opacity: 0; scale: 1; }
+  6% { opacity: 1; }
+  23% { left: var(--x1); top: var(--y1); scale: 1; }
+  26% { scale: .82; } 30% { scale: 1; left: var(--x1); top: var(--y1); }
+  45%, 88% { left: var(--x2); top: var(--y2); opacity: 1; }
+  95%, 100% { left: var(--x2); top: var(--y2); opacity: 0; }
+}
+@keyframes ring-f1 { 0%, 26% { opacity: 0; transform: scale(.2); } 26.5% { opacity: 1; transform: scale(.2); } 34%, 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes tap-f1 { 0%, 25% { transform: none; } 27% { transform: scale(.95); } 31%, 100% { transform: none; } }
+
+@keyframes cur-f2 {
+  0% { left: calc(var(--x1) + 90px); top: calc(var(--y1) + 70px); opacity: 0; scale: 1; }
+  7% { opacity: 1; }
+  23% { left: var(--x1); top: var(--y1); scale: 1; }
+  27% { scale: .82; } 31% { scale: 1; }
+  44% { left: var(--x1); top: var(--y1); }
+  72% { left: var(--x2); top: var(--y2); scale: 1; }
+  77% { scale: .82; } 81% { scale: 1; }
+  92% { left: var(--x2); top: var(--y2); opacity: 1; }
+  98%, 100% { left: var(--x2); top: var(--y2); opacity: 0; }
+}
+@keyframes ring-f2 {
+  0%, 27% { opacity: 0; transform: scale(.2); } 27.5% { opacity: 1; transform: scale(.2); } 38% { opacity: 0; transform: scale(1.7); }
+  38.1%, 77% { opacity: 0; transform: scale(.2); } 77.5% { opacity: 1; transform: scale(.2); } 88%, 100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes cur-f3 {
+  0% { left: calc(var(--x1) + 90px); top: calc(var(--y1) + 80px); opacity: 0; scale: 1; }
+  5% { opacity: 1; }
+  12%, 30% { left: var(--x1); top: var(--y1); }
+  48% { left: var(--x2); top: var(--y2); scale: 1; }
+  54% { scale: .82; } 57% { scale: 1; }
+  80% { left: var(--x2); top: var(--y2); opacity: 1; }
+  86%, 100% { left: var(--x2); top: calc(var(--y2) + 10px); opacity: 0; }
+}
+@keyframes ring-f3 { 0%, 54% { opacity: 0; transform: scale(.2); } 54.3% { opacity: 1; transform: scale(.2); } 60%, 100% { opacity: 0; transform: scale(1.7); } }
+
+@keyframes cur-f4 {
+  0% { left: calc(var(--x1) - 30px); top: calc(var(--y1) + 70px); opacity: 0; scale: 1; }
+  8% { opacity: 1; }
+  12% { left: var(--x1); top: var(--y1); }
+  25% { left: var(--x2); top: var(--y2); scale: 1; }
+  27.5% { scale: .82; } 31% { scale: 1; }
+  90% { left: var(--x2); top: var(--y2); opacity: 1; }
+  96%, 100% { left: var(--x2); top: var(--y2); opacity: 0; }
+}
+@keyframes ring-f4 { 0%, 27.5% { opacity: 0; transform: scale(.2); } 28% { opacity: 1; transform: scale(.2); } 38%, 100% { opacity: 0; transform: scale(1.7); } }
+
+@keyframes cur-f5 {
+  0% { left: calc(var(--x1) + 80px); top: calc(var(--y1) + 70px); opacity: 0; scale: 1; }
+  5% { opacity: 1; }
+  12% { left: var(--x1); top: var(--y1); scale: 1; }
+  15% { scale: .82; } 18% { scale: 1; }
+  40% { left: var(--x1); top: var(--y1); }
+  64% { left: var(--x2); top: var(--y2); }
+  92% { left: var(--x2); top: var(--y2); opacity: 1; }
+  97%, 100% { left: var(--x2); top: var(--y2); opacity: 0; }
+}
+@keyframes ring-f5 { 0%, 15% { opacity: 0; transform: scale(.2); } 15.4% { opacity: 1; transform: scale(.2); } 22%, 100% { opacity: 0; transform: scale(1.7); } }
 
 /* Simulated bug on the homepage */
 .simulate { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: 1.1rem; padding: 1rem 1.25rem; border: 1px dashed #fda4af; border-radius: 20px; background: var(--surface); }
@@ -729,6 +825,7 @@ button.danger:not(:disabled):hover { background: #fee2e2; border-color: #fca5a5;
   .button, button, .steps .panel, .feature { transition: none; }
   .sky-walker, .hero-mascot svg { animation: none; }
   .frame, .frame *, .sim-toast, .sim-pill { animation: none !important; transition: none !important; }
+  .demo-cursor { display: none; }
   .bs-modal, .bs-sent, .bs-send .s3 { opacity: 1; }
   .bs-send { background: var(--emerald-ink); }
 }
