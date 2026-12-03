@@ -10,7 +10,7 @@ import { maxBodyBytes } from '../src/shared/model.js';
 import { createBugSnapServer } from '../src/server/server.js';
 import { openStorage } from '../src/server/storage.js';
 import { reportInput } from '../src/server/validation.js';
-import { deliverWebhook, isPublicAddress, webhookTarget } from '../src/server/webhook.js';
+import { deliverWebhook, isPublicAddress, webhookPayload, webhookTarget } from '../src/server/webhook.js';
 import { errorBuffer } from '../src/widget/errors.js';
 import { markdown } from '../src/web/markdown.js';
 
@@ -74,7 +74,7 @@ describe('webhook guard', () => {
       { address: '2606:4700::1111', family: 6 },
     ])).resolves.toMatchObject({ address: '2606:4700::1111', family: 6 });
   });
-  it('delivers only an event summary locally and never follows redirects', async () => {
+  it('delivers the report with Markdown locally and never follows redirects', async () => {
     const hits: string[] = [];
     let message: unknown;
     const callback = createServer(async (req, res) => {
@@ -92,10 +92,12 @@ describe('webhook guard', () => {
     const base = `http://127.0.0.1:${bound.port}`;
     const report = { ...reportInput(sample), id: 'test', status: 'open' as const, createdAt: sample.context.capturedAt };
     try {
-      await deliverWebhook(`${base}/notify`, report, false);
-      expect(message).toEqual({ event: 'report.created', id: 'test', projectKey: 'demo', category: 'bug' });
-      await expect(deliverWebhook(`${base}/redirect`, report, false)).rejects.toThrow();
-      expect(hits).toEqual(['/notify', '/redirect']);
+      const payload = webhookPayload({ projectKey: 'demo', name: 'Demo' }, report);
+      await deliverWebhook(`${base}/notify`, payload, false);
+      expect(message).toEqual({ event: 'report.created', projectId: 'demo', projectName: 'Demo', report, markdown: markdown(report) });
+      await expect(deliverWebhook(`${base}/redirect`, payload, false)).rejects.toThrow();
+      await expect(deliverWebhook(`${base}/redirect`, payload, false, true)).rejects.toThrow();
+      expect(hits).toEqual(['/notify', '/redirect', '/redirect']);
     } finally {
       await new Promise<void>((done, fail) => callback.close(err => err ? fail(err) : done()));
     }

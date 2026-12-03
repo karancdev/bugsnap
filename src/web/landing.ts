@@ -91,14 +91,7 @@ copyMockMd?.addEventListener('click', () => {
   }
 });
 
-const originSnippets = [snippet, document.querySelector<HTMLElement>('#funnel-snippet')];
-for (const node of originSnippets) {
-  if (!node) continue;
-  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (text.nodeValue?.includes('__BUGSNAP_ORIGIN__')) text.nodeValue = text.nodeValue.replaceAll('__BUGSNAP_ORIGIN__', location.origin);
-  }
-}
+if (snippet.textContent?.includes('__BUGSNAP_ORIGIN__')) snippet.textContent = snippet.textContent.replaceAll('__BUGSNAP_ORIGIN__', location.origin);
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll<HTMLElement>('#funnel .player').forEach(setupPlayer);
@@ -217,16 +210,15 @@ function setupPlayer(root: HTMLElement) {
   show(0);
   sync();
 }
-const funnelSnippet = document.querySelector<HTMLElement>('#funnel-snippet');
-const funnelPrompt = document.querySelector<HTMLElement>('#funnel-prompt');
+const setupStatus = document.querySelector<HTMLElement>('#setup-status');
 const funnelCopy = document.querySelector<HTMLButtonElement>('#funnel-copy');
 const funnelMd = document.querySelector<HTMLElement>('#funnel-md');
 const funnelMdCopy = document.querySelector<HTMLButtonElement>('#funnel-md-copy');
 // Copy feedback replaces the owner card's visible caption; the next step restores it.
 const ownerCaption = () => document.querySelector<HTMLElement>('#funnel .panel-owner .frame-caption.is-on')!;
-if (funnelSnippet && funnelCopy) {
-  const prompt = () => `${funnelPrompt?.textContent?.trim() ?? ''}\n\n${funnelSnippet.textContent?.trim() ?? ''}`;
-  funnelCopy.onclick = () => void copy(prompt(), ownerCaption(), 'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable.', funnelCopy);
+if (setupStatus && funnelCopy) {
+  funnelCopy.onclick = () => void copy(aiPrompt(snippet.textContent ?? '', 'on-error'), setupStatus,
+    'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable, then swap in your project key from the dashboard.', funnelCopy);
 }
 if (funnelMd && funnelMdCopy) {
   funnelMdCopy.onclick = () => void copy(funnelMd.textContent ?? '', ownerCaption(), 'Example Markdown copied.', funnelMdCopy);

@@ -74,13 +74,35 @@
       </section>
       <section class="panel report-detail" id="detail" aria-label="Report details"></section>
     </div>
+    <details class="panel settings automation" id="automation">
+      <summary>Automation <span class="muted">Auto-send every report to your AI agent</span></summary>
+      <div class="automation-grid">
+        <section class="automation-card" aria-labelledby="webhook-title">
+          <div class="automation-head"><h2 id="webhook-title">Webhook</h2><span class="pill" id="webhook-state"></span></div>
+          <p class="muted automation-note">Sends JSON + Markdown to your AI agent, OpenBot, Slack, or Zapier the instant a bug is reported.</p>
+          <form id="webhook">
+            <label class="field">Webhook URL <input type="url" name="url" maxlength="2048" placeholder="https://hooks.example.com/bugsnap" autocomplete="off" spellcheck="false"></label>
+            <p class="form-error" role="alert" hidden></p>
+            <div class="actions"><button>Save webhook</button><button class="secondary" id="clear-webhook" type="button">Remove</button></div>
+          </form>
+        </section>
+        <section class="automation-card" aria-labelledby="github-title">
+          <div class="automation-head"><h2 id="github-title">GitHub issues</h2><span class="pill" id="github-state"></span></div>
+          <p class="muted automation-note">Pairs with GitHub Copilot Agent, Factory Droid, or Claude Action to open a fix PR automatically.</p>
+          <form id="github">
+            <label class="field">Repository <input name="repo" maxlength="200" placeholder="owner/repo" autocomplete="off" spellcheck="false" required></label>
+            <label class="field">Fine-grained token <input type="password" name="token" maxlength="255" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></label>
+            <p class="muted field-hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a token</a> for this repo with <b>Issues: Read and write</b>. BugSnap keeps it server-side and never shows it again.</p>
+            <p class="form-error" role="alert" hidden></p>
+            <div class="actions"><button>Save</button><button class="secondary" id="disconnect-github" type="button">Disconnect</button></div>
+          </form>
+        </section>
+      </div>
+    </details>
     <details class="panel settings" id="settings">
-      <summary>Project settings <span class="muted">Embed · badge · webhooks · projects</span></summary>
+      <summary>Project settings <span class="muted">Embed · badge · projects</span></summary>
       <h2>Embed snippet</h2><div class="mode-row"><div class="mode-picker" role="group" aria-label="How the widget appears"></div><p class="muted mode-hint"></p></div><pre><code id="snippet"></code></pre><div class="actions"><button class="secondary" type="button" id="copy-snippet">Copy embed snippet</button><button class="secondary" type="button" id="copy-ai-prompt">Copy AI prompt</button></div>
       <label class="toggle"><input type="checkbox" id="show-badge"> Show the "Powered by BugSnap" badge in the widget</label>
-      <form id="webhook"><label>Webhook URL <input type="url" name="url" maxlength="2048" placeholder="https://…"></label>
-        <span class="muted" id="webhook-state"></span><button>Save webhook</button><button class="secondary" id="clear-webhook" type="button">Remove webhook</button>
-      </form>
       <form id="new-project"><label>New project name <input name="name" required maxlength="100"></label>
         <button>Create project</button>
       </form>

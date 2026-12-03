@@ -31,6 +31,10 @@ export interface Project {
   hideBadge: boolean;
   webhookUrl?: string;
   userId?: string;
+  /** owner/repo that receives an issue for every new report. */
+  githubRepo?: string;
+  /** Fine-grained token with Issues: Read & write. Stored server-side only; never sent to the browser. */
+  githubToken?: string;
 }
 export interface User {
   id: string;
@@ -46,11 +50,13 @@ export interface Me {
   projectLimit: number | null;
   reportsThisMonth: number;
   monthlyReportLimit: number | null;
-  /** False on Cloudflare Workers, where webhook delivery is unavailable. */
+  /** Webhook delivery works on Node and on Cloudflare Workers. */
   webhooksSupported: boolean;
-}export type ReportSummary = Pick<Report, 'id' | 'description' | 'category' | 'status' | 'createdAt'> & { hasScreenshot: boolean };
+}
+export type ReportSummary = Pick<Report, 'id' | 'description' | 'category' | 'status' | 'createdAt'> & { hasScreenshot: boolean };
 export type ReportPage = { items: ReportSummary[]; total: number; limit: number; offset: number };
-export interface ProjectView extends Omit<Project, 'webhookUrl' | 'userId'> {
+export interface ProjectView extends Omit<Project, 'webhookUrl' | 'userId' | 'githubToken'> {
   webhookConfigured: boolean;
+  githubConnected: boolean;
   snippet: string;
 }

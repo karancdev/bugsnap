@@ -6,7 +6,8 @@ import { maxBodyBytes, type Me, type Project, type ProjectView, type Report, typ
 import { accountEmail, hashPassword, newPassword, verifyPassword } from './accounts.js';
 import { ownerUserId, projectOwner, type Storage } from './storage.js';
 import { ApiError, object, projectKey, reportInput, reportStatus, string } from './validation.js';
-import { deliverWebhook, webhookTarget } from './webhook.js';
+import { deliverWebhook, webhookPayload, webhookTarget, webhookUrl } from './webhook.js';
+import { createGithubIssue, githubIssueFor, githubRepo, githubToken, type GithubIssue } from './github-issue.js';
 import { localDemoMode } from './demo.js';
 import { makeSession, matchesPassword, memorySessionRevocations, readSession, sessionSeconds, type SessionRevocations } from './session.js';
 
@@ -22,6 +23,10 @@ type Config = {
   resendFromEmail?: string;
   /** Overrides email delivery, mainly for tests. */
   sendResetEmail?: (email: ResetEmail) => Promise<void>;
+  /** Keeps work alive after the response; the Worker maps it to ctx.waitUntil. */
+  background?: (task: Promise<unknown>, req: IncomingMessage) => void;
+  /** Overrides GitHub issue creation, mainly for tests. */
+  dispatchGithubIssue?: (issue: GithubIssue) => Promise<void>;
 };
 const assets: Record<string, [string, string]> = {
   '/': ['index.html', 'text/html'], '/dashboard': ['dashboard.html', 'text/html'],
@@ -118,6 +123,7 @@ export function createBugSnapServer({
   store, assets: assetDir, publicOrigin, production = true, demoMode: demoRequested = false, adminKey, sessionSecret,
   monthlyReportCap = 100, maxProjects = 5, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
   revocations = memorySessionRevocations(), trustProxy = false, resendApiKey, resendFromEmail, sendResetEmail,
+  background = task => { void task; }, dispatchGithubIssue = issue => createGithubIssue(issue),
 }: Config) {
   const sendEmail = sendResetEmail ?? (resendApiKey
     ? (email: ResetEmail) => sendWithResend(resendApiKey, resendFromEmail || 'BugSnap <onboarding@resend.dev>', email) : undefined);
@@ -131,7 +137,9 @@ export function createBugSnapServer({
   const throttleLogin = rateLimiter(8);
   const throttleRegister = rateLimiter(8);
   const throttleIngest = rateLimiter(ipLimit);
-  let activeWebhooks = 0;
+  let activeDispatches = 0;
+  const checkedWebhook = async (value: unknown) =>
+    edge ? webhookUrl(value, production).url.href : (await webhookTarget(value, production)).url.href;
 
   const userById = async (id: string) => id === ownerUserId ? ownerAccount : await store.getUser(id);
   // Fair-use limits keep the free hosted service sustainable; the owner (self-host admin) is unlimited.
@@ -176,13 +184,14 @@ export function createBugSnapServer({
       const path = url.pathname;
       const method = req.method;
       const projectMatch = /^\/api\/projects\/([\w-]+)$/.exec(path);
+      const githubMatch = /^\/api\/projects\/([\w-]+)\/github$/.exec(path);
       const reportId = /^\/api\/reports\/([a-f0-9-]{36})$/.exec(path)?.[1];
       const configMatch = /^\/api\/widget\/([\w-]+)$/.exec(path);
       const authPaths = ['/api/auth/login', '/api/auth/logout', '/api/auth/register'];
       const allow = path === '/api/health' || path === '/api/me' || configMatch ? 'GET' :
         path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) || resetPaths.includes(path) ? 'POST' :
         path === '/api/projects' ? 'GET, POST' :
-        projectMatch ? 'PATCH, DELETE' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
+        projectMatch ? 'PATCH, DELETE' : githubMatch ? 'PATCH' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
         reportId ? 'GET, PATCH, DELETE' : Object.hasOwn(assets, path) ? 'GET, HEAD' : undefined;
       if (allow && !allow.split(', ').includes(method ?? '')) {
         res.setHeader('Allow', allow);
@@ -285,7 +294,7 @@ export function createBugSnapServer({
         startSession(ownerUserId);
         return json(res, 204);
       }
-      const ownerApi = path === '/api/me' || path === '/api/projects' || projectMatch || reportId || (path === '/api/reports' && method !== 'POST');
+      const ownerApi = path === '/api/me' || path === '/api/projects' || projectMatch || githubMatch || reportId || (path === '/api/reports' && method !== 'POST');
       let user: User | undefined;
       if (demoMode) user = ownerAccount;
       else if (ownerApi || path === '/dashboard') {
@@ -298,6 +307,8 @@ export function createBugSnapServer({
       const view = (project: Project): ProjectView => ({
         projectKey: project.projectKey, name: project.name, hideBadge: project.hideBadge,
         webhookConfigured: Boolean(project.webhookUrl),
+        ...(project.githubRepo && { githubRepo: project.githubRepo }),
+        githubConnected: Boolean(project.githubRepo && project.githubToken),
         snippet: `<script src="${configuredOrigin ?? origin}/widget.js" data-project-key="${project.projectKey}" defer></script>`,
       });
       const findProject = async (key: string) => {
@@ -330,7 +341,7 @@ export function createBugSnapServer({
           email: user.email, owner: user.id === ownerUserId,
           projectCount: (await store.listProjects(user.id)).length, projectLimit: unlimited ? null : maxProjects,
           reportsThisMonth: await store.monthlyUsage(user.id, currentMonth()), monthlyReportLimit: unlimited ? null : monthlyReportCap,
-          webhooksSupported: !edge,
+          webhooksSupported: true,
         };
         return json(res, 200, me);
       }
@@ -342,8 +353,7 @@ export function createBugSnapServer({
         const data = object(await body(req), ['name', 'hideBadge', 'webhookUrl']);
         if (data.hideBadge !== undefined && typeof data.hideBadge !== 'boolean') throw new ApiError(400, 'Invalid badge setting.');
         const project: Project = { projectKey: randomUUID(), name: string(data.name, 100, 'name').trim(), hideBadge: data.hideBadge === true, userId: user.id };
-        if (edge && data.webhookUrl !== undefined) throw new ApiError(501, 'Webhook delivery is not configured on this runtime.');
-        if (data.webhookUrl !== undefined) project.webhookUrl = (await webhookTarget(data.webhookUrl, production)).url.href;
+        if (data.webhookUrl !== undefined) project.webhookUrl = await checkedWebhook(data.webhookUrl);
         if (!await store.addProject(project, limited(user.id) ? maxProjects : undefined)) {
           throw new ApiError(403, `Each account can have up to ${maxProjects} projects. Delete one to add another, or self-host BugSnap for unlimited projects.`);
         }
@@ -358,9 +368,21 @@ export function createBugSnapServer({
           next.hideBadge = data.hideBadge;
         }
         if (data.webhookUrl === null) delete next.webhookUrl;
-        else if (data.webhookUrl !== undefined) {
-          if (edge) throw new ApiError(501, 'Webhook delivery is not configured on this runtime.');
-          next.webhookUrl = (await webhookTarget(data.webhookUrl, production)).url.href;
+        else if (data.webhookUrl !== undefined) next.webhookUrl = await checkedWebhook(data.webhookUrl);
+        await store.putProject(next);
+        return json(res, 200, view(next));
+      }
+      if (user && method === 'PATCH' && githubMatch) {
+        const current = await ownedProject(projectKey(githubMatch[1]));
+        const data = object(await body(req), ['repo', 'token']);
+        const next: Project = { ...current };
+        if (data.repo === null) {
+          delete next.githubRepo;
+          delete next.githubToken;
+        } else {
+          next.githubRepo = githubRepo(data.repo);
+          if (data.token !== undefined) next.githubToken = githubToken(data.token);
+          if (!next.githubToken) throw new ApiError(400, 'Add a fine-grained GitHub token with Issues: Read and write.');
         }
         await store.putProject(next);
         return json(res, 200, view(next));
@@ -381,11 +403,15 @@ export function createBugSnapServer({
           res.setHeader('Retry-After', Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
           throw new ApiError(429, 'This BugSnap account reached its monthly fair-use report limit.');
         }
-        if (!edge && project.webhookUrl && activeWebhooks < 4) {
-          activeWebhooks++;
-          void deliverWebhook(project.webhookUrl, report, production)
-            .catch(() => console.warn('BugSnap webhook delivery failed.'))
-            .finally(() => { activeWebhooks--; });
+        // Runs after the 201 so a slow webhook or GitHub never delays the reporter.
+        if ((project.webhookUrl || (project.githubRepo && project.githubToken)) && activeDispatches < 8) {
+          activeDispatches++;
+          const tasks: Promise<void>[] = [];
+          if (project.webhookUrl) tasks.push(deliverWebhook(project.webhookUrl, webhookPayload(project, report), production, edge)
+            .catch(() => console.warn('BugSnap webhook delivery failed.')));
+          if (project.githubRepo && project.githubToken) tasks.push(dispatchGithubIssue(githubIssueFor(project.githubRepo, project.githubToken, report))
+            .catch(() => console.warn('BugSnap could not open a GitHub issue.')));
+          background(Promise.all(tasks).finally(() => { activeDispatches--; }), req);
         }
         return json(res, 201, { id: report.id, status: report.status });
       }
@@ -431,8 +457,6 @@ export function createBugSnapServer({
         } else if (path === '/dashboard' && user) {
           let html = new TextDecoder().decode(data);
           if (demoMode) html = html.replace('id="logout"', 'id="logout" hidden');
-          // Webhook delivery is Node-only, so the Worker never shows a form that would always fail.
-          if (edge) html = html.replace('<form id="webhook">', '<form id="webhook" hidden>').replace('Embed · badge · webhooks · projects', 'Embed · badge · projects');
           data = new TextEncoder().encode(html);
         }
         res.setHeader('Content-Type', `${type}; charset=utf-8`);

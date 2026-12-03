@@ -23,7 +23,7 @@ In every mode, clicking an element with `data-bugsnap-open` or calling `window.B
 ## Hosted or self-hosted
 
 - **Free hosted:** sign up and paste the snippet. Each account gets up to 5 projects and 100 reports a month (fair use). The "Powered by BugSnap" badge is optional.
-- **Self-host (MIT):** run it on Node 24 or Cloudflare Workers with D1. No limits beyond the ones you set. Slack and Discord webhook alerts work on Node.
+- **Self-host (MIT):** run it on Node 24 or Cloudflare Workers with D1. No limits beyond the ones you set. Webhooks (generic JSON + Markdown, Slack, Discord) and GitHub issues work on both.
 
 ## Quickstart: Node 24
 
@@ -62,8 +62,10 @@ Migrations, applied in order:
 - `0003_users_and_billing.sql`: accounts and `projects.user_id` (its old plan and Stripe columns are no longer used; the filename stays so existing databases do not re-run it)
 - `0004_account_usage.sql`: monthly per-account report counter
 - `0005_rate_limits.sql`: sign-in and sign-up rate-limit counters shared by all Worker isolates
+- `0006_password_resets.sql`: single-use password reset tokens
+- `0007_github_automation.sql`: `projects.github_repo` and `projects.github_token` for automatic GitHub issues
 
-Apply new migrations before deploying code that needs them. Webhook alerts are disabled on Workers until the runtime has a vetted DNS-pinned outbound transport, so the dashboard hides the webhook form there (`GET /api/me` returns `webhooksSupported: false`).
+Apply new migrations before deploying code that needs them. Webhooks and GitHub issues run on Workers too: they are sent after the 201 response through `ctx.waitUntil`, so a slow endpoint never delays the reporter.
 
 ## Configuration
 
@@ -92,6 +94,12 @@ Self-hosters can raise the caps as high as they like.
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/session` (owner key), `DELETE /api/session`.
 - `GET /api/me`: email, project count and limit, and reports this month and limit.
 - `GET|POST /api/projects`, `PATCH|DELETE /api/projects/:key`, plus report list, resolve, reopen, and delete routes used by the dashboard.
+- `PATCH /api/projects/:key/github` with `{ "repo": "owner/repo", "token": "github_pat_…" }` connects GitHub; `{ "repo": null }` disconnects and deletes the token. Leave `token` out to change only the repo.
+
+## Automation: send bugs to your AI agent
+
+- **Webhook:** every new report is POSTed as `{ "event": "report.created", "projectId", "projectName", "report", "markdown" }`. Slack and Discord URLs get a formatted message instead. Point it at your AI agent, OpenBot, or Zapier.
+- **GitHub issue:** with a fine-grained token that has **Issues: Read and write** on one repo, each report opens an issue titled `[BugSnap] <first line>` with the Markdown report and the labels `bugsnap` and the category (retried without labels if the repo refuses them). Pair it with GitHub Copilot coding agent, Factory Droid, or Claude Code Action to get a fix PR.
 
 Over the project limit, project creation returns 403. Over the monthly report limit, submission returns 429.
 
@@ -104,7 +112,8 @@ Over the project limit, project creation returns 403. Over the monthly report li
 - Sessions are signed, HTTP-only cookies that last eight hours. Signing out revokes the session. Workers keep revocations in D1; Node keeps them in memory until restart, so rotate `BUGSNAP_SESSION_SECRET` to end every session.
 - Each account sees only its own projects and reports. Another account's project or report answers 404.
 - Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, images, and anything inside `data-bugsnap-private`. Reporters can preview or remove the snapshot. Page URL query strings and fragments are dropped. Error messages and visible text can still contain private data.
-- Webhooks carry no report content or email. In production they require a public HTTPS address, pin DNS for each delivery, and do not follow redirects. Stored webhook URLs are never returned by the API.
+- Webhooks carry the full report, including the reporter's email and screenshot, so only point them at endpoints you trust. In production they require a public HTTPS hostname (no IP literals, ports, credentials, `localhost`, `.local`, or `.internal`), time out after 5 seconds, and never follow redirects. Node also pins DNS to public addresses for each delivery. Stored webhook URLs are never returned by the API.
+- GitHub tokens are stored server-side (the `github_token` column on D1) and are never returned by the API; the dashboard only shows `✓ Connected to owner/repo`. Use a fine-grained token limited to one repository and Issues access.
 - The widget needs the host page's content security policy to allow the script, requests to the API, inline styles, and JPEG data images.
 
 Please report security issues privately through GitHub security advisories rather than public issues.

@@ -141,15 +141,15 @@ describe('persistent auth rate limits', () => {
 });
 
 describe('Worker capabilities and headers', () => {
-  it('reports webhooks as unsupported on Workers and hides the webhook form', async () => {
+  it('reports webhooks as supported on Workers and shows the webhook form', async () => {
     const store = d1Storage(sqliteD1());
     const call = await start({ store, ...edge });
     const session = await call('/api/auth/register', { method: 'POST', headers: viaWorker('192.0.2.10'), data: { email: 'ada@example.test', password: 'correct horse battery' } });
     const cookie = cookieOf(session);
-    expect(JSON.parse((await call('/api/me', { headers: { Cookie: cookie } })).text)).toMatchObject({ webhooksSupported: false });
+    expect(JSON.parse((await call('/api/me', { headers: { Cookie: cookie } })).text)).toMatchObject({ webhooksSupported: true });
     const html = (await call('/dashboard', { headers: { Cookie: cookie } })).text;
-    expect(html).toContain('<form id="webhook" hidden>');
-    expect(html).not.toContain('Embed · badge · webhooks · projects');
+    expect(html).toContain('<form id="webhook">');
+    expect(html).not.toContain('<form id="webhook" hidden>');
   });
 
   it('reports webhooks as supported on Node and shows the webhook form', async () => {
@@ -158,7 +158,7 @@ describe('Worker capabilities and headers', () => {
     expect(JSON.parse((await call('/api/me', { headers: { Cookie: cookie } })).text)).toMatchObject({ webhooksSupported: true });
     const html = (await call('/dashboard', { headers: { Cookie: cookie } })).text;
     expect(html).toContain('<form id="webhook">');
-    expect(html).toContain('Embed · badge · webhooks · projects');
+    expect(html).toContain('id="automation"');
   });
 
   it('sends HSTS on Workers and HTTPS origins only', async () => {

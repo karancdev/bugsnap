@@ -107,9 +107,30 @@ Checkout stalls after applying coupon.
     <div class="section-head">
       <p class="eyebrow">how it works</p>
       <h2 id="how-title">from visitor bug to AI fix in 30 seconds.</h2>
-      <p class="section-intro">Watch your AI install it, a visitor report a frozen checkout, and your AI fix it from the Markdown report. No floating button cluttering the page: the popup shows up only when something breaks, and hides itself after the report is sent.</p>
+      <p class="section-intro">Set it up once. Then a visitor reports a frozen checkout, BugSnap sends it straight to GitHub or your webhook, and your AI agent opens the fix PR. No floating button cluttering the page: the popup shows up only when something breaks, and hides itself after the report is sent.</p>
     </div>
 
+    <div class="setup" role="group" aria-labelledby="setup-title">
+      <p class="setup-title" id="setup-title"><b>Set up once</b><span>about 30 seconds</span></p>
+      <ol class="setup-strip">
+        <li class="setup-step">
+          <span class="setup-num" aria-hidden="true">1</span>
+          <div class="setup-text"><b>Sign up free</b><small>No card. 5 projects and 100 reports a month.</small></div>
+          <a class="button compact secondary setup-act" href="/signup">Sign up free</a>
+        </li>
+        <li class="setup-step">
+          <span class="setup-num" aria-hidden="true">2</span>
+          <div class="setup-text"><b>Give your AI the 1-line prompt</b><small>It adds the script tag before &lt;/body&gt; for you.</small></div>
+          <button class="compact setup-act" type="button" id="funnel-copy">Copy AI prompt</button>
+        </li>
+        <li class="setup-step is-optional">
+          <span class="setup-num" aria-hidden="true">3</span>
+          <div class="setup-text"><b>Optional: connect GitHub or a webhook</b><small>Every new bug auto-sends to your AI agent.</small></div>
+          <span class="setup-tags setup-act"><span>GitHub issues</span><span>Webhook</span></span>
+        </li>
+      </ol>
+      <p class="feedback setup-status" id="setup-status" role="status"></p>
+    </div>
     <div class="funnel duo" id="funnel">
       <section class="stage panel-visitor player" aria-roledescription="carousel" aria-label="Visitor side: your website, 2 steps">
         <div class="stage-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="stage-url">shop.example/checkout</span><span class="role-pill side-visitor">Visitor side · Your website</span></div>
@@ -163,32 +184,16 @@ Checkout stalls after applying coupon.
         </div>
       </section>
 
-      <section class="stage panel-owner player" aria-roledescription="carousel" aria-label="Your side: BugSnap and your AI, 3 steps">
-        <div class="stage-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="stage-url" data-url>AI agent · chat</span><span class="role-pill side-owner">Your side · BugSnap + AI</span></div>
+      <section class="stage panel-owner player" aria-roledescription="carousel" aria-label="Your side: BugSnap and your AI, 2 steps">
+        <div class="stage-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="stage-url" data-url>bugsnap · inbox</span><span class="role-pill side-owner">Your side · BugSnap + AI</span></div>
         <div class="player-progress" aria-hidden="true"><i></i></div>
         <div class="stage-body">
-          <div class="frame f1 is-active" data-dur="5" data-url="AI agent · chat" role="group" aria-roledescription="slide" aria-label="Step 1 of 3">
-            <div class="chat">
-              <div class="chat-head"><span class="chat-avatar" aria-hidden="true">AI</span><b>AI coding agent</b><small>Cursor · Claude · Droid · Lovable</small></div>
-              <div class="msg msg-user">
-                <small>You</small>
-                <p id="funnel-prompt">Add BugSnap to my website before &lt;/body&gt; so it pops up only when a bug happens:</p>
-                <code class="chat-code" id="funnel-snippet"><span class="t-tag">&lt;script</span> <span class="t-attr">src</span>=<span class="t-str">"__BUGSNAP_ORIGIN__/widget.js"</span> <span class="t-attr">data-project-key</span>=<span class="t-str">"YOUR_PROJECT_KEY"</span> <span class="t-attr">data-trigger</span>=<span class="t-str">"on-error"</span> <span class="t-attr">defer</span><span class="t-tag">&gt;&lt;/script&gt;</span></code>
-              </div>
-              <div class="msg msg-ai"><small>Agent</small><span class="ok-badge">✓ Added to index.html — live in 10 seconds</span></div>
-            </div>
-            <div class="f1-row">
-              <div class="f1-modes" aria-label="Trigger choices"><small>data-trigger</small><span class="is-on">Popup on error</span><span>Page button</span><span>Floating</span></div>
-              <button class="compact" type="button" id="funnel-copy">Copy AI prompt</button>
-            </div>
-            <span class="demo-cursor" aria-hidden="true" data-t1="#funnel-copy" data-t2=".ok-badge"><span class="click-ring"></span><svg viewBox="0 0 16 21"><path d="M1 1v16l4.4-4.1 3.1 6.8 2.9-1.3-3-6.6h6z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-          </div>
-
-          <div class="frame f4" data-dur="4.2" data-url="bugsnap · inbox" role="group" aria-roledescription="slide" aria-label="Step 2 of 3">
+          <div class="frame f4 is-active" data-dur="5" data-url="bugsnap · inbox" role="group" aria-roledescription="slide" aria-label="Step 1 of 2">
             <div class="inbox-list">
               <div class="inbox-row is-new"><span class="pill tone-bug">BUG</span><b>Checkout button froze on mobile</b><small>just now · 390×844 · 3 errors</small><span class="new-dot">new</span></div>
               <div class="inbox-row is-faded"><span class="pill">UI</span><b>Header overlaps pricing on Safari</b><small>2h ago · 1280×720</small></div>
             </div>
+            <div class="auto-sent"><span class="auto-pill"><span aria-hidden="true">⚡</span> Auto-sent to GitHub / Webhook</span><small>issue #41 opened · webhook 200 OK</small></div>
             <div class="inbox-md">
               <div class="inbox-md-head"><span>report.md</span><button type="button" class="compact md-copy" id="funnel-md-copy">Copy as Markdown</button></div>
               <pre id="funnel-md">## BugSnap report (bug)
@@ -196,34 +201,31 @@ Checkout button froze on mobile.
 
 - Page: https://shop.example/checkout
 - Viewport: 390 × 844
-
-### Recent console errors
 - TypeError: Cannot read properties of undefined (reading 'total')</pre>
-              <div class="ai-targets">paste into <span>Cursor</span><span>Claude</span><span>Droid</span><span>Lovable</span></div>
+              <div class="ai-targets">or paste into <span>Cursor</span><span>Claude</span><span>Droid</span><span>Lovable</span></div>
             </div>
             <span class="demo-cursor" aria-hidden="true" data-t1=".inbox-row.is-new" data-t2="#funnel-md-copy"><span class="click-ring"></span><svg viewBox="0 0 16 21"><path d="M1 1v16l4.4-4.1 3.1 6.8 2.9-1.3-3-6.6h6z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
           </div>
 
-          <div class="frame f5" data-dur="6" data-url="AI agent · chat" role="group" aria-roledescription="slide" aria-label="Step 3 of 3">
+          <div class="frame f5" data-dur="6" data-url="github · issue #41" role="group" aria-roledescription="slide" aria-label="Step 2 of 2">
             <div class="chat">
-              <div class="chat-head"><span class="chat-avatar" aria-hidden="true">AI</span><b>AI coding agent</b><small>Cursor · Claude · Droid · Lovable</small></div>
+              <div class="chat-head"><span class="chat-avatar" aria-hidden="true">AI</span><b>AI coding agent</b><small>Copilot · Droid · Claude · Cursor</small></div>
               <div class="msg msg-user">
-                <small>You · pasted report.md</small>
-                <pre class="chat-md">## BugSnap report (bug)
-Checkout button froze on mobile.
+                <small>GitHub issue #41 · from BugSnap</small>
+                <pre class="chat-md">[BugSnap] Checkout button froze on mobile
 - Page: https://shop.example/checkout
 - Viewport: 390 × 844
 - TypeError: Cannot read properties of undefined (reading 'total')</pre>
               </div>
               <div class="msg msg-ai">
                 <small>Agent</small>
-                <p class="f5-read">Found it: <code>TypeError: Cannot read properties of undefined (reading 'total')</code> at <code>checkout.ts:42</code>. Carts without a coupon have no discount.</p>
+                <p class="f5-read">Reading <code>checkout.ts:42</code>. Carts without a coupon have no discount, so <code>total</code> is undefined.</p>
                 <div class="diff" aria-label="Code change in checkout.ts">
                   <div class="diff-file">checkout.ts</div>
                   <div class="del"><span class="ln">42</span><code>- const off = cart.discount.total;</code></div>
                   <div class="add"><span class="ln">42</span><code>+ const off = cart.discount?.total ?? 0;</code></div>
                 </div>
-                <span class="ok-badge">✓ Fixed &amp; deployed</span>
+                <span class="ok-badge">✓ Fix PR #42 ready to merge</span>
               </div>
             </div>
             <span class="demo-cursor" aria-hidden="true" data-t1=".chat-md" data-t2=".ok-badge"><span class="click-ring"></span><svg viewBox="0 0 16 21"><path d="M1 1v16l4.4-4.1 3.1 6.8 2.9-1.3-3-6.6h6z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
@@ -231,12 +233,11 @@ Checkout button froze on mobile.
         </div>
         <div class="player-foot">
           <div class="player-caps" aria-live="off">
-            <p class="frame-caption is-on"><b>Ask your AI to install it.</b> One prompt, one script tag. Visitors see nothing until something breaks.</p>
-            <p class="frame-caption"><b>It lands in your inbox.</b> One click copies clean Markdown with the error, URL and screen size.</p>
-            <p class="frame-caption"><b>Paste to your AI. Bug solved.</b> Your agent already has the exact error, URL and screen size.</p>
+            <p class="frame-caption is-on"><b>It lands in your inbox, and your AI's.</b> Each report auto-sends to GitHub or your webhook. Or copy it as Markdown.</p>
+            <p class="frame-caption"><b>Your AI opens the fix PR.</b> It reads the error, finds checkout.ts:42 and hands you a PR to merge.</p>
           </div>
           <div class="player-controls">
-            <span class="player-count" aria-hidden="true">1 / 3</span>
+            <span class="player-count" aria-hidden="true">1 / 2</span>
             <button type="button" class="secondary" data-act="prev" aria-label="Previous step on your side"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H2zM3 5h1v1H3zM4 6h1v1H4zM5 7h1v1H5z"/></svg></button>
             <button type="button" data-act="play" aria-pressed="true" aria-label="Your side auto-play on. Pause"><svg class="i-pause" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h2v6H1zM5 1h2v6H5z"/></svg><svg class="i-play" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v6H2zM3 2h1v4H3zM4 3h1v2H4zM5 3h1v2H5z"/></svg><span class="play-label">Auto-play</span></button>
             <button type="button" class="secondary" data-act="next" aria-label="Next step on your side"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM3 1h1v1H3zM4 2h1v1H4zM5 3h1v2H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2z"/></svg></button>
@@ -335,6 +336,7 @@ Console errors: POST /api/discount 500</code></pre>
           <li>100 reports per month (fair use)</li>
           <li>Optional "Powered by BugSnap" badge</li>
           <li>Inbox &amp; 1-click Copy as Markdown</li>
+          <li>Auto-send to GitHub issues &amp; webhooks</li>
         </ul>
         <a class="button" href="/signup">start free</a>
       </article>
@@ -344,7 +346,7 @@ Console errors: POST /api/discount 500</code></pre>
         <ul>
           <li>Clone &amp; deploy on Node 24 or Cloudflare Workers + D1 in 2 minutes</li>
           <li>Unlimited projects and reports</li>
-          <li>Slack, Discord, and webhook alerts on Node</li>
+          <li>Webhooks &amp; GitHub issues on Node or Workers</li>
           <li>Full source code, MIT licensed</li>
         </ul>
         <a class="button secondary" href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">View on GitHub</a>

@@ -36,10 +36,12 @@ const decode = ({ data, status, screenshot }: Row): Report => {
   const report = JSON.parse(data) as Report;
   return { ...report, status, context: { ...report.context, ...(screenshot ? { screenshot } : {}) } };
 };
-type ProjectRow = { data: string; user_id: string | null };
-const decodeProject = ({ data, user_id }: ProjectRow): Project => {
-  const { userId: _ignored, ...project } = JSON.parse(data) as Project;
-  return { ...project, ...(user_id ? { userId: user_id } : {}) };
+type ProjectRow = { data: string; user_id: string | null; github_repo: string | null; github_token: string | null };
+const projectColumns = 'data, user_id, github_repo, github_token';
+const decodeProject = ({ data, user_id, github_repo, github_token }: ProjectRow): Project => {
+  const { userId: _user, githubRepo: _repo, githubToken: _token, ...project } = JSON.parse(data) as Project;
+  return { ...project, ...(user_id ? { userId: user_id } : {}), ...(github_repo ? { githubRepo: github_repo } : {}),
+    ...(github_token ? { githubToken: github_token } : {}) };
 };
 type UserRow = { id: string; email: string; password_hash: string; created_at: string };
 const decodeUser = (row: UserRow): User => ({ id: row.id, email: row.email, passwordHash: row.password_hash, createdAt: row.created_at });
@@ -54,21 +56,23 @@ export function d1Storage(db: D1): Storage {
     const row = await query(`SELECT ${userColumns} FROM users WHERE ${sql} = ?`, value).first<UserRow>();
     return row ? decodeUser(row) : undefined;
   };
-  const projectData = ({ userId: _ignored, ...project }: Project) => JSON.stringify(project);
+  // GitHub settings live in their own columns (migration 0007), so the token never sits in the JSON blob.
+  const projectData = ({ userId: _user, githubRepo: _repo, githubToken: _token, ...project }: Project) => JSON.stringify(project);
   return {
     async listProjects(userId) {
       const rows = userId === undefined
-        ? await query('SELECT data, user_id FROM projects ORDER BY key').all<ProjectRow>()
-        : await query(`SELECT data, user_id FROM projects WHERE ${owner} = ? ORDER BY key`, userId).all<ProjectRow>();
+        ? await query(`SELECT ${projectColumns} FROM projects ORDER BY key`).all<ProjectRow>()
+        : await query(`SELECT ${projectColumns} FROM projects WHERE ${owner} = ? ORDER BY key`, userId).all<ProjectRow>();
       return rows.results.map(decodeProject);
     },
     async getProject(key) {
-      const row = await query('SELECT data, user_id FROM projects WHERE key = ?', key).first<ProjectRow>();
+      const row = await query(`SELECT ${projectColumns} FROM projects WHERE key = ?`, key).first<ProjectRow>();
       return row ? decodeProject(row) : undefined;
     },
     async putProject(project) {
-      await query('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET data = excluded.data',
-        project.projectKey, projectData(project), project.userId ?? null).run();
+      await query(`INSERT INTO projects (key, data, user_id, github_repo, github_token) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(key) DO UPDATE SET data = excluded.data, github_repo = excluded.github_repo, github_token = excluded.github_token`,
+        project.projectKey, projectData(project), project.userId ?? null, project.githubRepo ?? null, project.githubToken ?? null).run();
     },
     async addProject(project, limit) {
       const result = await query(

@@ -11,6 +11,7 @@ const detail = get('detail');
 const status = get('status');
 const snippet = get('snippet');
 const webhook = get<HTMLFormElement>('webhook');
+const github = get<HTMLFormElement>('github');
 const addProject = get<HTMLFormElement>('new-project');
 const showBadge = get<HTMLInputElement>('show-badge');
 const notice = get('notice');
@@ -48,10 +49,21 @@ async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> 
 }
 
 function act(action: () => Promise<void>) {
+  if (status.classList.contains('is-error')) status.textContent = '';
   status.classList.remove('is-error');
   void action().catch(error => {
     status.textContent = error instanceof Error ? error.message : 'Something went wrong.';
     status.classList.add('is-error');
+  });
+}
+
+/** Like act, but shows the error next to the form that caused it. */
+function formAct(form: HTMLFormElement, action: () => Promise<void>) {
+  const error = form.querySelector<HTMLElement>('.form-error')!;
+  error.hidden = true;
+  void action().catch(reason => {
+    error.textContent = reason instanceof Error ? reason.message : 'Something went wrong.';
+    error.hidden = false;
   });
 }
 
@@ -205,9 +217,21 @@ function showSettings() {
   const current = projects.find(entry => entry.projectKey === project.value);
   get<HTMLButtonElement>('delete-project').disabled = !current;
   renderSnippets();
-  for (const id of ['copy-snippet', 'copy-ai-prompt', 'clear-webhook']) get<HTMLButtonElement>(id).disabled = !current;
-  webhook.querySelector<HTMLButtonElement>('button:not([type])')!.disabled = !current;
-  get('webhook-state').textContent = !current ? '' : current.webhookConfigured ? 'Webhook configured.' : 'No webhook configured.';
+  for (const id of ['copy-snippet', 'copy-ai-prompt']) get<HTMLButtonElement>(id).disabled = !current;
+  get<HTMLButtonElement>('clear-webhook').disabled = !current?.webhookConfigured;
+  get<HTMLButtonElement>('disconnect-github').disabled = !current?.githubConnected;
+  for (const form of [webhook, github]) form.querySelector<HTMLButtonElement>('button:not([type])')!.disabled = !current;
+  const state = (id: string, on: boolean, text: string) => {
+    const pill = get(id);
+    pill.textContent = current ? text : '';
+    pill.className = on ? 'pill tone-open' : 'pill';
+  };
+  state('webhook-state', Boolean(current?.webhookConfigured), current?.webhookConfigured ? '✓ Active' : 'Not set');
+  state('github-state', Boolean(current?.githubConnected), current?.githubConnected ? `✓ Connected to ${current.githubRepo}` : 'Not connected');
+  github.reset();
+  for (const error of document.querySelectorAll<HTMLElement>('#automation .form-error')) error.hidden = true;
+  github.querySelector<HTMLInputElement>('[name=repo]')!.value = current?.githubRepo ?? '';
+  github.querySelector<HTMLInputElement>('[name=token]')!.placeholder = current?.githubConnected ? 'Saved · leave blank to keep it' : 'github_pat_…';
   showBadge.disabled = !current;
   showBadge.checked = !current?.hideBadge;
   webhook.reset();
@@ -215,7 +239,7 @@ function showSettings() {
 
 function showInbox(visible: boolean) {
   quickstart.hidden = visible;
-  get('workspace').hidden = get('settings').hidden = !visible;
+  get('workspace').hidden = get('settings').hidden = get('automation').hidden = !visible;
   for (const control of document.querySelectorAll<HTMLElement>('.inbox-control')) control.hidden = !visible;
 }
 
@@ -267,7 +291,6 @@ async function loadAccount() {
   projectsPill.className = me.projectLimit !== null && me.projectCount >= me.projectLimit ? 'pill tone-warn' : 'pill';
   reportsPill.className = me.monthlyReportLimit !== null && me.reportsThisMonth >= me.monthlyReportLimit ? 'pill tone-warn' : 'pill';
   reportsPill.title = me.monthlyReportLimit === null ? '' : 'Fair-use limit on the free hosted service. Self-host for unlimited reports.';
-  webhook.hidden = !me.webhooksSupported;
   get('account-bar').hidden = false;
 }
 
@@ -275,6 +298,15 @@ async function saveProject(change: { webhookUrl?: string | null; hideBadge?: boo
   const key = project.value;
   if (!key) return;
   const updated = await api<ProjectView>(`/api/projects/${encodeURIComponent(key)}`, 'PATCH', change);
+  projects = projects.map(entry => entry.projectKey === key ? updated : entry);
+  if (project.value === key) showSettings();
+  notify(message);
+}
+
+async function saveGithub(change: { repo: string | null; token?: string }, message: string) {
+  const key = project.value;
+  if (!key) return;
+  const updated = await api<ProjectView>(`/api/projects/${encodeURIComponent(key)}/github`, 'PATCH', change);
   projects = projects.map(entry => entry.projectKey === key ? updated : entry);
   if (project.value === key) showSettings();
   notify(message);
@@ -294,7 +326,15 @@ get('logout').onclick = () => act(async () => { await api('/api/auth/logout', 'P
 get('refresh').onclick = () => act(async () => { await refresh(); await loadAccount(); });
 get('copy-snippet').onclick = () => act(() => copy(snippet.textContent ?? '', 'Embed snippet copied.'));
 get('copy-ai-prompt').onclick = () => act(() => copy(aiPrompt(snippet.textContent ?? '', triggerChoice), 'AI prompt copied. Paste it into your AI coding agent.'));
-get('clear-webhook').onclick = () => act(() => saveProject({ webhookUrl: null }, 'Webhook removed.'));
+get('clear-webhook').onclick = () => formAct(webhook, () => saveProject({ webhookUrl: null }, 'Webhook removed.'));
+get('disconnect-github').onclick = () => formAct(github, () => saveGithub({ repo: null }, 'GitHub disconnected. New reports no longer open issues.'));
+github.onsubmit = event => {
+  event.preventDefault();
+  const values = new FormData(github);
+  const repo = String(values.get('repo') ?? '').trim();
+  const token = String(values.get('token') ?? '').trim();
+  formAct(github, () => saveGithub({ repo, ...(token && { token }) }, `Connected to ${repo}. Each new report opens a GitHub issue.`));
+};
 showBadge.onchange = () => act(async () => {
   try { await saveProject({ hideBadge: !showBadge.checked }, showBadge.checked ? 'Badge shown in the widget.' : 'Badge hidden from the widget.'); }
   catch (error) { showSettings(); throw error; }
@@ -302,7 +342,7 @@ showBadge.onchange = () => act(async () => {
 webhook.onsubmit = event => {
   event.preventDefault();
   const value = String(new FormData(webhook).get('url') ?? '').trim();
-  if (value) act(() => saveProject({ webhookUrl: value }, 'Webhook saved.'));
+  if (value) formAct(webhook, () => saveProject({ webhookUrl: value }, 'Webhook saved.'));
 };
 addProject.onsubmit = event => {
   event.preventDefault();

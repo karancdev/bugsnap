@@ -18,9 +18,13 @@ interface Env {
   RESEND_FROM_EMAIL?: string;
 }
 
+interface ExecutionContext { waitUntil(task: Promise<unknown>): void }
+
 const handlers = new WeakMap<D1, Promise<ReturnType<typeof httpServerHandler>>>();
+// The Node-style server is shared across requests, so background work finds its request's ctx by an id the Worker sets.
+const contexts = new Map<string, ExecutionContext>();
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const origin = new URL(env.BUGSNAP_PUBLIC_ORIGIN).origin;
     if (new URL(request.url).origin !== origin || (request.headers.has('host') && request.headers.get('host') !== new URL(origin).host)) {
       return new Response('Invalid host.', { status: 400 });
@@ -39,6 +43,12 @@ export default {
           monthlyReportCap: Number(env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(env.BUGSNAP_MAX_PROJECTS ?? 5),
           ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
           resendApiKey: env.RESEND_API_KEY, resendFromEmail: env.RESEND_FROM_EMAIL,
+          background: (task, req) => {
+            const id = req.headers['x-bugsnap-request'];
+            const context = typeof id === 'string' ? contexts.get(id) : undefined;
+            if (context) context.waitUntil(task);
+            else void task;
+          },
           loadAsset: async file => {
             const response = await env.ASSETS.fetch(new Request(new URL(`/files/${file}`, origin)));
             if (!response.ok) throw new Error('Asset unavailable.');
@@ -51,6 +61,10 @@ export default {
     const headers = new Headers(request.headers);
     headers.set('host', new URL(origin).host);
     headers.set('x-bugsnap-client-ip', request.headers.get('CF-Connecting-IP') ?? 'unknown');
-    return (await handler).fetch(new Request(request, { headers }), env);
+    const id = crypto.randomUUID();
+    headers.set('x-bugsnap-request', id);
+    contexts.set(id, ctx);
+    try { return await (await handler).fetch(new Request(request, { headers }), env); }
+    finally { contexts.delete(id); }
   },
 };

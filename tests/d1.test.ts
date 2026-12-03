@@ -51,7 +51,7 @@ it('runs accounts, project limits, isolation, and project deletion on the D1 sch
 
 it('backfills account usage from existing project counters when migration 0004 runs', () => {
   const files = readdirSync('migrations').sort();
-  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users_and_billing.sql', '0004_account_usage.sql', '0005_rate_limits.sql', '0006_password_resets.sql']);
+  expect(files).toEqual(['0001_init.sql', '0002_revoked_sessions.sql', '0003_users_and_billing.sql', '0004_account_usage.sql', '0005_rate_limits.sql', '0006_password_resets.sql', '0007_github_automation.sql']);
   const db = new DatabaseSync(':memory:');
   for (const file of files.slice(0, 3)) db.exec(readFileSync(`migrations/${file}`, 'utf8'));
   db.prepare('INSERT INTO projects (key, data, user_id) VALUES (?, ?, ?)').run('p1', '{}', 'u1');
