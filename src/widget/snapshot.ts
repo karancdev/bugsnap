@@ -1,6 +1,23 @@
 import { maxScreenshotChars } from '../shared/model.js';
 
-export type MaskOptions = { selectors?: string[]; allInputs?: boolean };
+export type Area = { x: number; y: number; width: number; height: number };
+export type SnapshotOptions = { selectors?: string[]; allInputs?: boolean; area?: Area; highlight?: Element };
+export type ScreenshotMode = 'element' | 'viewport' | 'none';
+
+export const screenshotMode = (value: unknown): ScreenshotMode => value === 'viewport' || value === 'none' ? value : 'element';
+
+/** A padded box around a target, at least 360 × 220 where the viewport allows; undefined when the target is not visible. */
+export function cropArea(rect: { left: number; top: number; right: number; bottom: number }, width: number, height: number): Area | undefined {
+  if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= width || rect.top >= height || rect.right <= rect.left || rect.bottom <= rect.top) return;
+  const axis = (start: number, end: number, size: number, min: number) => {
+    const span = Math.min(size, Math.max(min, end - start + 192));
+    const from = Math.min(Math.max(0, (start + end - span) / 2), size - span);
+    return [Math.round(from), Math.round(span)] as const;
+  };
+  const [x, w] = axis(Math.max(0, rect.left), Math.min(width, rect.right), width, 360);
+  const [y, h] = axis(Math.max(0, rect.top), Math.min(height, rect.bottom), height, 220);
+  return { x, y, width: w, height: h };
+}
 
 const fields = /^(INPUT|TEXTAREA|SELECT)$/;
 const sensitiveField = /passw|cc-|card|cvc|cvv|csc|billing|iban|ssn|secret|token/i;
@@ -30,24 +47,27 @@ function validSelectors(selectors: string[]): string {
 }
 
 /** Approximate the visible page without reading form fields, fetching assets, or copying cross-origin content. */
-export function snapshot(width: number, height: number, { selectors = [], allInputs = false }: MaskOptions = {}): string | undefined {
+export function snapshot(width: number, height: number, { selectors = [], allInputs = false, area, highlight }: SnapshotOptions = {}): string | undefined {
   try {
-    const scale = Math.min(1, 1000 / width, 800 / height);
+    const { x, y, width: w, height: h } = area ?? { x: 0, y: 0, width, height };
+    // Crops are small, so they are drawn at up to 2x for legibility.
+    const scale = Math.min(area ? 2 : 1, 1000 / w, 800 / h);
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(scale, scale);
+    ctx.translate(-x, -y);
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(x, y, w, h);
 
     const custom = validSelectors(selectors);
     const excluded = 'script,style,noscript,iframe,input,textarea,select,canvas,video,svg,[contenteditable],[data-bugsnap-widget]';
     // Each entry carries whether a data-bugsnap-unmask ancestor opted its subtree out of the automatic rules.
     const stack: [Node, boolean][] = [[document.documentElement, false]];
     const range = document.createRange();
-    const inView = (rect: DOMRect) => rect.right > 0 && rect.bottom > 0 && rect.left < width && rect.top < height;
+    const inView = (rect: DOMRect) => rect.right > x && rect.bottom > y && rect.left < x + w && rect.top < y + h;
     for (let count = 0; stack.length && count < 2000; count++) {
       const [node, parentUnmasked] = stack.pop()!;
       if (node instanceof Element) {
@@ -93,6 +113,12 @@ export function snapshot(width: number, height: number, { selectors = [], allInp
           }
         }
       }
+    }
+    if (highlight) {
+      const rect = highlight.getBoundingClientRect();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(rect.left - 3, rect.top - 3, rect.width + 6, rect.height + 6);
     }
     const image = canvas.toDataURL('image/jpeg', 0.72);
     if (image.startsWith('data:image/jpeg;base64,') && image.length <= maxScreenshotChars) return image;

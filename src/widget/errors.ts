@@ -60,7 +60,7 @@ function clickable(event: PointerEvent): Element | null {
 }
 
 /** Short visible name of a control. Never reads input values. */
-function label(element: Element): string {
+export function label(element: Element): string {
   const tag = element.tagName.toLowerCase();
   const text = (element.getAttribute('aria-label') || element.getAttribute('title') ||
     (tag === 'input' || tag === 'select' ? '' : element.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -86,11 +86,17 @@ const where = (url: URL) => `${url.origin}${url.pathname}`;
 
 export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL) {
   const store = errorBuffer();
-  const record = (message: string, rage = false) => {
+  let focus: Element | undefined;
+  let pressed: { t: number; target: Element } | undefined;
+  // Errors without their own element are tied to a control pressed just before, so screenshots can crop around it.
+  const record = (message: string, rage = false, target?: Element) => {
     store.add(message);
+    focus = target ?? (pressed && Date.now() - pressed.t <= 3000 ? pressed.target : undefined) ?? focus;
     try { onError?.(rage); } catch { /* never let widget UI break the host's error path */ }
   };
-  const buffer = { read: store.read, add: (message: string) => record(message) };
+  const buffer = { read: store.read, add: (message: string) => record(message),
+    /** The element tied to the latest issue that has one, while it is still on the page. */
+    target: () => focus?.isConnected ? focus : undefined };
   const own = (url: URL) => !!endpoint && url.origin === endpoint.origin &&
     (url.pathname === endpoint.pathname || url.pathname.startsWith('/api/widget/'));
   let requests = 0;
@@ -122,13 +128,14 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
       if (!target) return;
       const now = Date.now();
       const click = { t: now, x: event.clientX, y: event.clientY, href: href(), target };
+      pressed = { t: now, target };
       clicks = clicks.filter(other => now - other.t <= 2500);
       const repeat = clicks.some(other => near(other, click) && other.target === target && other.href === click.href);
       clicks.push(click);
       if (!repeat || reported(click)) return;
       clicks = clicks.filter(other => !near(other, click));
       rage.add(click);
-      record(`Dead/rage click detected (2x on ${label(target)})`, true);
+      record(`Dead/rage click detected (2x on ${label(target)})`, true, target);
     } catch { /* detection must never break the host page */ }
   }, true);
 
@@ -160,7 +167,7 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
           const spot = { t: Date.now(), x: event.detail ? event.clientX : NaN, y: event.detail ? event.clientY : NaN, target };
           if (reported(spot)) return;
           quiet.add(spot);
-          record(`Unresponsive button: ${label(target)} (no UI, URL, or network response)`, true);
+          record(`Unresponsive button: ${label(target)} (no UI, URL, or network response)`, true, target);
         } catch { /* detection must never break the host page */ }
       }, 900);
     } catch { /* detection must never break the host page */ }
@@ -228,7 +235,7 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
 }
 
 /** Images, scripts, and stylesheets that fail to load fire a non-bubbling error event, visible only in capture. */
-function watchResources(record: (message: string) => void, endpoint?: URL) {
+function watchResources(record: (message: string, rage?: boolean, target?: Element) => void, endpoint?: URL) {
   const seen = new Set<string>();
   window.addEventListener('error', event => {
     try {
@@ -242,7 +249,7 @@ function watchResources(record: (message: string) => void, endpoint?: URL) {
       const url = new URL(source, href());
       if (!/^https?:$/.test(url.protocol) || url.origin === endpoint?.origin || seen.has(where(url))) return;
       seen.add(where(url));
-      record(`Broken resource: ${tag.toLowerCase()} failed to load (${where(url)})`);
+      record(`Broken resource: ${tag.toLowerCase()} failed to load (${where(url)})`, false, element);
     } catch { /* detection must never break the host page */ }
   }, true);
 }

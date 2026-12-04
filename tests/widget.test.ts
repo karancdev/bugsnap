@@ -161,6 +161,29 @@ describe('dead-click and network failure detection', () => {
     for (let i = 0; i < 2; i++) click(50, 50, input);
     expect(buffer.read()).toEqual(['Dead/rage click detected (2x on input "Apply coupon")']);
   });
+  it('remembers the element behind the latest issue for cropped screenshots', () => {
+    const { buffer, click } = setup();
+    expect(buffer.target()).toBeUndefined();
+    const pay = Object.assign(element({ tagName: 'BUTTON', textContent: 'Pay' }), { isConnected: true });
+    click(100, 100, pay);
+    click(100, 100, pay);
+    expect(buffer.target()).toBe(pay);
+    pay.isConnected = false;
+    expect(buffer.target()).toBeUndefined();
+  });
+
+  it('ties a console error to a control pressed within 3 s, and keeps the earlier target otherwise', () => {
+    const { buffer, click } = setup();
+    const save = Object.assign(element({ tagName: 'BUTTON', textContent: 'Save' }), { isConnected: true });
+    click(100, 100, save);
+    console.error('save failed');
+    expect(buffer.target()).toBe(save);
+    const other = Object.assign(element({ tagName: 'BUTTON', textContent: 'Other' }), { isConnected: true });
+    click(400, 400, other, 3000);
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3001);
+    console.error('later, unrelated');
+    expect(buffer.target()).toBe(save);
+  });
   it('reports 5xx responses and network failures without query strings, and keeps fetch semantics', async () => {
     const failure = new TypeError('Failed to fetch');
     const response = { status: 503 };
@@ -397,6 +420,7 @@ describe('broken resource and UI freeze detection', () => {
   class FakeElement {
     constructor(public tagName: string, public src = '', public href = '', private rel = '') {}
     currentSrc = '';
+    isConnected = true;
     getAttribute(name: string) { return name === 'rel' ? this.rel : null; }
   }
 
@@ -409,7 +433,9 @@ describe('broken resource and UI freeze detection', () => {
     const onError = vi.fn();
     const buffer = captureErrors(onError, new URL('https://bugsnap.example/api/reports'));
     const fail = (target: unknown) => capture!({ target });
-    fail(new FakeElement('IMG', 'https://cdn.example/hero.png?sig=SECRET'));
+    const hero = new FakeElement('IMG', 'https://cdn.example/hero.png?sig=SECRET');
+    fail(hero);
+    expect(buffer.target()).toBe(hero);
     fail(new FakeElement('IMG', 'https://cdn.example/hero.png?sig=OTHER'));
     fail(new FakeElement('SCRIPT', '/app.js'));
     fail(new FakeElement('LINK', '', 'https://shop.example/site.css?v=2', 'stylesheet'));

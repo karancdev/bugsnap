@@ -334,9 +334,9 @@ Console errors: POST /api/discount 500</code></pre>
       <div class="privacy-copy">
         <span class="pill tone-open">screenshot privacy</span>
         <h3 id="privacy-title">checkout data never leaves the page.</h3>
-        <p>Snapshots are redrawn from the DOM, not copied from pixels, and sensitive spots become solid blocks. Passwords, emails, phone and card fields, and hosted payment frames are masked automatically. Your live page is never touched.</p>
+        <p>Snapshots are redrawn from the DOM, not copied from pixels, and sensitive spots become solid blocks. Passwords, emails, phone and card fields, and hosted payment frames are masked automatically. The image is cropped to the broken element, and visitors preview it and can leave it out. Your live page is never touched.</p>
         <code class="privacy-code">&lt;div data-bugsnap-mask&gt;…&lt;/div&gt;
-&lt;script … data-mask=".order-summary" data-mask-all-inputs&gt;</code>
+&lt;script … data-mask=".order-summary" data-screenshot-mode="element"&gt;</code>
       </div>
       <div class="privacy-pair">
         <div class="checkout-demo" role="group" aria-label="Sample checkout with fictional details">

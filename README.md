@@ -22,14 +22,19 @@ In every mode, clicking an element with `data-bugsnap-open` or calling `window.B
 
 ### Screenshot privacy
 
-Snapshots are redrawn from the DOM, so input values, frames, images, and video are never copied. Sensitive areas are also drawn as solid gray "Hidden" blocks. The live page is never modified, so nothing flickers.
+Screenshots are redrawn from the DOM, so input values, frames, images, and video are never copied. Sensitive areas are also drawn as solid gray "Hidden" blocks. The live page is never modified, so nothing flickers.
 
 - Masked automatically: password, email, and phone inputs; fields whose `autocomplete`, `name`, `id`, or `placeholder` mentions `cc-`, card, CVC/CVV, billing, IBAN, SSN, secret, token, or password; Stripe, Braintree, PayPal, Adyen, Square, Klarna, and similar payment iframes; and Stripe Elements, Braintree hosted fields, and Adyen containers.
 - `data-bugsnap-mask` (or the older `data-bugsnap-private`) on any element masks it and everything inside it.
 - `data-bugsnap-unmask` on an element turns the automatic rules off for it and its children. Password fields, `data-bugsnap-mask`, and your own selectors still apply.
 - `data-mask=".order-summary, #address"` on the script tag masks extra CSS selectors. Invalid selectors are ignored.
 - `data-mask-all-inputs` on the script tag masks every visible form field.
-- The same options can be set in JavaScript, before or after the script loads: `window.BugSnapConfig = { mask: ['.order-summary'], maskAllInputs: true }`.
+- `data-screenshot-mode` chooses what the screenshot shows:
+  - `element` (default): a crop around the broken element, with about 96 px of padding and a red outline. The element is the target of the latest dead click, unresponsive button, or broken image or asset, or the control pressed up to 3 seconds before a JavaScript or network error. If there is no such element, or it is off-screen or gone, the full visible page is used, still masked.
+  - `viewport`: always the full visible page, masked.
+  - `none`: no screenshot is taken. Reports carry only the technical details.
+- Before sending, the visitor sees an **Include screenshot** checkbox with a thumbnail of the exact masked (and cropped) image. If they uncheck it, the report is sent with no screenshot.
+- The same options can be set in JavaScript, before or after the script loads: `window.BugSnapConfig = { mask: ['.order-summary'], maskAllInputs: true, screenshotMode: 'element' }`.
 
 ```html
 <form>
@@ -133,7 +138,7 @@ Over the project limit, project creation returns 403. Over the monthly report li
 - On Workers and HTTPS origins, responses include `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
 - Sessions are signed, HTTP-only cookies that last eight hours. Signing out revokes the session. Workers keep revocations in D1; Node keeps them in memory until restart, so rotate `BUGSNAP_SESSION_SECRET` to end every session.
 - Each account sees only its own projects and reports. Another account's project or report answers 404.
-- Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, and images, and draw password, email, phone, card, and payment fields, payment iframes, and anything marked `data-bugsnap-mask` or matched by `data-mask` as solid blocks (see [Screenshot privacy](#screenshot-privacy)). Reporters can preview or remove the snapshot. Page URL query strings and fragments are dropped, and error text is scrubbed of credentials, card numbers, and emails. Other visible text and unusual error formats can still contain private data, so mask anything sensitive.
+- Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, and images, and draw password, email, phone, card, and payment fields, payment iframes, and anything marked `data-bugsnap-mask` or matched by `data-mask` as solid blocks (see [Screenshot privacy](#screenshot-privacy)). By default the image is cropped to the broken element. Reporters see a preview and can uncheck "Include screenshot" to send without one, and `data-screenshot-mode="none"` turns screenshots off. Page URL query strings and fragments are dropped, and error text is scrubbed of credentials, card numbers, and emails. Other visible text and unusual error formats can still contain private data, so mask anything sensitive.
 - Webhooks carry the full report, including the reporter's email and screenshot, so only point them at endpoints you trust. In production they require a public HTTPS hostname (no IP literals, ports, credentials, `localhost`, `.local`, or `.internal`), time out after 5 seconds, and never follow redirects. Node also pins DNS to public addresses for each delivery. Stored webhook URLs are never returned by the API.
 - GitHub tokens are stored server-side (the `github_token` column on D1) and are never returned by the API; the dashboard only shows `✓ Connected to owner/repo`. Use a fine-grained token limited to one repository and Issues access.
 - The widget needs the host page's content security policy to allow the script, requests to the API, inline styles, and JPEG data images.

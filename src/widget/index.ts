@@ -1,6 +1,6 @@
 import { categories, type Context } from '../shared/model.js';
-import { captureErrors } from './errors.js';
-import { snapshot } from './snapshot.js';
+import { captureErrors, label } from './errors.js';
+import { cropArea, screenshotMode, snapshot } from './snapshot.js';
 import { noteError, triggerMode, triggerView } from './trigger.js';
 
 const script = document.currentScript;
@@ -38,6 +38,8 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         textarea{min-height:4.5rem;resize:vertical}
         pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:7rem;overflow:auto;font-size:.8rem}
         img{max-width:100%;max-height:10rem;display:block}
+        .shot{margin:.2rem 0 0;padding:.35rem;border:1px solid #e2e8f0;border-radius:.6rem;background:#f8fafc}.shot img{margin:auto;max-height:9rem}
+        .note{margin:.3rem 0 0;font-size:.75rem;color:#64748b}
         [hidden]{display:none}.actions{display:flex;gap:.5rem;margin-top:.5rem}.badge{font-size:.75rem;margin:.7rem 0 0;color:#64748b}
         .badge a{color:inherit;text-decoration:none;border-radius:4px}.badge a:hover{color:#0f172a;text-decoration:underline;text-underline-offset:2px}
         .badge a:focus-visible{outline:2px solid var(--bs-accent,#0f172a);outline-offset:2px}
@@ -58,8 +60,9 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         <label>Description <textarea name="description" required maxlength="4000"></textarea></label>
         <label>Category <select name="category"><option value="bug">Bug</option><option value="ui">UI</option><option value="idea">Idea</option></select></label>
         <label>Email (optional) <input name="email" type="email" maxlength="254"></label>
-        <details><summary>Captured context</summary><pre></pre><img alt="Approximate viewport snapshot" hidden></details>
-        <label><input type="checkbox" name="includeScreenshot" checked> Include viewport snapshot</label>
+        <label><input type="checkbox" name="includeScreenshot" checked> Include screenshot</label>
+        <div class="shot"><img alt="Screenshot preview with sensitive fields hidden"></div><p class="note"></p>
+        <details><summary>Captured context</summary><pre></pre></details>
         <div class="actions"><button class="primary" type="submit">Send report</button><button type="button">Close</button></div>
         <p role="status" aria-live="polite"></p></form>
         <p class="badge"><a href="https://getbugsnap.pages.dev?ref=widget" target="_blank" rel="noopener noreferrer">Powered by BugSnap</a></p>`;
@@ -73,6 +76,14 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
       const form = dialog.querySelector('form')!;
       const preview = dialog.querySelector('pre')!;
       const image = dialog.querySelector('img')!;
+      const shot = dialog.querySelector<HTMLDivElement>('.shot')!;
+      const note = dialog.querySelector<HTMLParagraphElement>('.note')!;
+      let caption = '';
+      const showShot = () => {
+        shot.hidden = !toggle.checked;
+        note.textContent = toggle.disabled ? 'No screenshot will be attached.'
+          : toggle.checked ? caption : 'Screenshot excluded. Only technical details will be sent.';
+      };
       const toggle = form.querySelector<HTMLInputElement>('input[type=checkbox]')!;
       const status = form.querySelector<HTMLParagraphElement>('[role=status]')!;
       const send = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
@@ -82,20 +93,26 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         const width = Math.max(1, innerWidth), height = Math.max(1, innerHeight);
         const url = new URL(location.href);
         url.search = ''; url.hash = ''; url.username = ''; url.password = '';
-        const extra = (window as { BugSnapConfig?: { mask?: unknown; maskAllInputs?: unknown } }).BugSnapConfig;
-        const screenshot = snapshot(width, height, {
+        const extra = (window as { BugSnapConfig?: { mask?: unknown; maskAllInputs?: unknown; screenshotMode?: unknown } }).BugSnapConfig;
+        const mode = screenshotMode(extra?.screenshotMode ?? config.screenshotMode);
+        const target = mode === 'element' ? errors.target() : undefined;
+        const area = target && cropArea(target.getBoundingClientRect(), width, height);
+        const screenshot = mode === 'none' ? undefined : snapshot(width, height, {
           selectors: [config.mask ?? '', ...(Array.isArray(extra?.mask) ? extra.mask.filter(item => typeof item === 'string') : [])],
           allInputs: extra?.maskAllInputs === true || (config.maskAllInputs !== undefined && config.maskAllInputs !== 'false'),
+          ...(area && { area, highlight: target }),
         });
+        caption = `${area ? `Cropped around ${label(target!)}` : 'Visible page'}. Sensitive fields are hidden.`;
         context = { url: url.href, viewport: { width, height }, userAgent: navigator.userAgent.slice(0, 512),
           capturedAt: new Date().toISOString(), errors: errors.read(), ...(screenshot && { screenshot }) };
         form.reset();
         toggle.disabled = !screenshot;
-        image.hidden = !screenshot;
+        toggle.checked = !!screenshot;
         if (screenshot) image.src = screenshot;
         else image.removeAttribute('src');
+        showShot();
         preview.textContent = [context.url, `${width} × ${height}`, context.userAgent, context.capturedAt,
-          screenshot ? 'Approximate viewport snapshot available.' : 'Snapshot unavailable.',
+          screenshot ? `Screenshot: ${area ? 'cropped to the broken element' : 'visible page'}, sensitive fields hidden.` : 'No screenshot.',
           ...context.errors].join('\n');
         status.textContent = '';
         dialog.showModal();
@@ -106,6 +123,7 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         popup.hidden = view !== 'popup';
       };
       render();
+      toggle.addEventListener('change', showShot);
       trigger.addEventListener('click', open);
       popup.querySelector('.primary')!.addEventListener('click', open);
       popup.querySelector('.x')!.addEventListener('click', () => { state.dismissed = true; render(); });

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { scrub } from '../src/widget/errors.js';
-import { isMasked, snapshot } from '../src/widget/snapshot.js';
+import { cropArea, isMasked, screenshotMode, snapshot } from '../src/widget/snapshot.js';
 
 type Rect = { left: number; top: number; width: number; height: number };
 class FakeNode {}
@@ -39,7 +39,10 @@ const at = (top: number, left = 10, width = 200, height = 30): Rect => ({ left, 
 
 function render(root: FakeElement, options?: Parameters<typeof snapshot>[2]) {
   const calls: { op: string; style: string; args: unknown[] }[] = [];
-  const ctx = { fillStyle: '', font: '', textBaseline: '', scale() {},
+  const ops: { op: string; args: unknown[] }[] = [];
+  const ctx = { fillStyle: '', font: '', textBaseline: '', strokeStyle: '', lineWidth: 0, scale() {},
+    translate(...args: unknown[]) { ops.push({ op: 'translate', args }); },
+    strokeRect(...args: unknown[]) { ops.push({ op: 'strokeRect', args }); },
     fillRect(...args: unknown[]) { calls.push({ op: 'rect', style: ctx.fillStyle, args }); },
     fillText(...args: unknown[]) { calls.push({ op: 'text', style: ctx.fillStyle, args }); } };
   let current: FakeText | undefined;
@@ -57,7 +60,7 @@ function render(root: FakeElement, options?: Parameters<typeof snapshot>[2]) {
   const image = snapshot(1000, 800, options);
   const texts = calls.filter(call => call.op === 'text' && call.style !== '#475569').map(call => call.args[0]);
   const blocks = calls.filter(call => call.op === 'rect' && call.style === '#cbd5e1').map(call => (call.args as number[])[1]);
-  return { image, texts, blocks };
+  return { image, texts, blocks, ops };
 }
 
 function checkoutPage() {
@@ -122,6 +125,8 @@ describe('screenshot privacy masking', () => {
     const fresh = render(checkoutPage(), { selectors: ['.order-summary'], allInputs: true });
     expect(frozen.image).toBe('data:image/jpeg;base64,AAAA');
     expect(frozen).toEqual(fresh);
+    const cropped = render(page, { area: { x: 0, y: 0, width: 400, height: 300 }, highlight: page.childNodes[0] as unknown as Element });
+    expect(cropped.image).toBe('data:image/jpeg;base64,AAAA');
     expect(JSON.stringify(page, (key, value) => key === 'parentElement' ? undefined : value)).toBe(before);
   });
 
@@ -140,6 +145,44 @@ describe('screenshot privacy masking', () => {
   });
 });
 
+describe('element-focused screenshots', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('parses screenshot modes, defaulting to element', () => {
+    expect(screenshotMode(undefined)).toBe('element');
+    expect(screenshotMode('zoom')).toBe('element');
+    expect(screenshotMode('viewport')).toBe('viewport');
+    expect(screenshotMode('none')).toBe('none');
+  });
+
+  it('pads a target into a crop box clamped to the viewport, or none when off-screen', () => {
+    const box = (left: number, top: number, width: number, height: number) => ({ left, top, right: left + width, bottom: top + height });
+    expect(cropArea(box(500, 400, 100, 40), 1280, 800)).toEqual({ x: 370, y: 304, width: 360, height: 232 });
+    expect(cropArea(box(10, 5, 600, 300), 1280, 800)).toEqual({ x: 0, y: 0, width: 792, height: 492 });
+    expect(cropArea(box(1200, 760, 60, 30), 1280, 800)).toEqual({ x: 920, y: 578, width: 360, height: 222 });
+    expect(cropArea(box(0, 0, 3000, 2000), 1280, 800)).toEqual({ x: 0, y: 0, width: 1280, height: 800 });
+    expect(cropArea(box(100, 900, 50, 20), 1280, 800)).toBeUndefined();
+    expect(cropArea(box(100, 100, 0, 0), 1280, 800)).toBeUndefined();
+    expect(cropArea(box(600, 300, 20, 10), 1280, 800)).toEqual({ x: 430, y: 195, width: 360, height: 220 });
+  });
+
+  it('draws only what is inside the crop, still masks there, and outlines the target', () => {
+    const pay = el('button', {}, ['Pay $48'], at(400, 300, 120, 40));
+    const page = el('html', {}, [el('body', {}, [
+      el('h1', {}, ['Far away header'], at(0)),
+      el('input', { type: 'email' }, [], at(350, 300)),
+      pay,
+      el('p', {}, ['Footer text'], at(780)),
+    ], at(0, 0, 1000, 800))], at(0, 0, 1000, 800));
+    const area = cropArea(pay.getBoundingClientRect(), 1000, 800)!;
+    const { image, texts, blocks, ops } = render(page, { area, highlight: pay as unknown as Element });
+    expect(image).toBe('data:image/jpeg;base64,AAAA');
+    expect(texts).toEqual(['Pay', '$48']);
+    expect(blocks).toEqual([350]);
+    expect(ops).toContainEqual({ op: 'translate', args: [-area.x, -area.y] });
+    expect(ops).toContainEqual({ op: 'strokeRect', args: [297, 397, 126, 46] });
+  });
+});
 describe('error payload scrubbing', () => {
   it('redacts auth headers, cookies, tokens, passwords, card numbers, emails, and query strings', () => {
     const cases: [string, string][] = [
