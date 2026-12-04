@@ -29,6 +29,11 @@ export default {
     if (new URL(request.url).origin !== origin || (request.headers.has('host') && request.headers.get('host') !== new URL(origin).host)) {
       return new Response('Invalid host.', { status: 400 });
     }
+    // Serve the video straight from static assets, which handle byte ranges, instead of buffering it through the app server.
+    const { pathname } = new URL(request.url);
+    if (pathname === '/launch.mp4' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return env.ASSETS.fetch(new Request(new URL('/files/launch.mp4', origin), { method: request.method, headers: request.headers }));
+    }
     let handler = handlers.get(env.DB);
     if (!handler) {
       const demoMode = localDemoMode(env.BUGSNAP_DEMO_MODE === 'true', env.BUGSNAP_PUBLIC_ORIGIN);

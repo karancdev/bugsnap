@@ -37,6 +37,7 @@ const assets: Record<string, [string, string]> = {
   '/signup': ['login.html', 'text/html'], '/reset-password': ['login.html', 'text/html'],
   '/robots.txt': ['robots.txt', 'text/plain'], '/sitemap.xml': ['sitemap.xml', 'application/xml'],
   '/og-image.png': ['og-image.png', 'image/png'],
+  '/launch.mp4': ['launch.mp4', 'video/mp4'], '/launch-poster.jpg': ['launch-poster.jpg', 'image/jpeg'],
 };
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];
 export type ResetEmail = { to: string; link: string };
@@ -463,9 +464,28 @@ export function createBugSnapServer({
           if (demoMode) html = html.replace('id="logout"', 'id="logout" hidden');
           data = new TextEncoder().encode(html);
         }
-        res.setHeader('Content-Type', type.startsWith('image/') ? type : `${type}; charset=utf-8`);
+        const binary = type.startsWith('image/') || type.startsWith('video/');
+        res.setHeader('Content-Type', binary ? type : `${type}; charset=utf-8`);
+        // Safari will not play a video unless the server answers byte-range requests.
+        if (type.startsWith('video/')) {
+          res.setHeader('Accept-Ranges', 'bytes');
+          const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+          if (range && (range[1] || range[2])) {
+            const size = data.length;
+            const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+            const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+            if (start > end) {
+              res.statusCode = 416;
+              res.setHeader('Content-Range', `bytes */${size}`);
+              return res.end();
+            }
+            res.statusCode = 206;
+            res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+            data = data.subarray(start, end + 1);
+          }
+        }
         if (type === 'text/html') res.setHeader('Content-Security-Policy',
-          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         return res.end(method === 'HEAD' ? undefined : data);
       }
       throw new ApiError(404, 'Not found.');
