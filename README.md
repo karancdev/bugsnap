@@ -95,6 +95,19 @@ Migrations, applied in order:
 
 Apply new migrations before deploying code that needs them. Webhooks and GitHub issues run on Workers too: they are sent after the 201 response through `ctx.waitUntil`, so a slow endpoint never delays the reporter.
 
+### Deploying to Cloudflare Pages instead
+
+The same Worker also runs as a Pages project with an advanced-mode `_worker.js`. Give the project the `nodejs_compat` and `enable_nodejs_http_server_modules` compatibility flags, a D1 binding named `DB`, and the same variables and secrets. Then bundle the Worker yourself and upload it with `--no-bundle`:
+
+```bash
+npm run build
+npx esbuild src/worker/index.ts --bundle --format=esm --platform=node --target=es2022 \
+  --external:cloudflare:node --outfile=dist/worker-assets/_worker.js
+npx wrangler pages deploy dist/worker-assets --project-name <your-project> --branch main --no-bundle
+```
+
+Do not drop `--no-bundle`. Without it, Pages re-bundles `_worker.js`, replaces `node:http` with a stub, and every page fails with error 1101.
+
 ## Configuration
 
 | Variable | Default | Purpose |
