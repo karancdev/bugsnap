@@ -376,7 +376,7 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   const html = await readFile('dist/index.html', 'utf8');
   expect(html).toContain('<script src="/widget.js" data-project-key="demo" defer></script>');
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
-  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'SoftwareSourceCode']);
+  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'SoftwareSourceCode', 'FAQPage']);
   expect(JSON.stringify(schema)).toContain('MIT');
   expect(html).toContain('Free &amp; Open Source');
   expect(html).toContain('https://github.com/karancdev/bugsnap');
@@ -405,6 +405,76 @@ it('substitutes the public origin into the landing page install snippet', async 
     });
     expect(html).toContain('https://bugsnap.example/widget.js');
     expect(html).not.toContain('__BUGSNAP_ORIGIN__');
+  } finally {
+    await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
+  }
+});
+
+it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on the public origin', async () => {
+  const store = await openStorage();
+  const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  const get = (path: string) => new Promise<{ status: number; type: string; body: Buffer }>((done, fail) => {
+    const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path, headers: { host: 'bugsnap.example' } }, res => {
+      const chunks: Buffer[] = [];
+      res.on('data', chunk => chunks.push(chunk as Buffer));
+      res.on('end', () => done({ status: res.statusCode ?? 0, type: String(res.headers['content-type']), body: Buffer.concat(chunks) }));
+      res.on('error', fail);
+    });
+    req.on('error', fail);
+    req.end();
+  });
+  try {
+    const robots = await get('/robots.txt');
+    expect([robots.status, robots.type]).toEqual([200, 'text/plain; charset=utf-8']);
+    expect(robots.body.toString()).toContain('Sitemap: https://bugsnap.example/sitemap.xml');
+    expect(robots.body.toString()).toMatch(/Disallow: \/dashboard[\s\S]*Disallow: \/api\/[\s\S]*User-agent: OAI-SearchBot/);
+
+    const sitemap = await get('/sitemap.xml');
+    expect([sitemap.status, sitemap.type]).toEqual([200, 'application/xml; charset=utf-8']);
+    expect(sitemap.body.toString()).toContain('<loc>https://bugsnap.example/</loc>');
+    expect(sitemap.body.toString()).not.toMatch(/__BUGSNAP_ORIGIN__|\/dashboard|\/login/);
+
+    const og = await get('/og-image.png');
+    expect([og.status, og.type]).toEqual([200, 'image/png']);
+    expect(og.body.subarray(1, 4).toString()).toBe('PNG');
+    expect([og.body.readUInt32BE(16), og.body.readUInt32BE(20)]).toEqual([1200, 630]);
+
+    const llms = (await get('/llms.txt')).body.toString();
+    expect(llms).toMatch(/14 KB[\s\S]*GitHub Issues[\s\S]*webhooks/);
+    expect(llms).toContain('XMLHttpRequest');
+    expect(llms).not.toMatch(/collect network logs|sync issues/);
+
+    const page = await get('/');
+    const html = page.body.toString();
+    expect(page.status).toBe(200);
+    expect(html).not.toContain('__BUGSNAP_ORIGIN__');
+    for (const tag of [
+      '<link rel="canonical" href="https://bugsnap.example/">',
+      '<meta property="og:image" content="https://bugsnap.example/og-image.png">',
+      '<meta property="og:url" content="https://bugsnap.example/">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      '<meta name="twitter:image" content="https://bugsnap.example/og-image.png">',
+    ]) expect(html).toContain(tag);
+    expect(html).toContain('<title>BugSnap — Free Open-Source Bug Report Widget for Indie SaaS</title>');
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
+    const app = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'SoftwareApplication');
+    expect(app).toMatchObject({ url: 'https://bugsnap.example/', offers: { price: '0' }, fileSize: '14KB' });
+    const faq = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
+    expect(faq.mainEntity).toHaveLength(5);
+    // Google requires FAQ answers in structured data to match visible page text.
+    const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+    for (const { name, acceptedAnswer } of faq.mainEntity) {
+      expect(visible).toContain(name);
+      expect(visible).toContain(acceptedAnswer.text);
+    }
+    expect(html).toMatch(/id="pricing"[\s\S]*id="faq"[\s\S]*Marker\.io[\s\S]*Jam\.dev[\s\S]*Sentry/);
+    expect(html).toContain('<p class="mock-title">');
+    expect(html).not.toMatch(/h2 class="mock-title"|~9 KB/);
+    expect(html).toContain('<b>~14 KB</b> minified');
+    expect(html).toContain('<h3>~14 KB, zero deps.</h3>');
   } finally {
     await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
   }

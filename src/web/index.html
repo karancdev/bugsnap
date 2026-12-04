@@ -2,11 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BugSnap | One-line bug reports for indie SaaS</title>
-  <meta name="description" content="Add one script tag to collect bug reports with browser details, console errors and a viewport snapshot. Copy them as Markdown for your AI coding tools. Free and open source (MIT).">
+  <title>BugSnap — Free Open-Source Bug Report Widget for Indie SaaS</title>
+  <meta name="description" content="14 KB, 1-line MIT bug widget. Stays hidden until a crash, dead button, or failed API call—then captures context and sends Markdown to GitHub or AI coders.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="BugSnap — Free Open-Source Bug Report Widget">
+  <meta property="og:description" content="14 KB, 1-line MIT widget. Hidden until a bug hits, then sends screenshot, console errors &amp; Markdown to GitHub or your AI coding agent.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BugSnap — Free Open-Source Bug Report Widget">
+  <meta name="twitter:description" content="14 KB, 1-line MIT widget. Auto-detects dead buttons, crashes &amp; failed API calls. Sends AI-ready Markdown to GitHub or webhooks.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
   <meta name="theme-color" content="#f8fafc">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Embeddable bug report widget","Viewport snapshots and recent console errors","Copy as Markdown for AI coding tools","Free and open source under the MIT License"]},{"@type":"SoftwareSourceCode","name":"BugSnap","codeRepository":"https://github.com/karancdev/bugsnap","license":"https://opensource.org/licenses/MIT","programmingLanguage":"TypeScript","runtimePlatform":["Node.js 24","Cloudflare Workers"]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","softwareVersion":"0.1.0","fileSize":"14KB","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["1-line 14 KB embeddable bug report widget with zero dependencies","Auto-detects dead buttons, JS crashes, failed API calls, broken assets, and UI freezes","Captures viewport snapshot, page URL, and last 20 errors","Auto-opens GitHub Issues and fires HTTPS, Slack, or Discord webhooks","1-click Markdown export for Cursor, Claude Code, Copilot, and Factory Droid","Free hosted tier and MIT self-hosting on Node 24 or Cloudflare Workers + D1"]},{"@type":"SoftwareSourceCode","name":"BugSnap","codeRepository":"https://github.com/karancdev/bugsnap","license":"https://opensource.org/licenses/MIT","programmingLanguage":"TypeScript","runtimePlatform":["Node.js 24","Cloudflare Workers"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is BugSnap different from Marker.io or Jam.dev?","acceptedAnswer":{"@type":"Answer","text":"BugSnap is 100% free and MIT open-source ($0 forever, hosted or self-hosted), weighs ~14 KB with zero dependencies, and requires no browser extension. In on-error mode it stays hidden from visitors until a real bug occurs, then outputs AI-ready Markdown to GitHub Issues or webhooks."}},{"@type":"Question","name":"What bugs does BugSnap detect automatically?","acceptedAnswer":{"@type":"Answer","text":"When using data-trigger=\"on-error\", BugSnap watches for uncaught window errors, unhandled promise rejections, console.error calls, failed fetch or XHR API requests (5xx or 404/422/429 on /api/*), broken images or assets, dead or unresponsive buttons, and UI freezes."}},{"@type":"Question","name":"How does BugSnap work with AI coding agents like Cursor, Claude, or Copilot?","acceptedAnswer":{"@type":"Answer","text":"Every report formats the user's note, URL, viewport, and last 20 errors into clean Markdown. You can copy it in one click, fire an HTTPS webhook to your agent, or auto-open a labeled GitHub Issue so Copilot, Cursor, Claude Code, or Factory Droid can generate a fix PR."}},{"@type":"Question","name":"Is BugSnap really free forever?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap is MIT-licensed with no paid tiers. The free hosted service includes up to 5 projects and 100 reports per month per account, and you can self-host on Node 24 or Cloudflare Workers + D1 with no limits."}},{"@type":"Question","name":"Does the viewport snapshot leak private user data?","acceptedAnswer":{"@type":"Answer","text":"No. BugSnap redraws visible page backgrounds and text instead of capturing raw browser pixels, omits form input values, frames, images, and anything marked with data-bugsnap-private, and strips URL query strings and fragments. Reporters can also remove the snapshot before sending."}}]}]}</script>
   <link rel="stylesheet" href="/site.css">
   <script type="module" src="/landing.js"></script>
 </head>
@@ -31,7 +45,7 @@
         <a class="button" href="/signup">start free</a>
         <a class="button secondary" href="#how">watch it work</a>
       </div>
-      <p class="proof-line"><b>~9 KB</b> minified · pops up only when a bug hits · 100% Free &amp; Open Source (MIT)</p>
+      <p class="proof-line"><b>~14 KB</b> minified · pops up only when a bug hits · 100% Free &amp; Open Source (MIT)</p>
       <div class="install-strip">
         <span aria-hidden="true" class="prompt">$</span>
         <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code>
@@ -56,7 +70,7 @@
           <span class="mono muted">#024 · 2m ago</span>
           <div class="actions"><span class="pill tone-bug">BUG</span><span class="pill tone-open"><span class="signal"></span> Open</span></div>
         </div>
-        <h2 class="mock-title">Checkout stalls after applying coupon</h2>
+        <p class="mock-title">Checkout stalls after applying coupon</p>
         <div class="chips"><span>shop.example/checkout</span><span>1440 × 900</span><span>Chrome 131</span></div>
 
         <div id="panel-inbox" role="tabpanel" aria-labelledby="tab-inbox">
@@ -279,7 +293,7 @@ Console errors: POST /api/discount 500</code></pre>
       <article class="feature card"><span class="px-icon px-violet"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b21b6" d="M1 0h6v1h-6zM1 1h1v1h-1zM6 1h2v1h-2zM1 2h1v1h-1zM7 2h2v1h-2zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1zM1 9h8v1h-8z"/><path fill="#fff" d="M2 1h4v1h-4zM2 2h5v1h-5zM2 3h1v1h-1zM6 3h2v1h-2zM2 4h6v1h-6zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h6v1h-6zM2 7h1v1h-1zM7 7h1v1h-1zM2 8h6v1h-6z"/><path fill="#a78bfa" d="M3 3h3v1h-3zM3 5h4v1h-4zM3 7h4v1h-4z"/></svg></span><h3>copy as markdown.</h3><p>One click turns a report into clean Markdown your AI coder can act on in a single paste.</p></article>
       <article class="feature card"><span class="px-icon px-emerald"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#047857" d="M4 0h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM0 3h3v1h-3zM7 3h3v1h-3zM1 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM8 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM1 9h2v1h-2zM7 9h2v1h-2z"/><path fill="#10b981" d="M4 1h2v1h-2zM4 2h2v1h-2zM3 3h4v1h-4zM2 4h6v1h-6zM3 5h4v1h-4zM2 6h6v1h-6zM2 7h2v1h-2zM6 7h2v1h-2zM1 8h2v1h-2zM7 8h2v1h-2z"/></svg></span><h3>mit open source.</h3><p>Use the free hosted inbox, or self-host on Node 24 or Cloudflare Workers + D1. Read every line.</p></article>
       <article class="feature card"><span class="px-icon px-pink"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9d174d" d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2z"/><path fill="#f472b6" d="M2 1h6v1h-6zM2 2h5v1h-5zM2 3h4v1h-4zM7 3h1v1h-1zM3 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM5 5h3v1h-3zM3 6h4v1h-4zM3 7h4v1h-4zM4 8h2v1h-2z"/><path fill="#fff" d="M7 2h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM3 5h2v1h-2z"/></svg></span><h3>smart triggers, zero clutter.</h3><p>Only pops up when a bug hits, or attach it to any button on your page. It hides itself after a report is sent.</p></article>
-      <article class="feature card"><span class="px-icon px-gold"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a16207" d="M5 0h3v1h-3zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h4v1h-4zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM2 9h3v1h-3z"/><path fill="#facc15" d="M5 1h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h6v1h-6zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2z"/></svg></span><h3>~9 KB, zero deps.</h3><p>One deferred script tag, no runtime dependencies, isolated in its own shadow root so it never touches your styles.</p></article>
+      <article class="feature card"><span class="px-icon px-gold"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a16207" d="M5 0h3v1h-3zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h4v1h-4zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM2 9h3v1h-3z"/><path fill="#facc15" d="M5 1h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h6v1h-6zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2z"/></svg></span><h3>~14 KB, zero deps.</h3><p>One deferred script tag, no runtime dependencies, isolated in its own shadow root so it never touches your styles.</p></article>
     </div>
   </section>
 
@@ -353,6 +367,36 @@ Console errors: POST /api/discount 500</code></pre>
       </article>
     </div>
   </section>
+
+  <section class="landing-section" id="faq" aria-labelledby="faq-title">
+    <div class="section-head">
+      <p class="eyebrow">compare &amp; faq</p>
+      <h2 id="faq-title">bugsnap vs marker.io, jam.dev &amp; sentry.</h2>
+      <p class="section-intro">How the free, open-source widget stacks up against popular bug reporting tools, plus the questions makers ask most.</p>
+    </div>
+    <div class="vs-wrap card" role="region" aria-labelledby="vs-caption" tabindex="0">
+      <table class="vs">
+        <caption id="vs-caption">BugSnap compared with Marker.io, Jam.dev, and Sentry User Feedback</caption>
+        <thead><tr><th scope="col">Feature</th><th scope="col" class="vs-us">BugSnap</th><th scope="col">Marker.io</th><th scope="col">Jam.dev</th><th scope="col">Sentry (User Feedback)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">License / model</th><td class="vs-us">MIT open source</td><td>Proprietary SaaS</td><td>Proprietary SaaS</td><td>Fair Source (BSL)</td></tr>
+          <tr><th scope="row">Free tier</th><td class="vs-us">$0 forever (5 projects, 100 reports/mo; unlimited self-hosted)</td><td>15-day trial only (paid from ~$39/mo annual)</td><td>$0 forever (30 Jams/mo, 5 recording links/mo)</td><td>$0 Developer tier (1 user, 5k errors/mo)</td></tr>
+          <tr><th scope="row">Install</th><td class="vs-us">1-line <code>&lt;script&gt;</code> tag (~14 KB, zero deps)</td><td>Async JS shim or npm package</td><td>Browser extension + recording links</td><td>Full Sentry SDK + Feedback integration</td></tr>
+          <tr><th scope="row">Auto-shows on visitor bug</th><td class="vs-us"><span class="vs-yes" aria-hidden="true">✓</span> <code>on-error</code> trigger</td><td><span class="vs-no" aria-hidden="true">—</span> always-on widget/button</td><td><span class="vs-no" aria-hidden="true">—</span> manual extension/link</td><td>Optional crash modal</td></tr>
+          <tr><th scope="row">AI-ready Markdown + GitHub auto-issue</th><td class="vs-us"><span class="vs-yes" aria-hidden="true">✓</span> Built in</td><td>GitHub/Jira/Linear sync (paid)</td><td>MCP + AI summaries</td><td>GitHub integration</td></tr>
+          <tr><th scope="row">Self-hosting</th><td class="vs-us"><span class="vs-yes" aria-hidden="true">✓</span> 2 min (Node 24 or CF Workers + D1)</td><td><span class="vs-no" aria-hidden="true">—</span> Not available</td><td><span class="vs-no" aria-hidden="true">—</span> Not available</td><td>Heavy stack (Postgres, Redis, ClickHouse)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="faq-title">frequently asked questions</h3>
+    <div class="faq">
+      <article class="faq-item card"><h4>How is BugSnap different from Marker.io or Jam.dev?</h4><p>BugSnap is 100% free and MIT open-source ($0 forever, hosted or self-hosted), weighs ~14 KB with zero dependencies, and requires no browser extension. In on-error mode it stays hidden from visitors until a real bug occurs, then outputs AI-ready Markdown to GitHub Issues or webhooks.</p></article>
+      <article class="faq-item card"><h4>What bugs does BugSnap detect automatically?</h4><p>When using <code>data-trigger="on-error"</code>, BugSnap watches for uncaught window errors, unhandled promise rejections, console.error calls, failed fetch or XHR API requests (5xx or 404/422/429 on /api/*), broken images or assets, dead or unresponsive buttons, and UI freezes.</p></article>
+      <article class="faq-item card"><h4>How does BugSnap work with AI coding agents like Cursor, Claude, or Copilot?</h4><p>Every report formats the user's note, URL, viewport, and last 20 errors into clean Markdown. You can copy it in one click, fire an HTTPS webhook to your agent, or auto-open a labeled GitHub Issue so Copilot, Cursor, Claude Code, or Factory Droid can generate a fix PR.</p></article>
+      <article class="faq-item card"><h4>Is BugSnap really free forever?</h4><p>Yes. BugSnap is MIT-licensed with no paid tiers. The free hosted service includes up to 5 projects and 100 reports per month per account, and you can self-host on Node 24 or Cloudflare Workers + D1 with no limits.</p></article>
+      <article class="faq-item card"><h4>Does the viewport snapshot leak private user data?</h4><p>No. BugSnap redraws visible page backgrounds and text instead of capturing raw browser pixels, omits form input values, frames, images, and anything marked with <code>data-bugsnap-private</code>, and strips URL query strings and fragments. Reporters can also remove the snapshot before sending.</p></article>
+    </div>
+  </section>
 </main>
 
 <footer class="shell footer">
@@ -361,6 +405,7 @@ Console errors: POST /api/discount 500</code></pre>
     <a href="#how">how it works</a>
     <a href="#demo">live demo</a>
     <a href="#pricing">open source</a>
+    <a href="#faq">faq</a>
     <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
     <a href="/dashboard">open inbox</a>
     <a href="/llms.txt">product facts</a>

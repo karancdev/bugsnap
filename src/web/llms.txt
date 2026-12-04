@@ -1,24 +1,20 @@
 # BugSnap
-> One-line bug report widget for indie SaaS and small agencies.
+> Free, open-source (MIT) 14 KB embeddable bug report widget for indie SaaS and AI coding agents.
 
-Visitors submit a description and category with an optional viewport snapshot,
-page URL, browser, viewport size, timestamp, and up to 20 recent console errors.
-An owner reviews reports in the inbox and can resolve or delete them.
-Copy as Markdown exports text for issue trackers and AI coding tools.
-BugSnap does not record sessions, collect network logs, or sync issues.
+BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In `on-error` mode, it stays invisible until a visitor hits a real problem, then shows a lightweight prompt to submit a bug report with context attached.
+
+## What BugSnap Auto-Detects & Captures
+- **Auto-detection triggers (`on-error`):** Uncaught `window` errors, unhandled promise rejections, `console.error` calls, failed `fetch`/`XMLHttpRequest` calls (5xx or 404/422/429 on `/api/*`), broken images/assets, dead or unresponsive buttons (repeated clicks with no navigation/UI change), and UI freezes.
+- **Attached context:** Page URL (query strings/fragments stripped for privacy), browser & viewport size, timestamp, up to 20 recent errors, and an optional DOM-redrawn viewport snapshot (omits form inputs, frames, images, and `[data-bugsnap-private]`).
+- **AI-ready output:** One-click Copy as Markdown for Cursor, Claude Code, Codex, Copilot, or Factory Droid; auto-opens labeled GitHub Issues (`[BugSnap] ...`) or fires HTTPS JSON+Markdown, Slack, or Discord webhooks.
+- **What it is not:** BugSnap does not record full video session replays or track users across sites.
+
+## Pricing & Hosting ($0 Forever)
+- **Free Hosted (`https://getbugsnap.pages.dev`):** $0 forever, no credit card, up to 5 projects and 100 reports/month per account (fair use), optional "Powered by BugSnap" badge.
+- **Self-Hosted (MIT):** $0 forever on Node 24 (JSON file store) or Cloudflare Workers + D1, with unlimited projects and reports.
 
 ## Links
-- [Home and install overview](/)
-- [Free & open source details](/#pricing)
-- [Create a free account](/signup)
-- [Inbox](/dashboard)
-- [Source code (MIT)](https://github.com/karancdev/bugsnap)
-
-BugSnap is free and open source under the MIT License. There are no paid plans.
-Free hosted: $0 forever, up to 5 projects and 100 reports per month per
-account (fair use), optional "Powered by BugSnap" badge.
-Self-hosted: $0 forever on Node 24 or Cloudflare Workers + D1, with no project
-or report limits for the owner account.
-Automation (hosted and self-hosted): each new report can be sent to a webhook
-(JSON + Markdown, or Slack/Discord) and opened as a GitHub issue, so an AI
-coding agent (GitHub Copilot, Factory Droid, Claude, Cursor) can open a fix PR.
+- [Homepage & live demo](https://getbugsnap.pages.dev/)
+- [Free & open-source details](https://getbugsnap.pages.dev/#pricing)
+- [Create a free account](https://getbugsnap.pages.dev/signup)
+- [GitHub repository (MIT)](https://github.com/karancdev/bugsnap)

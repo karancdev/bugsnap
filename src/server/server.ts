@@ -35,6 +35,8 @@ const assets: Record<string, [string, string]> = {
   '/llms.txt': ['llms.txt', 'text/plain'], '/login.js': ['login.js', 'text/javascript'],
   '/landing.js': ['landing.js', 'text/javascript'], '/login': ['login.html', 'text/html'],
   '/signup': ['login.html', 'text/html'], '/reset-password': ['login.html', 'text/html'],
+  '/robots.txt': ['robots.txt', 'text/plain'], '/sitemap.xml': ['sitemap.xml', 'application/xml'],
+  '/og-image.png': ['og-image.png', 'image/png'],
 };
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];
 export type ResetEmail = { to: string; link: string };
@@ -451,6 +453,8 @@ export function createBugSnapServer({
           html = html.replaceAll('"url":"/"', `"url":${JSON.stringify(`${origin}/`)}`);
           html = html.replaceAll('__BUGSNAP_ORIGIN__', publicBase);
           data = new TextEncoder().encode(html);
+        } else if (path === '/robots.txt' || path === '/sitemap.xml') {
+          data = new TextEncoder().encode(new TextDecoder().decode(data).replaceAll('__BUGSNAP_ORIGIN__', publicBase));
         } else if (path === '/signup' || path === '/reset-password') {
           data = new TextEncoder().encode(new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>',
             `<title>${path === '/signup' ? 'Sign up' : 'Reset password'} | BugSnap</title>`));
@@ -459,7 +463,7 @@ export function createBugSnapServer({
           if (demoMode) html = html.replace('id="logout"', 'id="logout" hidden');
           data = new TextEncoder().encode(html);
         }
-        res.setHeader('Content-Type', `${type}; charset=utf-8`);
+        res.setHeader('Content-Type', type.startsWith('image/') ? type : `${type}; charset=utf-8`);
         if (type === 'text/html') res.setHeader('Content-Security-Policy',
           "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         return res.end(method === 'HEAD' ? undefined : data);
