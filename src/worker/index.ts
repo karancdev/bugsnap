@@ -29,10 +29,28 @@ export default {
     if (new URL(request.url).origin !== origin || (request.headers.has('host') && request.headers.get('host') !== new URL(origin).host)) {
       return new Response('Invalid host.', { status: 400 });
     }
-    // Serve the video straight from static assets, which handle byte ranges, instead of buffering it through the app server.
+    // Serve the video from static assets instead of buffering it through the app server. Pages assets ignore byte ranges, and Safari will not play a video without them, so ranges are answered here.
     const { pathname } = new URL(request.url);
     if (pathname === '/launch.mp4' && (request.method === 'GET' || request.method === 'HEAD')) {
-      return env.ASSETS.fetch(new Request(new URL('/files/launch.mp4', origin), { method: request.method, headers: request.headers }));
+      const asset = await env.ASSETS.fetch(new Request(new URL('/files/launch.mp4', origin), { headers: request.headers }));
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') ?? '');
+      if (asset.status !== 200 || !range || !(range[1] || range[2])) {
+        return request.method === 'HEAD' ? new Response(null, asset) : asset;
+      }
+      const data = new Uint8Array(await asset.arrayBuffer());
+      const size = data.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      const headers = new Headers(asset.headers);
+      headers.set('Accept-Ranges', 'bytes');
+      if (start > end) {
+        headers.delete('Content-Length');
+        headers.set('Content-Range', `bytes */${size}`);
+        return new Response(null, { status: 416, headers });
+      }
+      headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
+      headers.set('Content-Length', String(end - start + 1));
+      return new Response(request.method === 'HEAD' ? null : data.subarray(start, end + 1), { status: 206, headers });
     }
     let handler = handlers.get(env.DB);
     if (!handler) {
