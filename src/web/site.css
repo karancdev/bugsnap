@@ -640,7 +640,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .masked-shot { margin-top: 0; }
 .masked-shot .mini-content { gap: .3rem; }
 .masked-shot small { color: var(--muted); font-weight: 600; }
-.masked-shot i { display: block; font-style: normal; padding: .4rem .55rem; border-radius: 9px; background: #cbd5e1; color: #475569; font-weight: 650; font-size: .7rem; }
+.masked-shot i { display: block; height: 1.75rem; border-radius: 9px; background: #cbd5e1; }
 .masked-shot .checkout-row span { display: grid; gap: .3rem; }
 @media (max-width: 860px) { .privacy-demo { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .privacy-pair { grid-template-columns: 1fr; } }

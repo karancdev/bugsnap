@@ -22,7 +22,7 @@ In every mode, clicking an element with `data-bugsnap-open` or calling `window.B
 
 ### Screenshot privacy
 
-Screenshots are redrawn from the DOM, so input values, frames, images, and video are never copied. Sensitive areas are also drawn as solid gray "Hidden" blocks. The live page is never modified, so nothing flickers.
+Screenshots are redrawn from the DOM, so input values, frames, images, and video are never copied. Sensitive areas are also drawn as solid gray blocks. The live page is never modified, so nothing flickers.
 
 - Masked automatically: password, email, and phone inputs; fields whose `autocomplete`, `name`, `id`, or `placeholder` mentions `cc-`, card, CVC/CVV, billing, IBAN, SSN, secret, token, or password; Stripe, Braintree, PayPal, Adyen, Square, Klarna, and similar payment iframes; and Stripe Elements, Braintree hosted fields, and Adyen containers.
 - `data-bugsnap-mask` (or the older `data-bugsnap-private`) on any element masks it and everything inside it.
@@ -33,7 +33,10 @@ Screenshots are redrawn from the DOM, so input values, frames, images, and video
   - `element` (default): a crop around the broken element, with about 96 px of padding and a red outline. The element is the target of the latest dead click, unresponsive button, or broken image or asset, or the control pressed up to 3 seconds before a JavaScript or network error. If there is no such element, or it is off-screen or gone, the full visible page is used, still masked.
   - `viewport`: always the full visible page, masked.
   - `none`: no screenshot is taken. Reports carry only the technical details.
-- Before sending, the visitor sees an **Include screenshot** checkbox with a thumbnail of the exact masked (and cropped) image. If they uncheck it, the report is sent with no screenshot.
+- Before sending, the visitor sees:
+  - an **Include screenshot** checkbox with a live thumbnail of the exact image that will be sent. Unchecking it sends the report with no screenshot, only the technical details.
+  - a **Mask sensitive details for your security** checkbox under the preview, on by default. Unchecking it redraws the preview without the automatic rules (email, phone, card, and payment fields and frames), so visitors can compare. `data-bugsnap-mask`, `data-bugsnap-private`, `data-mask`, `data-mask-all-inputs`, and password fields are always masked, and input values are never drawn either way.
+  - drag-to-black-out: dragging a box on the preview covers that area in solid black on the image that is sent. **Clear boxes** removes them.
 - The same options can be set in JavaScript, before or after the script loads: `window.BugSnapConfig = { mask: ['.order-summary'], maskAllInputs: true, screenshotMode: 'element' }`.
 
 ```html

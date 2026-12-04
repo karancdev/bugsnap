@@ -4,7 +4,7 @@ const luhn = (digits: string) => [...digits].reverse()
 /** Redacts credentials, card numbers, emails, and URL query strings that pages often log in error text. */
 export function scrub(message: string): string {
   return message
-    .replace(/\b([\w-]*?(?:authorization|cookie|api[_-]?key|token|secret|password|passwd|pwd|cvc|cvv|card[_-]?number|ssn|session[_-]?id))(["']?\s*[:=]\s*)(bearer\s+|basic\s+)?("[^"]*"|'[^']*'|[^\s,;&})\]]+)/gi,
+    .replace(/\b([\w-]*?(?:authorization|cookie|api[_-]?key|token|secret|passw\w*|pwd|cv[cv]|card[_-]?number|ssn|session[_-]?id))(["']?\s*[:=]\s*)(bearer\s+|basic\s+)?("[^"]*"|'[^']*'|[^\s,;&})\]]+)/gi,
       (_, key: string, separator: string, _scheme, value: string) => `${key}${separator}${/^["']/.test(value) ? `${value[0]}[redacted]${value[0]}` : '[redacted]'}`)
     .replace(/\bbearer\s+[\w.~+/-]+=*/gi, 'Bearer [redacted]')
     .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]')
@@ -26,7 +26,7 @@ export function errorBuffer() {
 
 function errorText(value: unknown): string {
   if (value instanceof Error) return `${value.name}: ${value.message}`;
-  if (value === null || ['string', 'number', 'boolean', 'undefined', 'bigint'].includes(typeof value)) return String(value);
+  if (value === null || !/^[of]/.test(typeof value)) return String(value);
   return '[non-text value]';
 }
 

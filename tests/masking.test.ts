@@ -117,6 +117,13 @@ describe('screenshot privacy masking', () => {
     expect(blocks).toEqual([40, 80, 120, 160, 200, 280]);
   });
 
+  it('lets the visitor switch off automatic masking while owner masks, selectors, and passwords stay', () => {
+    const { blocks, texts } = render(checkoutPage(), { auto: false, selectors: ['#promo'] });
+    expect(blocks).toEqual([200, 280, 360]);
+    expect(texts.join(' ')).not.toMatch(/Jane|SAVE20/);
+    expect(isMasked(el('input', { type: 'email' }) as unknown as Element, '', false, false, false)).toBe(false);
+    expect(isMasked(el('input', { name: 'q' }) as unknown as Element, '', false, true, false)).toBe(true);
+  });
   it('never touches the live DOM: a frozen page snapshots the same as a mutable one', () => {
     const page = checkoutPage();
     const before = JSON.stringify(page, (key, value) => key === 'parentElement' ? undefined : value);

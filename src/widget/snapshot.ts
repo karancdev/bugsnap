@@ -1,39 +1,41 @@
 import { maxScreenshotChars } from '../shared/model.js';
 
 export type Area = { x: number; y: number; width: number; height: number };
-export type SnapshotOptions = { selectors?: string[]; allInputs?: boolean; area?: Area; highlight?: Element };
+/** auto: the automatic rules, which the visitor can switch off. Owner masks, custom selectors, and passwords always apply. */
+export type SnapshotOptions = { selectors?: string[]; allInputs?: boolean; auto?: boolean; area?: Area; highlight?: Element };
 export type ScreenshotMode = 'element' | 'viewport' | 'none';
 
 export const screenshotMode = (value: unknown): ScreenshotMode => value === 'viewport' || value === 'none' ? value : 'element';
 
 /** A padded box around a target, at least 360 × 220 where the viewport allows; undefined when the target is not visible. */
 export function cropArea(rect: { left: number; top: number; right: number; bottom: number }, width: number, height: number): Area | undefined {
-  if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= width || rect.top >= height || rect.right <= rect.left || rect.bottom <= rect.top) return;
   const axis = (start: number, end: number, size: number, min: number) => {
+    start = Math.max(0, start);
+    end = Math.min(size, end);
     const span = Math.min(size, Math.max(min, end - start + 192));
-    const from = Math.min(Math.max(0, (start + end - span) / 2), size - span);
-    return [Math.round(from), Math.round(span)] as const;
+    return end > start ? [Math.round(Math.min(Math.max(0, (start + end - span) / 2), size - span)), Math.round(span)] : undefined;
   };
-  const [x, w] = axis(Math.max(0, rect.left), Math.min(width, rect.right), width, 360);
-  const [y, h] = axis(Math.max(0, rect.top), Math.min(height, rect.bottom), height, 220);
-  return { x, y, width: w, height: h };
+  const across = axis(rect.left, rect.right, width, 360), down = axis(rect.top, rect.bottom, height, 220);
+  return across && down && { x: across[0]!, y: down[0]!, width: across[1]!, height: down[1]! };
 }
 
 const fields = /^(INPUT|TEXTAREA|SELECT)$/;
 const sensitiveField = /passw|cc-|card|cvc|cvv|csc|billing|iban|ssn|secret|token/i;
-const paymentFrame = /stripe|braintree|paypal|adyen|squareup|klarna|checkout\.com|razorpay|recurly|chargebee|paddle|authorize\.net/i;
+const paymentFrame = /stripe|braintree|paypal|adyen|squareup|klarna|checkout\.com|razorpay|paddle/i;
 const paymentWidget = /StripeElement|braintree-hosted|adyen-checkout|paypal-button/;
 
 /** True when an element must be drawn as a solid redaction block instead of its content. */
-export function isMasked(el: Element, custom: string, unmasked: boolean, allInputs = false): boolean {
+export function isMasked(el: Element, custom: string, unmasked: boolean, allInputs = false, auto = true): boolean {
   const attr = (name: string) => el.getAttribute(name) ?? '';
   const type = attr('type').toLowerCase();
   if (el.hasAttribute('data-bugsnap-mask') || el.hasAttribute('data-bugsnap-private') || type === 'password') return true;
   if (custom && el.matches(custom)) return true;
   if (unmasked) return false;
-  if (fields.test(el.tagName)) {
-    return allInputs && !/^(hidden|submit|button|reset|image)$/.test(type) || type === 'email' || type === 'tel'
-      || sensitiveField.test(`${attr('autocomplete')} ${attr('name')} ${attr('id')} ${attr('placeholder')}`);
+  const field = fields.test(el.tagName);
+  if (field && allInputs && !/^(hidden|submit|button|reset|image)$/.test(type)) return true;
+  if (!auto) return false;
+  if (field) {
+    return type === 'email' || type === 'tel' || sensitiveField.test(`${attr('autocomplete')} ${attr('name')} ${attr('id')} ${attr('placeholder')}`);
   }
   if (el.tagName === 'IFRAME') return paymentFrame.test(`${attr('src')} ${attr('name')} ${attr('title')}`);
   return paymentWidget.test(attr('class'));
@@ -42,12 +44,12 @@ export function isMasked(el: Element, custom: string, unmasked: boolean, allInpu
 function validSelectors(selectors: string[]): string {
   const probe = document.createDocumentFragment();
   return selectors.filter(selector => {
-    try { probe.querySelector(selector); return selector.trim() !== ''; } catch { return false; }
+    try { return !probe.querySelector(selector); } catch { return false; }
   }).join(',');
 }
 
 /** Approximate the visible page without reading form fields, fetching assets, or copying cross-origin content. */
-export function snapshot(width: number, height: number, { selectors = [], allInputs = false, area, highlight }: SnapshotOptions = {}): string | undefined {
+export function snapshot(width: number, height: number, { selectors = [], allInputs = false, auto = true, area, highlight }: SnapshotOptions = {}): string | undefined {
   try {
     const { x, y, width: w, height: h } = area ?? { x: 0, y: 0, width, height };
     // Crops are small, so they are drawn at up to 2x for legibility.
@@ -73,7 +75,7 @@ export function snapshot(width: number, height: number, { selectors = [], allInp
       if (node instanceof Element) {
         if (node.hasAttribute('data-bugsnap-widget')) continue;
         const unmasked = parentUnmasked || node.hasAttribute('data-bugsnap-unmask');
-        const masked = isMasked(node, custom, unmasked, allInputs);
+        const masked = isMasked(node, custom, unmasked, allInputs, auto);
         if (!masked && node.matches(excluded)) continue;
         const css = getComputedStyle(node);
         if (css.display === 'none' || css.visibility !== 'visible' || Number(css.opacity) === 0) continue;
@@ -82,12 +84,6 @@ export function snapshot(width: number, height: number, { selectors = [], allInp
           if (inView(rect) && rect.width && rect.height) {
             ctx.fillStyle = '#cbd5e1';
             ctx.fillRect(rect.left, rect.top, rect.width, rect.height);
-            if (rect.width > 48 && rect.height > 12) {
-              ctx.fillStyle = '#475569';
-              ctx.font = '600 11px system-ui,sans-serif';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('Hidden', rect.left + 6, rect.top + rect.height / 2, rect.width - 12);
-            }
           }
           continue;
         }

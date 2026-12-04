@@ -334,7 +334,7 @@ Console errors: POST /api/discount 500</code></pre>
       <div class="privacy-copy">
         <span class="pill tone-open">screenshot privacy</span>
         <h3 id="privacy-title">checkout data never leaves the page.</h3>
-        <p>Snapshots are redrawn from the DOM, not copied from pixels, and sensitive spots become solid blocks. Passwords, emails, phone and card fields, and hosted payment frames are masked automatically. The image is cropped to the broken element, and visitors preview it and can leave it out. Your live page is never touched.</p>
+        <p>Snapshots are redrawn from the DOM, not copied from pixels, and sensitive spots become solid blocks. Passwords, emails, phone and card fields, and hosted payment frames are masked automatically. The image is cropped to the broken element, and visitors preview it, black out anything else, or leave it out. Your live page is never touched.</p>
         <code class="privacy-code">&lt;div data-bugsnap-mask&gt;…&lt;/div&gt;
 &lt;script … data-mask=".order-summary" data-screenshot-mode="element"&gt;</code>
       </div>
@@ -349,13 +349,13 @@ Console errors: POST /api/discount 500</code></pre>
           </div>
           <p class="ship" data-bugsnap-mask>Ship to Jane Doe, 12 Main St</p>
         </div>
-        <div class="mini-shot masked-shot" role="img" aria-label="BugSnap snapshot of the same checkout with every sensitive field replaced by a gray Hidden block">
+        <div class="mini-shot masked-shot" role="img" aria-label="BugSnap snapshot of the same checkout with every sensitive field replaced by a solid gray block">
           <div class="mini-top"><span>shop.example/checkout</span><span>Snapshot</span></div>
           <div class="mini-content">
-            <small>Email</small><i>Hidden</i>
-            <small>Card number</small><i>Hidden</i>
-            <div class="checkout-row"><span><small>Expiry</small><i>Hidden</i></span><span><small>CVC</small><i>Hidden</i></span></div>
-            <i>Hidden</i>
+            <small>Email</small><i></i>
+            <small>Card number</small><i></i>
+            <div class="checkout-row"><span><small>Expiry</small><i></i></span><span><small>CVC</small><i></i></span></div>
+            <i></i>
           </div>
         </div>
       </div>
