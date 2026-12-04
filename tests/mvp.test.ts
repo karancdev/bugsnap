@@ -484,7 +484,7 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect([og.body.readUInt32BE(16), og.body.readUInt32BE(20)]).toEqual([1200, 630]);
 
     const llms = (await get('/llms.txt')).body.toString();
-    expect(llms).toMatch(/14 KB[\s\S]*GitHub Issues[\s\S]*webhooks/);
+    expect(llms).toMatch(/18 KB[\s\S]*GitHub Issues[\s\S]*webhooks/);
     expect(llms).toContain('XMLHttpRequest');
     expect(llms).not.toMatch(/collect network logs|sync issues/);
 
@@ -502,7 +502,7 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect(html).toContain('<title>BugSnap — Free Open-Source Bug Report Widget for Indie SaaS</title>');
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
     const app = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'SoftwareApplication');
-    expect(app).toMatchObject({ url: 'https://bugsnap.example/', offers: { price: '0' }, fileSize: '14KB' });
+    expect(app).toMatchObject({ url: 'https://bugsnap.example/', offers: { price: '0' }, fileSize: '18KB' });
     const faq = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
     expect(faq.mainEntity).toHaveLength(5);
     // Google requires FAQ answers in structured data to match visible page text.
@@ -514,8 +514,8 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect(html).toMatch(/id="pricing"[\s\S]*id="faq"[\s\S]*Marker\.io[\s\S]*Jam\.dev[\s\S]*Sentry/);
     expect(html).toContain('<p class="mock-title">');
     expect(html).not.toMatch(/h2 class="mock-title"|~9 KB/);
-    expect(html).toContain('<b>~14 KB</b> minified');
-    expect(html).toContain('<h3>~14 KB, zero deps.</h3>');
+    expect(html).toContain('<b>~18 KB</b> minified');
+    expect(html).toContain('<h3>~18 KB, zero deps.</h3>');
   } finally {
     await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
   }

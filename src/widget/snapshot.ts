@@ -1,8 +1,7 @@
 import { maxScreenshotChars } from '../shared/model.js';
 
 export type Area = { x: number; y: number; width: number; height: number };
-/** auto: the automatic rules, which the visitor can switch off. Owner masks, custom selectors, and passwords always apply. */
-export type SnapshotOptions = { selectors?: string[]; allInputs?: boolean; auto?: boolean; area?: Area; highlight?: Element };
+export type SnapshotOptions = { selectors?: string[]; allInputs?: boolean; area?: Area; highlight?: Element };
 export type ScreenshotMode = 'element' | 'viewport' | 'none';
 
 export const screenshotMode = (value: unknown): ScreenshotMode => value === 'viewport' || value === 'none' ? value : 'element';
@@ -25,17 +24,15 @@ const paymentFrame = /stripe|braintree|paypal|adyen|squareup|klarna|checkout\.co
 const paymentWidget = /StripeElement|braintree-hosted|adyen-checkout|paypal-button/;
 
 /** True when an element must be drawn as a solid redaction block instead of its content. */
-export function isMasked(el: Element, custom: string, unmasked: boolean, allInputs = false, auto = true): boolean {
+export function isMasked(el: Element, custom: string, unmasked: boolean, allInputs = false): boolean {
   const attr = (name: string) => el.getAttribute(name) ?? '';
   const type = attr('type').toLowerCase();
   if (el.hasAttribute('data-bugsnap-mask') || el.hasAttribute('data-bugsnap-private') || type === 'password') return true;
   if (custom && el.matches(custom)) return true;
   if (unmasked) return false;
-  const field = fields.test(el.tagName);
-  if (field && allInputs && !/^(hidden|submit|button|reset|image)$/.test(type)) return true;
-  if (!auto) return false;
-  if (field) {
-    return type === 'email' || type === 'tel' || sensitiveField.test(`${attr('autocomplete')} ${attr('name')} ${attr('id')} ${attr('placeholder')}`);
+  if (fields.test(el.tagName)) {
+    return allInputs && !/^(hidden|submit|button|reset|image)$/.test(type) || type === 'email' || type === 'tel'
+      || sensitiveField.test(`${attr('autocomplete')} ${attr('name')} ${attr('id')} ${attr('placeholder')}`);
   }
   if (el.tagName === 'IFRAME') return paymentFrame.test(`${attr('src')} ${attr('name')} ${attr('title')}`);
   return paymentWidget.test(attr('class'));
@@ -49,7 +46,7 @@ function validSelectors(selectors: string[]): string {
 }
 
 /** Approximate the visible page without reading form fields, fetching assets, or copying cross-origin content. */
-export function snapshot(width: number, height: number, { selectors = [], allInputs = false, auto = true, area, highlight }: SnapshotOptions = {}): string | undefined {
+export function snapshot(width: number, height: number, { selectors = [], allInputs = false, area, highlight }: SnapshotOptions = {}): string | undefined {
   try {
     const { x, y, width: w, height: h } = area ?? { x: 0, y: 0, width, height };
     // Crops are small, so they are drawn at up to 2x for legibility.
@@ -75,7 +72,7 @@ export function snapshot(width: number, height: number, { selectors = [], allInp
       if (node instanceof Element) {
         if (node.hasAttribute('data-bugsnap-widget')) continue;
         const unmasked = parentUnmasked || node.hasAttribute('data-bugsnap-unmask');
-        const masked = isMasked(node, custom, unmasked, allInputs, auto);
+        const masked = isMasked(node, custom, unmasked, allInputs);
         if (!masked && node.matches(excluded)) continue;
         const css = getComputedStyle(node);
         if (css.display === 'none' || css.visibility !== 'visible' || Number(css.opacity) === 0) continue;

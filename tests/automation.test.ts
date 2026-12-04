@@ -153,7 +153,7 @@ describe('GitHub REST call', () => {
   });
   it('ends the issue body with a BugSnap attribution link next to the report ID', () => {
     const { body } = githubIssueFor('acme/web', token, report);
-    expect(body.endsWith('\n_Filed automatically by [BugSnap](https://getbugsnap.pages.dev?ref=github-issue) (free 14 KB MIT bug widget) · report `r1`_\n')).toBe(true);
+    expect(body.endsWith('\n_Filed automatically by [BugSnap](https://getbugsnap.pages.dev?ref=github-issue) (free 18 KB MIT bug widget) · report `r1`_\n')).toBe(true);
   });
   it('fails on other errors without retrying', async () => {
     let count = 0;
