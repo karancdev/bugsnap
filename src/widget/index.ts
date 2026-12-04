@@ -82,7 +82,11 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         const width = Math.max(1, innerWidth), height = Math.max(1, innerHeight);
         const url = new URL(location.href);
         url.search = ''; url.hash = ''; url.username = ''; url.password = '';
-        const screenshot = snapshot(width, height);
+        const extra = (window as { BugSnapConfig?: { mask?: unknown; maskAllInputs?: unknown } }).BugSnapConfig;
+        const screenshot = snapshot(width, height, {
+          selectors: [config.mask ?? '', ...(Array.isArray(extra?.mask) ? extra.mask.filter(item => typeof item === 'string') : [])],
+          allInputs: extra?.maskAllInputs === true || (config.maskAllInputs !== undefined && config.maskAllInputs !== 'false'),
+        });
         context = { url: url.href, viewport: { width, height }, userAgent: navigator.userAgent.slice(0, 512),
           capturedAt: new Date().toISOString(), errors: errors.read(), ...(screenshot && { screenshot }) };
         form.reset();

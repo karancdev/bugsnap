@@ -1,9 +1,24 @@
+const luhn = (digits: string) => [...digits].reverse()
+  .reduce((sum, d, i) => sum + (i % 2 ? (+d * 2 > 9 ? +d * 2 - 9 : +d * 2) : +d), 0) % 10 === 0;
+
+/** Redacts credentials, card numbers, emails, and URL query strings that pages often log in error text. */
+export function scrub(message: string): string {
+  return message
+    .replace(/\b([\w-]*?(?:authorization|cookie|api[_-]?key|token|secret|password|passwd|pwd|cvc|cvv|card[_-]?number|ssn|session[_-]?id))(["']?\s*[:=]\s*)(bearer\s+|basic\s+)?("[^"]*"|'[^']*'|[^\s,;&})\]]+)/gi,
+      (_, key: string, separator: string, _scheme, value: string) => `${key}${separator}${/^["']/.test(value) ? `${value[0]}[redacted]${value[0]}` : '[redacted]'}`)
+    .replace(/\bbearer\s+[\w.~+/-]+=*/gi, 'Bearer [redacted]')
+    .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]')
+    .replace(/(https?:\/\/[^\s?#"']+)[?#][^\s"']*/gi, '$1')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
+    .replace(/\b\d(?:[ -]?\d){12,18}\b/g, match => luhn(match.replace(/\D/g, '')) ? '[card]' : match);
+}
+
 export function errorBuffer() {
   const entries: string[] = [];
   return {
     add(message: string) {
       if (entries.length === 20) entries.shift();
-      entries.push(message.slice(0, 500));
+      entries.push(scrub(message.slice(0, 1000)).slice(0, 500));
     },
     read() { return [...entries]; },
   };

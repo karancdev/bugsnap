@@ -20,6 +20,28 @@ The dashboard generates this tag for each project. Optional attributes: `data-ap
 
 In every mode, clicking an element with `data-bugsnap-open` or calling `window.BugSnap.open()` opens the report form. After a report is sent, the widget closes and hides its button or popup for the rest of the page visit.
 
+### Screenshot privacy
+
+Snapshots are redrawn from the DOM, so input values, frames, images, and video are never copied. Sensitive areas are also drawn as solid gray "Hidden" blocks. The live page is never modified, so nothing flickers.
+
+- Masked automatically: password, email, and phone inputs; fields whose `autocomplete`, `name`, `id`, or `placeholder` mentions `cc-`, card, CVC/CVV, billing, IBAN, SSN, secret, token, or password; Stripe, Braintree, PayPal, Adyen, Square, Klarna, and similar payment iframes; and Stripe Elements, Braintree hosted fields, and Adyen containers.
+- `data-bugsnap-mask` (or the older `data-bugsnap-private`) on any element masks it and everything inside it.
+- `data-bugsnap-unmask` on an element turns the automatic rules off for it and its children. Password fields, `data-bugsnap-mask`, and your own selectors still apply.
+- `data-mask=".order-summary, #address"` on the script tag masks extra CSS selectors. Invalid selectors are ignored.
+- `data-mask-all-inputs` on the script tag masks every visible form field.
+- The same options can be set in JavaScript, before or after the script loads: `window.BugSnapConfig = { mask: ['.order-summary'], maskAllInputs: true }`.
+
+```html
+<form>
+  <input name="email" type="email">                <!-- masked automatically -->
+  <input autocomplete="cc-number">                  <!-- masked automatically -->
+  <div data-bugsnap-mask>Ship to Jane Doe…</div>     <!-- masked by you -->
+</form>
+<script src="https://your-bugsnap-host/widget.js" data-project-key="YOUR_PROJECT_KEY"
+  data-mask=".order-summary" defer></script>
+```
+
+Captured error text is scrubbed before it is stored in the report: `Authorization`, `Cookie`, token, secret, API key, password, CVC, and session values become `[redacted]`, as do Bearer tokens and JWTs. Card numbers that pass a Luhn check become `[card]`, email addresses become `[email]`, and query strings are dropped from URLs. Network entries only ever record the method, origin, path, and status, never headers or bodies.
 ## Hosted or self-hosted
 
 - **Free hosted:** sign up and paste the snippet. Each account gets up to 5 projects and 100 reports a month (fair use). The "Powered by BugSnap" badge is optional.
@@ -111,7 +133,7 @@ Over the project limit, project creation returns 403. Over the monthly report li
 - On Workers and HTTPS origins, responses include `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
 - Sessions are signed, HTTP-only cookies that last eight hours. Signing out revokes the session. Workers keep revocations in D1; Node keeps them in memory until restart, so rotate `BUGSNAP_SESSION_SECRET` to end every session.
 - Each account sees only its own projects and reports. Another account's project or report answers 404.
-- Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, images, and anything inside `data-bugsnap-private`. Reporters can preview or remove the snapshot. Page URL query strings and fragments are dropped. Error messages and visible text can still contain private data.
+- Snapshots redraw visible page backgrounds and text instead of capturing browser pixels. They omit form values, frames, and images, and draw password, email, phone, card, and payment fields, payment iframes, and anything marked `data-bugsnap-mask` or matched by `data-mask` as solid blocks (see [Screenshot privacy](#screenshot-privacy)). Reporters can preview or remove the snapshot. Page URL query strings and fragments are dropped, and error text is scrubbed of credentials, card numbers, and emails. Other visible text and unusual error formats can still contain private data, so mask anything sensitive.
 - Webhooks carry the full report, including the reporter's email and screenshot, so only point them at endpoints you trust. In production they require a public HTTPS hostname (no IP literals, ports, credentials, `localhost`, `.local`, or `.internal`), time out after 5 seconds, and never follow redirects. Node also pins DNS to public addresses for each delivery. Stored webhook URLs are never returned by the API.
 - GitHub tokens are stored server-side (the `github_token` column on D1) and are never returned by the API; the dashboard only shows `✓ Connected to owner/repo`. Use a fine-grained token limited to one repository and Issues access.
 - The widget needs the host page's content security policy to allow the script, requests to the API, inline styles, and JPEG data images.
