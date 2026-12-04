@@ -133,7 +133,7 @@ function setupSimulation(trigger: HTMLButtonElement) {
   });
 
   document.querySelector('#sim-report')!.addEventListener('click', () => {
-    const chips = [location.pathname || '/', `${innerWidth}×${innerHeight}`, '1 console error', 'snapshot'].map(label => {
+    const chips = [location.pathname || '/', `${innerWidth}×${innerHeight}`, '1 console error', 'masked snapshot'].map(label => {
       const chip = document.createElement('span');
       chip.textContent = label;
       return chip;

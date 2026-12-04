@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BugSnap — Free Open-Source Bug Report Widget for Indie SaaS</title>
-  <meta name="description" content="18 KB, 1-line MIT bug widget. Stays hidden until a crash, dead button, or failed API call—then captures context and sends Markdown to GitHub or AI coders.">
+  <meta name="description" content="18 KB, 1-line MIT bug widget. Hidden until a crash, dead button or failed API call, then sends a masked screenshot, scrubbed errors and Markdown to GitHub or your AI.">
   <link rel="canonical" href="__BUGSNAP_ORIGIN__/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BugSnap">
   <meta property="og:title" content="BugSnap — Free Open-Source Bug Report Widget">
-  <meta property="og:description" content="18 KB, 1-line MIT widget. Hidden until a bug hits, then sends screenshot, console errors &amp; Markdown to GitHub or your AI coding agent.">
+  <meta property="og:description" content="18 KB, 1-line MIT widget. Hidden until a bug hits, then sends a masked screenshot, scrubbed console errors &amp; Markdown to GitHub or your AI coding agent.">
   <meta property="og:url" content="__BUGSNAP_ORIGIN__/">
   <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -16,11 +16,11 @@
   <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BugSnap — Free Open-Source Bug Report Widget">
-  <meta name="twitter:description" content="18 KB, 1-line MIT widget. Auto-detects dead buttons, crashes &amp; failed API calls. Sends AI-ready Markdown to GitHub or webhooks.">
+  <meta name="twitter:description" content="18 KB, 1-line MIT widget. Catches dead buttons, crashes &amp; failed API calls. Masked screenshots, scrubbed logs, AI-ready Markdown to GitHub or webhooks.">
   <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
   <meta name="theme-color" content="#f8fafc">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","softwareVersion":"0.1.0","fileSize":"18KB","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["1-line 18 KB embeddable bug report widget with zero dependencies","Auto-detects dead buttons, JS crashes, failed API calls, broken assets, and UI freezes","Captures viewport snapshot, page URL, and last 20 errors","Auto-opens GitHub Issues and fires HTTPS, Slack, or Discord webhooks","1-click Markdown export for Cursor, Claude Code, Copilot, and Factory Droid","Free hosted tier and MIT self-hosting on Node 24 or Cloudflare Workers + D1"]},{"@type":"SoftwareSourceCode","name":"BugSnap","codeRepository":"https://github.com/karancdev/bugsnap","license":"https://opensource.org/licenses/MIT","programmingLanguage":"TypeScript","runtimePlatform":["Node.js 24","Cloudflare Workers"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is BugSnap different from Marker.io or Jam.dev?","acceptedAnswer":{"@type":"Answer","text":"BugSnap is 100% free and MIT open-source ($0 forever, hosted or self-hosted), weighs ~18 KB with zero dependencies, and requires no browser extension. In on-error mode it stays hidden from visitors until a real bug occurs, then outputs AI-ready Markdown to GitHub Issues or webhooks."}},{"@type":"Question","name":"What bugs does BugSnap detect automatically?","acceptedAnswer":{"@type":"Answer","text":"When using data-trigger=\"on-error\", BugSnap watches for uncaught window errors, unhandled promise rejections, console.error calls, failed fetch or XHR API requests (5xx or 404/422/429 on /api/*), broken images or assets, dead or unresponsive buttons, and UI freezes."}},{"@type":"Question","name":"How does BugSnap work with AI coding agents like Cursor, Claude, or Copilot?","acceptedAnswer":{"@type":"Answer","text":"Every report formats the user's note, URL, viewport, and last 20 errors into clean Markdown. You can copy it in one click, fire an HTTPS webhook to your agent, or auto-open a labeled GitHub Issue so Copilot, Cursor, Claude Code, or Factory Droid can generate a fix PR."}},{"@type":"Question","name":"Is BugSnap really free forever?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap is MIT-licensed with no paid tiers. The free hosted service includes up to 5 projects and 100 reports per month per account, and you can self-host on Node 24 or Cloudflare Workers + D1 with no limits."}},{"@type":"Question","name":"Does the viewport snapshot leak private user data?","acceptedAnswer":{"@type":"Answer","text":"No. BugSnap redraws visible page backgrounds and text instead of capturing raw browser pixels, omits form input values, frames, and images, automatically masks password, email, card, and payment fields and payment iframes (plus anything marked data-bugsnap-mask), scrubs tokens and card numbers from error text, and strips URL query strings and fragments. Reporters can also remove the snapshot before sending."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},{"@type":"SoftwareApplication","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","softwareVersion":"0.1.0","fileSize":"18KB","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["1-line 18 KB embeddable bug report widget with zero dependencies","Auto-detects dead buttons, JS crashes, failed API calls, broken assets, and UI freezes","Captures a masked, element-cropped snapshot (Cropped / Full / No screenshot), page URL, and last 20 errors","Private by default: always-on screenshot masking, tokens, cards and emails scrubbed from error text, no session replay","Auto-opens GitHub Issues and fires HTTPS, Slack, or Discord webhooks","1-click Markdown export for Cursor, Claude Code, Copilot, and Factory Droid","Free hosted tier and MIT self-hosting on Node 24 or Cloudflare Workers + D1"]},{"@type":"VideoObject","name":"BugSnap launch video","description":"51-second walkthrough: a visitor hits a checkout bug, BugSnap sends a masked, cropped screenshot with scrubbed errors, a GitHub issue opens, and an AI agent fixes it.","thumbnailUrl":"__BUGSNAP_ORIGIN__/launch-poster.jpg","contentUrl":"__BUGSNAP_ORIGIN__/launch.mp4","uploadDate":"2026-12-04","duration":"PT51S"},{"@type":"SoftwareSourceCode","name":"BugSnap","codeRepository":"https://github.com/karancdev/bugsnap","license":"https://opensource.org/licenses/MIT","programmingLanguage":"TypeScript","runtimePlatform":["Node.js 24","Cloudflare Workers"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is BugSnap different from Marker.io or Jam.dev?","acceptedAnswer":{"@type":"Answer","text":"BugSnap is 100% free and MIT open-source ($0 forever, hosted or self-hosted), weighs ~18 KB with zero dependencies, and requires no browser extension. In on-error mode it stays hidden from visitors until a real bug occurs, then outputs AI-ready Markdown to GitHub Issues or webhooks."}},{"@type":"Question","name":"What bugs does BugSnap detect automatically?","acceptedAnswer":{"@type":"Answer","text":"When using data-trigger=\"on-error\", BugSnap watches for uncaught window errors, unhandled promise rejections, console.error calls, failed fetch or XHR API requests (5xx or 404/422/429 on /api/*), broken images or assets, dead or unresponsive buttons, and UI freezes."}},{"@type":"Question","name":"How does BugSnap work with AI coding agents like Cursor, Claude, or Copilot?","acceptedAnswer":{"@type":"Answer","text":"Every report formats the user's note, URL, viewport, and last 20 errors into clean Markdown. You can copy it in one click, fire an HTTPS webhook to your agent, or auto-open a labeled GitHub Issue so Copilot, Cursor, Claude Code, or Factory Droid can generate a fix PR."}},{"@type":"Question","name":"Is BugSnap really free forever?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap is MIT-licensed with no paid tiers. The free hosted service includes up to 5 projects and 100 reports per month per account, and you can self-host on Node 24 or Cloudflare Workers + D1 with no limits."}},{"@type":"Question","name":"Does the viewport snapshot leak private user data?","acceptedAnswer":{"@type":"Answer","text":"No. BugSnap redraws visible page backgrounds and text instead of capturing raw browser pixels, omits form input values, frames, and images, automatically masks password, email, card, and payment fields and payment iframes (plus anything marked data-bugsnap-mask), scrubs tokens and card numbers from error text, and strips URL query strings and fragments. Masking is always on, and reporters see the masked preview and choose Cropped, Full, or No screenshot before sending."}}]}]}</script>
   <link rel="stylesheet" href="/site.css">
   <script type="module" src="/landing.js"></script>
 </head>
@@ -39,13 +39,13 @@
   <section class="hero card" aria-labelledby="headline">
     <div>
       <div class="hero-mascot"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg><span class="bubble">hi! i eat bugs.</span></div>
-      <h1 id="headline">catch every bug. <span class="soft">one script tag. zero guesswork.</span></h1>
-      <p class="lead">Paste one line. BugSnap stays out of sight until a bug hits, then a tiny popup lets visitors report it with the URL, viewport, console errors and a snapshot attached. It hides after they send, and you paste the report into your AI coder as Markdown.</p>
+      <h1 id="headline">catch every bug. <span class="soft">never lose a customer to a silent bug.</span></h1>
+      <p class="lead">Paste one line. BugSnap stays out of sight until a bug hits, then a tiny popup lets visitors report it with the URL, console errors and a masked screenshot attached. Card numbers, emails and tokens never leave the page. The report lands in GitHub or your AI coder as Markdown, ready to fix.</p>
       <div class="actions">
         <a class="button" href="/signup">start free</a>
-        <a class="button secondary" href="#how">watch it work</a>
+        <a class="button secondary" href="#funnel">watch the 51s video</a>
       </div>
-      <p class="proof-line"><b>~18 KB</b> minified · pops up only when a bug hits · 100% Free &amp; Open Source (MIT)</p>
+      <p class="proof-line"><b>~18 KB</b> minified · private by default · 100% Free &amp; Open Source (MIT)</p>
       <div class="install-strip">
         <span aria-hidden="true" class="prompt">$</span>
         <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code>
@@ -75,7 +75,7 @@
 
         <div id="panel-inbox" role="tabpanel" aria-labelledby="tab-inbox">
           <div class="mini-shot" aria-label="Captured viewport showing disabled payment button and discount error" role="img">
-            <div class="mini-top"><span>https://shop.example/checkout</span><span>Viewport snapshot</span></div>
+            <div class="mini-top"><span>https://shop.example/checkout</span><span>Masked snapshot</span></div>
             <div class="mini-content">
               <div class="mini-product">
                 <div class="product-art" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8h14"/></svg></div>
@@ -121,9 +121,15 @@ Checkout stalls after applying coupon.
     <div class="section-head">
       <p class="eyebrow">how it works</p>
       <h2 id="how-title">from visitor bug to AI fix in 30 seconds.</h2>
-      <p class="section-intro">Set it up once. Then a visitor reports a frozen checkout, BugSnap sends it straight to GitHub or your webhook, and your AI agent opens the fix PR. No floating button cluttering the page: the popup shows up only when something breaks, and hides itself after the report is sent.</p>
+      <p class="section-intro">A visitor hits a bug, BugSnap sends a masked report straight to GitHub or your webhook, and your AI agent opens the fix PR. No floating button cluttering the page: the popup shows only when something breaks and hides itself after sending.</p>
     </div>
 
+    <figure class="launch" id="funnel">
+      <video controls playsinline preload="metadata" poster="/launch-poster.jpg" width="1280" height="720" aria-label="BugSnap launch video, 51 seconds, with voiceover">
+        <source src="/launch.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>See it in 51 seconds.</b> A visitor hits a bug, BugSnap sends a masked, cropped snapshot with the errors, and your AI opens the fix PR.</figcaption>
+    </figure>
     <div class="setup" role="group" aria-labelledby="setup-title">
       <p class="setup-title" id="setup-title"><b>Set up once</b><span>about 30 seconds</span></p>
       <ol class="setup-strip">
@@ -139,18 +145,12 @@ Checkout stalls after applying coupon.
         </li>
         <li class="setup-step is-optional">
           <span class="setup-num" aria-hidden="true">3</span>
-          <div class="setup-text"><b>Optional: connect GitHub or a webhook</b><small>Every new bug auto-sends to your AI agent.</small></div>
-          <span class="setup-tags setup-act"><span>GitHub issues</span><span>Webhook</span></span>
+          <div class="setup-text"><b>Optional: connect GitHub, Slack or Discord</b><small>Every new bug opens an issue or pings your channel.</small></div>
+          <span class="setup-tags setup-act"><span>GitHub issues</span><span>Slack</span><span>Discord</span><span>Webhook</span></span>
         </li>
       </ol>
       <p class="feedback setup-status" id="setup-status" role="status"></p>
     </div>
-    <figure class="launch" id="funnel">
-      <video controls playsinline preload="metadata" poster="/launch-poster.jpg" width="1280" height="720" aria-label="BugSnap launch video, 51 seconds, with voiceover">
-        <source src="/launch.mp4" type="video/mp4">
-      </video>
-      <figcaption><b>See it in 51 seconds.</b> A visitor hits a bug, BugSnap sends a masked, cropped snapshot with the errors, and your AI opens the fix PR.</figcaption>
-    </figure>
     <div class="simulate">
       <button type="button" class="sim-btn" id="simulate-bug"><svg viewBox="0 0 10 10" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM7 0h1v1H7zM3 1h1v1H3zM6 1h1v1H6zM2 2h6v1H2zM0 3h1v1H0zM9 3h1v1H9zM1 4h8v1H1zM2 3h6v1H2zM2 5h6v3H2zM0 6h2v1H0zM8 6h2v1H8zM3 8h4v1H3z"/></svg>Simulate a bug on this page</button>
       <p>Fires a fake error right here and shows the real <code>on-error</code> popup flow: report it, see the thank-you, watch the popup hide itself. Nothing is sent or stored.</p>
@@ -168,8 +168,9 @@ Checkout stalls after applying coupon.
 Checkout stalls after I apply a discount.
 Page: https://shop.example/checkout
 Viewport: 1440 × 900
-Console errors: POST /api/discount 500</code></pre>
-        <div class="compare-tags good"><span>Exact URL</span><span>Last 20 errors</span><span>Optional snapshot</span><span>Ready for AI fix</span></div>
+Console errors: POST /api/discount 500
+Snapshot: cropped around "Pay $48.00", masked</code></pre>
+        <div class="compare-tags good"><span>Exact URL</span><span>Last 20 errors</span><span>Masked snapshot</span><span>Ready for AI fix</span></div>
       </div>
     </div>
   </section>
@@ -180,11 +181,11 @@ Console errors: POST /api/discount 500</code></pre>
       <h2 id="features-title">small widget. all the context.</h2>
     </div>
     <div class="features">
-      <article class="feature card"><span class="px-icon px-orange"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9a3412" d="M2 0h1v1h-1zM7 0h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM2 2h6v1h-6zM0 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1z"/><path fill="#f97316" d="M2 3h6v1h-6zM2 4h6v1h-6zM2 5h6v1h-6zM2 6h6v1h-6zM2 7h6v1h-6zM3 8h4v1h-4z"/></svg></span><h3>console errors, caught.</h3><p>The last 20 errors and failed requests ride along with every report, so you never ask "what did the console say?" again.</p></article>
-      <article class="feature card"><span class="px-icon px-sky"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#075985" d="M3 1h3v1h-3zM1 2h8v1h-8zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM8 5h1v1h-1zM1 6h1v1h-1zM4 6h2v1h-2zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z"/><path fill="#38bdf8" d="M2 3h6v1h-6zM2 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h2v1h-2zM6 7h2v1h-2z"/><path fill="#fff" d="M4 4h2v1h-2zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM4 7h2v1h-2z"/></svg></span><h3>auto snapshots.</h3><p>An optional viewport snapshot shows roughly what the user saw. They can switch it off before sending.</p></article>
+      <article class="feature card"><span class="px-icon px-orange"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9a3412" d="M2 0h1v1h-1zM7 0h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM2 2h6v1h-6zM0 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1z"/><path fill="#f97316" d="M2 3h6v1h-6zM2 4h6v1h-6zM2 5h6v1h-6zM2 6h6v1h-6zM2 7h6v1h-6zM3 8h4v1h-4z"/></svg></span><h3>console errors, caught.</h3><p>The last 20 errors and failed requests ride along with every report, with tokens, cards and emails scrubbed out first.</p></article>
+      <article class="feature card"><span class="px-icon px-sky"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#075985" d="M3 1h3v1h-3zM1 2h8v1h-8zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM8 5h1v1h-1zM1 6h1v1h-1zM4 6h2v1h-2zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z"/><path fill="#38bdf8" d="M2 3h6v1h-6zM2 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h2v1h-2zM6 7h2v1h-2z"/><path fill="#fff" d="M4 4h2v1h-2zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM4 7h2v1h-2z"/></svg></span><h3>masked, cropped snapshots.</h3><p>Cropped to the broken element, with card, email and password fields masked before capture. Visitors pick Cropped, Full or No screenshot.</p></article>
       <article class="feature card"><span class="px-icon px-violet"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b21b6" d="M1 0h6v1h-6zM1 1h1v1h-1zM6 1h2v1h-2zM1 2h1v1h-1zM7 2h2v1h-2zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1zM1 9h8v1h-8z"/><path fill="#fff" d="M2 1h4v1h-4zM2 2h5v1h-5zM2 3h1v1h-1zM6 3h2v1h-2zM2 4h6v1h-6zM2 5h1v1h-1zM7 5h1v1h-1zM2 6h6v1h-6zM2 7h1v1h-1zM7 7h1v1h-1zM2 8h6v1h-6z"/><path fill="#a78bfa" d="M3 3h3v1h-3zM3 5h4v1h-4zM3 7h4v1h-4z"/></svg></span><h3>copy as markdown.</h3><p>One click turns a report into clean Markdown your AI coder can act on in a single paste.</p></article>
       <article class="feature card"><span class="px-icon px-emerald"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#047857" d="M4 0h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM0 3h3v1h-3zM7 3h3v1h-3zM1 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM8 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM1 9h2v1h-2zM7 9h2v1h-2z"/><path fill="#10b981" d="M4 1h2v1h-2zM4 2h2v1h-2zM3 3h4v1h-4zM2 4h6v1h-6zM3 5h4v1h-4zM2 6h6v1h-6zM2 7h2v1h-2zM6 7h2v1h-2zM1 8h2v1h-2zM7 8h2v1h-2z"/></svg></span><h3>mit open source.</h3><p>Use the free hosted inbox, or self-host on Node 24 or Cloudflare Workers + D1. Read every line.</p></article>
-      <article class="feature card"><span class="px-icon px-pink"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9d174d" d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2z"/><path fill="#f472b6" d="M2 1h6v1h-6zM2 2h5v1h-5zM2 3h4v1h-4zM7 3h1v1h-1zM3 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM5 5h3v1h-3zM3 6h4v1h-4zM3 7h4v1h-4zM4 8h2v1h-2z"/><path fill="#fff" d="M7 2h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM3 5h2v1h-2z"/></svg></span><h3>smart triggers, zero clutter.</h3><p>Only pops up when a bug hits, or attach it to any button on your page. It hides itself after a report is sent.</p></article>
+      <article class="feature card"><span class="px-icon px-pink"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9d174d" d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2z"/><path fill="#f472b6" d="M2 1h6v1h-6zM2 2h5v1h-5zM2 3h4v1h-4zM7 3h1v1h-1zM3 4h2v1h-2zM6 4h2v1h-2zM2 5h1v1h-1zM5 5h3v1h-3zM3 6h4v1h-4zM3 7h4v1h-4zM4 8h2v1h-2z"/><path fill="#fff" d="M7 2h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM3 5h2v1h-2z"/></svg></span><h3>smart triggers, zero clutter.</h3><p>Pops up only on a real bug: crashes, failed API calls, dead buttons, freezes. Or attach it to any button. It hides itself after sending.</p></article>
       <article class="feature card"><span class="px-icon px-gold"><svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a16207" d="M5 0h3v1h-3zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h4v1h-4zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM2 9h3v1h-3z"/><path fill="#facc15" d="M5 1h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h6v1h-6zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2z"/></svg></span><h3>~18 KB, zero deps.</h3><p>One deferred script tag, no runtime dependencies, isolated in its own shadow root so it never touches your styles.</p></article>
     </div>
   </section>
@@ -224,9 +225,12 @@ Console errors: POST /api/discount 500</code></pre>
     </div>
     <div class="privacy-demo card" aria-labelledby="privacy-title">
       <div class="privacy-copy">
-        <span class="pill tone-open">screenshot privacy</span>
-        <h3 id="privacy-title">checkout data never leaves the page.</h3>
-        <p>Snapshots are redrawn from the DOM, not copied from pixels, and sensitive spots become solid blocks. Passwords, emails, phone and card fields, and hosted payment frames are masked automatically. The image is cropped to the broken element, and visitors pick Cropped, Full, or No screenshot before sending. Your live page is never touched.</p>
+        <span class="pill tone-open">private by default</span>
+        <h3 id="privacy-title">masked before the screenshot is even taken.</h3>
+        <p>Snapshots are redrawn from the DOM, not copied from pixels. Passwords, emails, phone and card fields, and hosted payment frames become solid blocks before the image exists. Masking is always on, and your live page is never touched.</p>
+        <p class="privacy-label">error text, scrubbed too</p>
+        <code class="privacy-code scrub-log">Checkout failed · token Bearer <mark>[redacted]</mark> · card <mark>[card]</mark> · <mark>[email]</mark></code>
+        <p class="privacy-label">mask anything else</p>
         <code class="privacy-code">&lt;div data-bugsnap-mask&gt;…&lt;/div&gt;
 &lt;script … data-mask=".order-summary" data-screenshot-mode="element"&gt;</code>
       </div>
@@ -240,15 +244,28 @@ Console errors: POST /api/discount 500</code></pre>
             <label>CVC <input autocomplete="cc-csc" value="123" readonly tabindex="-1"></label>
           </div>
           <p class="ship" data-bugsnap-mask>Ship to Jane Doe, 12 Main St</p>
+          <span class="demo-pay">Pay $48.00</span>
         </div>
-        <div class="mini-shot masked-shot" role="img" aria-label="BugSnap snapshot of the same checkout with every sensitive field replaced by a solid gray block">
-          <div class="mini-top"><span>shop.example/checkout</span><span>Snapshot</span></div>
-          <div class="mini-content">
-            <small>Email</small><i></i>
-            <small>Card number</small><i></i>
-            <div class="checkout-row"><span><small>Expiry</small><i></i></span><span><small>CVC</small><i></i></span></div>
-            <i></i>
+        <div class="shot-col">
+          <p class="privacy-label">what bugsnap sends</p>
+          <div class="mini-shot masked-shot" role="img" aria-label="BugSnap snapshot of the same checkout with every sensitive field replaced by a solid gray block">
+            <div class="mini-top"><span>shop.example/checkout</span><span class="lbl-crop">Cropped</span><span class="lbl-full">Full</span></div>
+            <div class="mini-content">
+              <div class="ms-top"><small>Email</small><i></i><small>Card number</small><i></i></div>
+              <div class="checkout-row"><span><small>Expiry</small><i></i></span><span><small>CVC</small><i></i></span></div>
+              <i class="ms-ship"></i>
+              <b class="ms-pay">Pay $48.00</b>
+            </div>
+            <p class="ms-none">No screenshot attached.</p>
           </div>
+        </div>
+        <div class="shot-pick">
+          <div class="shot-switch" role="radiogroup" aria-label="Screenshot">
+            <label><input type="radio" name="privacy-shot" value="crop" checked>Cropped</label>
+            <label><input type="radio" name="privacy-shot" value="full">Full</label>
+            <label><input type="radio" name="privacy-shot" value="none">No screenshot</label>
+          </div>
+          <p class="shot-note" aria-live="polite"><span class="note-crop">Cropped around button "Pay $48.00". Sensitive details are masked.</span><span class="note-full">Full visible page. Sensitive details are masked.</span><span class="note-none">No screenshot. Only the error details will be sent.</span></p>
         </div>
       </div>
     </div>
@@ -316,7 +333,7 @@ Console errors: POST /api/discount 500</code></pre>
       <article class="faq-item card"><h4>What bugs does BugSnap detect automatically?</h4><p>When using <code>data-trigger="on-error"</code>, BugSnap watches for uncaught window errors, unhandled promise rejections, console.error calls, failed fetch or XHR API requests (5xx or 404/422/429 on /api/*), broken images or assets, dead or unresponsive buttons, and UI freezes.</p></article>
       <article class="faq-item card"><h4>How does BugSnap work with AI coding agents like Cursor, Claude, or Copilot?</h4><p>Every report formats the user's note, URL, viewport, and last 20 errors into clean Markdown. You can copy it in one click, fire an HTTPS webhook to your agent, or auto-open a labeled GitHub Issue so Copilot, Cursor, Claude Code, or Factory Droid can generate a fix PR.</p></article>
       <article class="faq-item card"><h4>Is BugSnap really free forever?</h4><p>Yes. BugSnap is MIT-licensed with no paid tiers. The free hosted service includes up to 5 projects and 100 reports per month per account, and you can self-host on Node 24 or Cloudflare Workers + D1 with no limits.</p></article>
-      <article class="faq-item card"><h4>Does the viewport snapshot leak private user data?</h4><p>No. BugSnap redraws visible page backgrounds and text instead of capturing raw browser pixels, omits form input values, frames, and images, automatically masks password, email, card, and payment fields and payment iframes (plus anything marked <code>data-bugsnap-mask</code>), scrubs tokens and card numbers from error text, and strips URL query strings and fragments. Reporters can also remove the snapshot before sending.</p></article>
+      <article class="faq-item card"><h4>Does the viewport snapshot leak private user data?</h4><p>No. BugSnap redraws visible page backgrounds and text instead of capturing raw browser pixels, omits form input values, frames, and images, automatically masks password, email, card, and payment fields and payment iframes (plus anything marked <code>data-bugsnap-mask</code>), scrubs tokens and card numbers from error text, and strips URL query strings and fragments. Masking is always on, and reporters see the masked preview and choose Cropped, Full, or No screenshot before sending.</p></article>
     </div>
   </section>
 </main>
@@ -332,7 +349,7 @@ Console errors: POST /api/discount 500</code></pre>
     <a href="/dashboard">open inbox</a>
     <a href="/llms.txt">product facts</a>
   </div>
-  <p class="footer-note">MIT licensed. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
 </footer>
 <div class="sim-toast" id="sim-toast" role="alert" hidden><span class="err-x" aria-hidden="true">✕</span><span><b>Uncaught TypeError (simulated)</b>Cannot read properties of undefined (reading 'total')</span></div>
 <div class="sim-pill" id="sim-pill" hidden><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/></svg><span>Something broke?</span><button type="button" class="compact" id="sim-report">Report bug</button><button type="button" class="sim-x" id="sim-dismiss" aria-label="Dismiss">×</button></div>

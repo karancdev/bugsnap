@@ -376,7 +376,7 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   const html = await readFile('dist/index.html', 'utf8');
   expect(html).toContain('<script src="/widget.js" data-project-key="demo" defer></script>');
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
-  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'SoftwareSourceCode', 'FAQPage']);
+  expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'VideoObject', 'SoftwareSourceCode', 'FAQPage']);
   expect(JSON.stringify(schema)).toContain('MIT');
   expect(html).toContain('Free &amp; Open Source');
   expect(html).toContain('https://github.com/karancdev/bugsnap');
@@ -457,11 +457,11 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
   await once(server, 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No port');
-  const get = (path: string) => new Promise<{ status: number; type: string; body: Buffer }>((done, fail) => {
-    const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path, headers: { host: 'bugsnap.example' } }, res => {
+  const get = (path: string, headers: Record<string, string> = {}) => new Promise<{ status: number; type: string; range?: string; body: Buffer }>((done, fail) => {
+    const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path, headers: { host: 'bugsnap.example', ...headers } }, res => {
       const chunks: Buffer[] = [];
       res.on('data', chunk => chunks.push(chunk as Buffer));
-      res.on('end', () => done({ status: res.statusCode ?? 0, type: String(res.headers['content-type']), body: Buffer.concat(chunks) }));
+      res.on('end', () => done({ status: res.statusCode ?? 0, type: String(res.headers['content-type']), range: res.headers['content-range'], body: Buffer.concat(chunks) }));
       res.on('error', fail);
     });
     req.on('error', fail);
@@ -482,6 +482,14 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect([og.status, og.type]).toEqual([200, 'image/png']);
     expect(og.body.subarray(1, 4).toString()).toBe('PNG');
     expect([og.body.readUInt32BE(16), og.body.readUInt32BE(20)]).toEqual([1200, 630]);
+
+    const video = await get('/launch.mp4');
+    expect([video.status, video.type]).toEqual([200, 'video/mp4']);
+    expect(video.body.subarray(4, 8).toString()).toBe('ftyp');
+    const part = await get('/launch.mp4', { range: 'bytes=0-99' });
+    expect([part.status, part.range, part.body.length]).toEqual([206, `bytes 0-99/${video.body.length}`, 100]);
+    expect((await get('/launch.mp4', { range: `bytes=${video.body.length}-` })).status).toBe(416);
+    expect((await get('/launch-poster.jpg')).type).toBe('image/jpeg');
 
     const llms = (await get('/llms.txt')).body.toString();
     expect(llms).toMatch(/18 KB[\s\S]*GitHub Issues[\s\S]*webhooks/);

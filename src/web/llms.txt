@@ -15,6 +15,7 @@ BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In
 
 ## Links
 - [Homepage & live demo](https://getbugsnap.pages.dev/)
+- [Launch video, 51 seconds](https://getbugsnap.pages.dev/launch.mp4)
 - [Free & open-source details](https://getbugsnap.pages.dev/#pricing)
 - [Create a free account](https://getbugsnap.pages.dev/signup)
 - [GitHub repository (MIT)](https://github.com/karancdev/bugsnap)
