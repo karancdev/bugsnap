@@ -29,7 +29,7 @@ export function githubIssueFor(repo: string, token: string, report: Report): Git
   return {
     repo, token,
     title: `[BugSnap] ${firstLine(report.description, 80)}`,
-    body: `${markdown(report)}\n_Filed automatically by BugSnap · report \`${report.id}\`_\n`,
+    body: `${markdown(report)}\n_Filed automatically by [BugSnap](https://getbugsnap.pages.dev?ref=github-issue) (free 14 KB MIT bug widget) · report \`${report.id}\`_\n`,
     labels: ['bugsnap', report.category],
   };
 }

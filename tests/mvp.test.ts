@@ -386,6 +386,47 @@ it('builds a standalone classic script under 20 KB that the landing page actuall
   expect(llms).toContain('MIT');
 });
 
+it('renders a clickable Powered by BugSnap link in the widget dialog and removes it when hideBadge is on', async () => {
+  const widget = await readFile('dist/widget.js', 'utf8');
+  class FakeScript { dataset = { projectKey: 'demo' }; src = 'https://example.test/widget.js'; }
+  type Fake = Record<string, unknown> & { innerHTML: string; remove: ReturnType<typeof vi.fn>; querySelector: (selector: string) => Fake };
+  const fake = (tagName: string): Fake => {
+    const found = new Map<string, Fake>();
+    return {
+      tagName, dataset: {}, style: { setProperty() {} }, hidden: false, innerHTML: '', className: '',
+      setAttribute() {}, removeAttribute() {}, addEventListener() {}, append() {}, showModal() {}, close() {}, remove: vi.fn(),
+      attachShadow: () => fake('#shadow-root'),
+      querySelector(selector: string) {
+        if (!found.has(selector)) found.set(selector, fake(selector));
+        return found.get(selector)!;
+      },
+    };
+  };
+  const mount = async (hideBadge: boolean) => {
+    const created: Fake[] = [];
+    const settings: string[] = [];
+    const scope = {
+      HTMLScriptElement: FakeScript, URL, AbortSignal, location: { href: 'https://example.test/' },
+      console: { error() {} }, window: { addEventListener() {} },
+      fetch: async (url: URL) => { settings.push(String(url)); return { ok: true, json: async () => ({ hideBadge }) }; },
+      document: {
+        currentScript: new FakeScript(), body: fake('BODY'),
+        documentElement: { hasAttribute: () => false, setAttribute() {} }, addEventListener() {},
+        createElement: (tag: string) => { const element = fake(tag.toUpperCase()); created.push(element); return element; },
+      },
+    };
+    new Script(widget).runInNewContext(scope);
+    await new Promise(done => setTimeout(done, 0));
+    const dialog = created.find(element => element.tagName === 'DIALOG')!;
+    return { dialog, badge: dialog.querySelector('.badge'), settings };
+  };
+  const shown = await mount(false);
+  expect(shown.settings).toEqual(['https://example.test/api/widget/demo']);
+  expect(shown.dialog.innerHTML).toContain('<p class="badge"><a href="https://getbugsnap.pages.dev?ref=widget" target="_blank" rel="noopener noreferrer">Powered by BugSnap</a></p>');
+  expect(shown.badge.remove).not.toHaveBeenCalled();
+  const hidden = await mount(true);
+  expect(hidden.badge.remove).toHaveBeenCalledOnce();
+});
 it('substitutes the public origin into the landing page install snippet', async () => {
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');

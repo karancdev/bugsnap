@@ -151,6 +151,10 @@ describe('GitHub REST call', () => {
     expect(first.body).toContain('## BugSnap report (ui)');
     expect(JSON.parse(String(calls[1]!.init.body))).not.toHaveProperty('labels');
   });
+  it('ends the issue body with a BugSnap attribution link next to the report ID', () => {
+    const { body } = githubIssueFor('acme/web', token, report);
+    expect(body.endsWith('\n_Filed automatically by [BugSnap](https://getbugsnap.pages.dev?ref=github-issue) (free 14 KB MIT bug widget) · report `r1`_\n')).toBe(true);
+  });
   it('fails on other errors without retrying', async () => {
     let count = 0;
     const fake = (async () => { count++; return new Response('{}', { status: 401 }); }) as unknown as typeof fetch;

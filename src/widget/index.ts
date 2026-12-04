@@ -38,7 +38,9 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         textarea{min-height:4.5rem;resize:vertical}
         pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:7rem;overflow:auto;font-size:.8rem}
         img{max-width:100%;max-height:10rem;display:block}
-        [hidden]{display:none}.actions{display:flex;gap:.5rem;margin-top:.5rem}.badge{font-size:.75rem;margin:.7rem 0 0}
+        [hidden]{display:none}.actions{display:flex;gap:.5rem;margin-top:.5rem}.badge{font-size:.75rem;margin:.7rem 0 0;color:#64748b}
+        .badge a{color:inherit;text-decoration:none;border-radius:4px}.badge a:hover{color:#0f172a;text-decoration:underline;text-underline-offset:2px}
+        .badge a:focus-visible{outline:2px solid var(--bs-accent,#0f172a);outline-offset:2px}
       `;
       if (config.accent && /^#[\da-f]{6}$/i.test(config.accent)) host.style.setProperty('--bs-accent', config.accent);
       const trigger = document.createElement('button');
@@ -60,7 +62,7 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         <label><input type="checkbox" name="includeScreenshot" checked> Include viewport snapshot</label>
         <div class="actions"><button class="primary" type="submit">Send report</button><button type="button">Close</button></div>
         <p role="status" aria-live="polite"></p></form>
-        <p class="badge">Powered by BugSnap</p>`;
+        <p class="badge"><a href="https://getbugsnap.pages.dev?ref=widget" target="_blank" rel="noopener noreferrer">Powered by BugSnap</a></p>`;
       root.append(style, trigger, popup, dialog);
       document.body.append(host);
       const settings = new URL(`/api/widget/${encodeURIComponent(config.projectKey!)}`, endpoint);
