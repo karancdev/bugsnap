@@ -6,6 +6,48 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>__BUGSNAP_ORIGIN__/blog</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/blog/silent-bugs</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/blog/bugsnap-vs-marker-jam</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/blog/auto-masking-screenshots</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/alternatives/marker-io</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/alternatives/jam-dev</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/guides/privacy-safe-bug-widget</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>__BUGSNAP_ORIGIN__/llms.txt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

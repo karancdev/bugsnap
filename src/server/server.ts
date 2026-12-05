@@ -39,6 +39,14 @@ const assets: Record<string, [string, string]> = {
   '/og-image.png': ['og-image.png', 'image/png'],
   '/launch.mp4': ['launch.mp4', 'video/mp4'], '/launch-poster.jpg': ['launch-poster.jpg', 'image/jpeg'],
 };
+const contentPages: Record<string, string> = {
+  '/blog': 'blog.html', '/blog/silent-bugs': 'blog-silent-bugs.html',
+  '/blog/bugsnap-vs-marker-jam': 'blog-bugsnap-vs-marker-jam.html',
+  '/blog/auto-masking-screenshots': 'blog-auto-masking-screenshots.html',
+  '/alternatives/marker-io': 'alternatives-marker-io.html', '/alternatives/jam-dev': 'alternatives-jam-dev.html',
+  '/guides/privacy-safe-bug-widget': 'guide-privacy-safe-bug-widget.html',
+};
+for (const [path, file] of Object.entries(contentPages)) assets[path] = [file, 'text/html'];
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];
 export type ResetEmail = { to: string; link: string };
 
@@ -454,7 +462,7 @@ export function createBugSnapServer({
           html = html.replaceAll('"url":"/"', `"url":${JSON.stringify(`${origin}/`)}`);
           html = html.replaceAll('__BUGSNAP_ORIGIN__', publicBase);
           data = new TextEncoder().encode(html);
-        } else if (path === '/robots.txt' || path === '/sitemap.xml') {
+        } else if (path === '/robots.txt' || path === '/sitemap.xml' || Object.hasOwn(contentPages, path)) {
           data = new TextEncoder().encode(new TextDecoder().decode(data).replaceAll('__BUGSNAP_ORIGIN__', publicBase));
         } else if (path === '/signup' || path === '/reset-password') {
           data = new TextEncoder().encode(new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>',

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Collect Bug Reports Without Leaking User Secrets</title>
+  <meta name="description" content="Learn how BugSnap's 18 KB MIT widget masks passwords, Stripe/PayPal iframes &amp; PII before capture and scrubs tokens from console logs—zero session replay.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/guides/privacy-safe-bug-widget">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="How to Collect Bug Reports Without Leaking User Secrets">
+  <meta property="og:description" content="Learn how BugSnap's 18 KB MIT widget masks passwords, Stripe/PayPal iframes &amp; PII before capture and scrubs tokens from console logs—zero session replay.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/guides/privacy-safe-bug-widget">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Collect Bug Reports Without Leaking User Secrets">
+  <meta name="twitter:description" content="Learn how BugSnap's 18 KB MIT widget masks passwords, Stripe/PayPal iframes &amp; PII before capture and scrubs tokens from console logs—zero session replay.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Privacy-safe bug reporting: mask cards, passwords & tokens before capture","description":"Learn how BugSnap's 18 KB MIT widget masks passwords, Stripe/PayPal iframes & PII before capture and scrubs tokens from console logs—zero session replay.","url":"__BUGSNAP_ORIGIN__/guides/privacy-safe-bug-widget","mainEntityOfPage":"__BUGSNAP_ORIGIN__/guides/privacy-safe-bug-widget","datePublished":"2026-12-05","dateModified":"2026-12-05","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How can I add a bug report widget without leaking Stripe or login data?","acceptedAnswer":{"@type":"Answer","text":"Use a widget that masks sensitive DOM nodes before rendering the screenshot. BugSnap redraws visible backgrounds/text (never raw pixels), auto-masks password/email/phone/card inputs and Stripe/Braintree/PayPal iframes, supports data-bugsnap-mask / data-mask, and never records session replays."}},{"@type":"Question","name":"Does BugSnap scrub API keys and tokens from console error logs?","acceptedAnswer":{"@type":"Answer","text":"Yes. Error text is scrubbed of Authorization and Cookie headers, bearer/API tokens, passwords, card numbers, and email addresses, and URL query strings/fragments are stripped before sending."}},{"@type":"Question","name":"Can visitors control what screenshot is sent?","acceptedAnswer":{"@type":"Answer","text":"Yes. Screenshots default to cropping around the broken element, and visitors see the masked preview with a Cropped / Full / No screenshot switch before submitting."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"guides","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"privacy-safe bug widget","item":"__BUGSNAP_ORIGIN__/guides/privacy-safe-bug-widget"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">guides</a><span aria-hidden="true">/</span><span aria-current="page">privacy-safe bug widget</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">guide</p>
+      <h1>Privacy-safe bug reporting: mask cards, passwords &amp; tokens before capture</h1>
+      <p class="lead">Bugs happen on login, settings and checkout pages, exactly where secrets live. This guide shows how to collect useful bug reports without storing them.</p>
+      
+    </header>
+    <div class="prose card">
+<h2>why bug screenshots leak data</h2>
+<p>A typical bug widget grabs the screen first and asks questions later. If a visitor hits a bug on a checkout form, their card number, email and address end up in your bug tracker. Console logs are worse: failed API calls often print <code>Authorization</code> headers, tokens and reset links.</p>
+<h2>1. mask before capture, not after upload</h2>
+<p>Masking on a server means the raw image already left the visitor's browser. BugSnap never copies raw pixels. It redraws the visible page from the DOM, skips input values, frames, images and video, and draws sensitive areas as solid gray blocks. The live page is never modified.</p>
+<p>Masked automatically:</p>
+<ul>
+<li>Password, email and phone inputs</li>
+<li>Fields whose <code>autocomplete</code>, <code>name</code>, <code>id</code> or <code>placeholder</code> mentions card, CVC/CVV, billing, IBAN, SSN, secret, token or password</li>
+<li>Stripe, Braintree, PayPal, Adyen, Square, Klarna and similar payment iframes, plus Stripe Elements and Braintree hosted fields</li>
+</ul>
+<h2>2. mark your own sensitive areas</h2>
+<p>Add <code>data-bugsnap-mask</code> to any element to mask it and everything inside it, list extra selectors on the script tag with <code>data-mask</code>, or mask every form field with <code>data-mask-all-inputs</code>.</p>
+<pre><code>&lt;div data-bugsnap-mask&gt;Ship to Jane Doe…&lt;/div&gt;
+&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY"
+  data-mask=".order-summary, #address" defer&gt;&lt;/script&gt;</code></pre>
+<p>Masking is always on. Visitors cannot turn it off.</p>
+<h2>3. scrub logs and URLs</h2>
+<ul>
+<li><code>Authorization</code> and <code>Cookie</code> headers, bearer and API tokens, and passwords are removed from error text.</li>
+<li>Card numbers and email addresses are scrubbed.</li>
+<li>Query strings and fragments are stripped from the page URL, so reset tokens and OAuth codes are never stored.</li>
+</ul>
+<h2>4. let the visitor choose</h2>
+<p>Before sending, the visitor sees the masked preview and a three-way switch: <strong>Cropped</strong> (a crop around the broken element, the default when there is one), <strong>Full</strong> (the visible page, still masked) or <strong>No screenshot</strong> (technical details only).</p>
+<h2>5. skip session replay</h2>
+<p>Session replay records every move and keystroke on every page. BugSnap records nothing in the background. It only captures context when a visitor submits a report.</p>
+<h2>checklist</h2>
+<ol>
+<li>Masking runs in the browser, before any image exists.</li>
+<li>Payment iframes and card fields are masked without configuration.</li>
+<li>You can mask your own components with one attribute.</li>
+<li>Tokens, cards and emails are scrubbed from logs, and URLs lose their query strings.</li>
+<li>The visitor sees exactly what is sent and can send no screenshot.</li>
+<li>The code is open source, so you can verify all of the above.</li>
+</ol>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>How can I add a bug report widget without leaking Stripe or login data?</h3><p>Use a widget that masks sensitive DOM nodes before rendering the screenshot. BugSnap redraws visible backgrounds/text (never raw pixels), auto-masks password/email/phone/card inputs and Stripe/Braintree/PayPal iframes, supports <code>data-bugsnap-mask</code> / <code>data-mask</code>, and never records session replays.</p></article>
+      <article class="faq-item card"><h3>Does BugSnap scrub API keys and tokens from console error logs?</h3><p>Yes. Error text is scrubbed of <code>Authorization</code> and <code>Cookie</code> headers, bearer/API tokens, passwords, card numbers, and email addresses, and URL query strings/fragments are stripped before sending.</p></article>
+      <article class="faq-item card"><h3>Can visitors control what screenshot is sent?</h3><p>Yes. Screenshots default to cropping around the broken element, and visitors see the masked preview with a <strong>Cropped / Full / No screenshot</strong> switch before submitting.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">Free and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/alternatives/marker-io"><b>BugSnap vs Marker.io</b><span>A $0, MIT-licensed widget with auto error detection and privacy masking.</span></a>
+    <a class="card" href="/alternatives/jam-dev"><b>BugSnap vs Jam.dev</b><span>Bug reports from real visitors with one script tag, no extension.</span></a>
+    <a class="card" href="/blog/silent-bugs"><b>Why visitors never click &quot;Report Bug&quot;</b><span>How an 18 KB script catches silent bugs.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

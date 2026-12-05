@@ -35,7 +35,8 @@ Screenshots are redrawn from the DOM, so input values, frames, images, and video
   - **Full**: the whole visible page.
   - **No screenshot**: the report carries only the technical details.
   Switching updates the preview at once, and both images are masked. The image sent is the one in the preview.
-- `data-screenshot-mode` sets the starting choice: `element` (default, Cropped when possible, otherwise Full), `viewport` (Full), or `none` (no screenshot and no switch).- The same options can be set in JavaScript, before or after the script loads: `window.BugSnapConfig = { mask: ['.order-summary'], maskAllInputs: true, screenshotMode: 'element' }`.
+- `data-screenshot-mode` sets the starting choice: `element` (default, Cropped when possible, otherwise Full), `viewport` (Full), or `none` (no screenshot and no switch).
+- The same options can be set in JavaScript, before or after the script loads: `window.BugSnapConfig = { mask: ['.order-summary'], maskAllInputs: true, screenshotMode: 'element' }`.
 
 ```html
 <form>

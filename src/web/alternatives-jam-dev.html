@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BugSnap vs Jam.dev — 1-Line Widget vs Browser Extension</title>
+  <meta name="description" content="Need bug reports from real visitors without a Chrome extension? BugSnap is an 18 KB MIT script tag that auto-detects bugs &amp; sends Markdown to GitHub for $0.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/alternatives/jam-dev">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="BugSnap vs Jam.dev — 1-Line Widget vs Browser Extension">
+  <meta property="og:description" content="Need bug reports from real visitors without a Chrome extension? BugSnap is an 18 KB MIT script tag that auto-detects bugs &amp; sends Markdown to GitHub for $0.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/alternatives/jam-dev">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BugSnap vs Jam.dev — 1-Line Widget vs Browser Extension">
+  <meta name="twitter:description" content="Need bug reports from real visitors without a Chrome extension? BugSnap is an 18 KB MIT script tag that auto-detects bugs &amp; sends Markdown to GitHub for $0.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"BugSnap vs Jam.dev: capture visitor bugs with 1 script tag, no extension","description":"Need bug reports from real visitors without a Chrome extension? BugSnap is an 18 KB MIT script tag that auto-detects bugs & sends Markdown to GitHub for $0.","url":"__BUGSNAP_ORIGIN__/alternatives/jam-dev","mainEntityOfPage":"__BUGSNAP_ORIGIN__/alternatives/jam-dev","datePublished":"2026-12-05","dateModified":"2026-12-05","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"inLanguage":"en","about":[{"@type":"SoftwareApplication","name":"BugSnap","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"SoftwareApplication","name":"Jam.dev","applicationCategory":"DeveloperApplication"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When should I choose BugSnap over Jam.dev?","acceptedAnswer":{"@type":"Answer","text":"Choose BugSnap when you want any production visitor—not just QA teammates with a browser extension—to report bugs. One 18 KB \u003cscript> tag stays hidden until a JS crash, dead button, or failed API call occurs, then prompts the visitor."}},{"@type":"Question","name":"Does BugSnap work with AI coding tools like Jam.dev's MCP?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap exports every report as clean Markdown for Cursor, Claude Code, Codex, Copilot, or Factory Droid, and auto-opens labeled GitHub Issues or fires webhooks so an AI agent can open a fix PR."}},{"@type":"Question","name":"How does pricing compare?","acceptedAnswer":{"@type":"Answer","text":"Jam.dev's free tier includes 30 Jams and 5 recording links/month (Team starts at $14/creator/mo annual). BugSnap is $0 forever (100 reports/mo hosted, unlimited self-hosted under MIT)."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"alternatives","item":"__BUGSNAP_ORIGIN__/#faq"},{"@type":"ListItem","position":3,"name":"jam.dev","item":"__BUGSNAP_ORIGIN__/alternatives/jam-dev"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/#faq">alternatives</a><span aria-hidden="true">/</span><span aria-current="page">jam.dev</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">jam.dev alternative</p>
+      <h1>BugSnap vs Jam.dev: capture visitor bugs with 1 script tag, no extension</h1>
+      <p class="lead">Jam.dev is great for internal teams recording video bug reports. BugSnap is for the people who will never install an extension: your real visitors, on your live site.</p>
+      
+    </header>
+    <div class="prose card">
+<h2>the short answer</h2>
+<p>Pick <strong>BugSnap</strong> when bug reports should come from production visitors with no install, prompted automatically when something breaks. Pick <strong>Jam.dev</strong> when your QA team wants video recordings and Instant Replay of bugs they hit themselves.</p>
+<h2>side by side</h2>
+<div class="vs-wrap card" role="region" tabindex="0" aria-label="BugSnap compared with Jam.dev"><table class="vs vs-narrow">
+<thead><tr><th scope="col">Feature</th><th scope="col" class="vs-us">BugSnap</th><th scope="col">Jam.dev</th></tr></thead>
+<tbody>
+<tr><th scope="row">Price</th><td class="vs-us">$0 forever (hosted: 5 projects, 100 reports/mo; unlimited self-hosted)</td><td>Free: 30 Jams/mo, 5 recording links; Team from $14/creator/mo billed annually</td></tr>
+<tr><th scope="row">Who can report</th><td class="vs-us">Any visitor on your site, nothing to install</td><td>People with the extension or app, or a recording link</td></tr>
+<tr><th scope="row">Install</th><td class="vs-us">1-line <code>&lt;script&gt;</code> tag (~18 KB, zero deps)</td><td>Browser extension, Mac app, recording links</td></tr>
+<tr><th scope="row">Prompts the visitor when a bug happens</th><td class="vs-us"><span class="vs-yes">✓</span></td><td><span class="vs-no">—</span></td></tr>
+<tr><th scope="row">Video recording &amp; Instant Replay</th><td class="vs-us"><span class="vs-no">—</span></td><td><span class="vs-yes">✓</span></td></tr>
+<tr><th scope="row">Masks passwords, cards &amp; payment iframes before capture</th><td class="vs-us"><span class="vs-yes">✓</span></td><td><span class="vs-no">—</span></td></tr>
+<tr><th scope="row">AI workflow</th><td class="vs-us">Copy as Markdown, GitHub Issues, webhooks</td><td>MCP and AI summaries</td></tr>
+<tr><th scope="row">Open source &amp; self-hostable</th><td class="vs-us"><span class="vs-yes">✓</span></td><td><span class="vs-no">—</span></td></tr>
+</tbody></table></div>
+<p class="doc-note">Jam.dev details come from its public pricing and product pages as of December 2026. Check its site for current plans.</p>
+<h2>where jam.dev wins</h2>
+<ul>
+<li><strong>Video bug reports.</strong> Screen recordings with Instant Replay of the last moments before a bug.</li>
+<li><strong>Internal QA.</strong> Teammates capture, annotate and share reports from their own browser.</li>
+<li><strong>Team triage.</strong> AI-written repro steps and an MCP server for shared bug queues.</li>
+</ul>
+<h2>where bugsnap wins</h2>
+<ol>
+<li><strong>No extension for anyone.</strong> One script tag on your site, and every visitor can report a bug.</li>
+<li><strong>Catches silent bugs.</strong> In <code>on-error</code> mode the widget stays hidden until a dead click, unresponsive button, JavaScript error, failed <code>fetch</code> or XHR call, broken image or UI freeze, then asks the visitor what happened.</li>
+<li><strong>Private by default.</strong> Sensitive fields and payment iframes are masked before capture, error text is scrubbed of tokens and card numbers, and the visitor picks Cropped, Full or No screenshot.</li>
+<li><strong>$0 and MIT.</strong> Use the free hosted inbox or self-host on Node 24 or Cloudflare Workers + D1 with no limits.</li>
+</ol>
+<h2>use both</h2>
+<p>They do different jobs. Many teams keep Jam.dev for internal QA and add BugSnap to production so customers can report the bugs QA missed.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>When should I choose BugSnap over Jam.dev?</h3><p>Choose BugSnap when you want any production visitor—not just QA teammates with a browser extension—to report bugs. One 18 KB <code>&lt;script&gt;</code> tag stays hidden until a JS crash, dead button, or failed API call occurs, then prompts the visitor.</p></article>
+      <article class="faq-item card"><h3>Does BugSnap work with AI coding tools like Jam.dev's MCP?</h3><p>Yes. BugSnap exports every report as clean Markdown for Cursor, Claude Code, Codex, Copilot, or Factory Droid, and auto-opens labeled GitHub Issues or fires webhooks so an AI agent can open a fix PR.</p></article>
+      <article class="faq-item card"><h3>How does pricing compare?</h3><p>Jam.dev's free tier includes 30 Jams and 5 recording links/month (Team starts at $14/creator/mo annual). BugSnap is $0 forever (100 reports/mo hosted, unlimited self-hosted under MIT).</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">Free and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/alternatives/marker-io"><b>BugSnap vs Marker.io</b><span>A $0, MIT-licensed widget with auto error detection and privacy masking.</span></a>
+    <a class="card" href="/guides/privacy-safe-bug-widget"><b>Privacy-safe bug reporting</b><span>Mask cards, passwords and tokens before a screenshot is taken.</span></a>
+    <a class="card" href="/blog/silent-bugs"><b>Why visitors never click &quot;Report Bug&quot;</b><span>How an 18 KB script catches silent bugs.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

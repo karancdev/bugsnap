@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BugSnap Blog — Bug Reporting for Indie SaaS &amp; AI Coders</title>
+  <meta name="description" content="Guides on catching silent bugs, privacy-safe screenshots and AI-ready bug reports, from the team behind BugSnap, the free 18 KB MIT bug report widget.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/blog">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="BugSnap Blog — Bug Reporting for Indie SaaS &amp; AI Coders">
+  <meta property="og:description" content="Guides on catching silent bugs, privacy-safe screenshots and AI-ready bug reports, from the team behind BugSnap, the free 18 KB MIT bug report widget.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/blog">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BugSnap Blog — Bug Reporting for Indie SaaS &amp; AI Coders">
+  <meta name="twitter:description" content="Guides on catching silent bugs, privacy-safe screenshots and AI-ready bug reports, from the team behind BugSnap, the free 18 KB MIT bug report widget.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Blog","name":"BugSnap Blog","url":"__BUGSNAP_ORIGIN__/blog","description":"Guides on catching silent bugs, privacy-safe screenshots and AI-ready bug reports.","publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"blogPost":[{"@type":"BlogPosting","headline":"Why visitors never click \"Report Bug\" (and how an 18 KB script catches silent bugs)","url":"__BUGSNAP_ORIGIN__/blog/silent-bugs","datePublished":"2026-12-05","description":"Most visitors leave instead of reporting bugs. See how an 18 KB, MIT-licensed script catches dead clicks, JS crashes and failed API calls automatically."},{"@type":"BlogPosting","headline":"BugSnap vs Marker.io vs Jam.dev: Which bug reporting tool fits indie founders?","url":"__BUGSNAP_ORIGIN__/blog/bugsnap-vs-marker-jam","datePublished":"2026-12-05","description":"An honest comparison of BugSnap, Marker.io and Jam.dev: features, public pricing, where the paid tools win, and when a $0 MIT widget is the better fit."},{"@type":"BlogPosting","headline":"How BugSnap auto-masks passwords, cards, and Stripe iframes before taking a bug screenshot","url":"__BUGSNAP_ORIGIN__/blog/auto-masking-screenshots","datePublished":"2026-12-05","description":"How BugSnap masks passwords, emails, cards and payment iframes before a bug screenshot is taken, scrubs tokens from logs and lets visitors opt out."}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"blog","item":"__BUGSNAP_ORIGIN__/blog"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">blog</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">bugsnap blog</p>
+      <h1>notes on catching bugs before customers leave.</h1>
+      <p class="lead">Practical guides on silent bugs, privacy-safe screenshots and bug reports your AI coder can act on.</p>
+      
+    </header>
+    <div class="prose card">
+<ul class="post-list">
+<li class="post-card"><p class="doc-meta"><time datetime="2026-12-05">December 5, 2026</time></p><h2><a href="/blog/silent-bugs">Why visitors never click &quot;Report Bug&quot; (and how an 18 KB script catches silent bugs)</a></h2><p>Most visitors close the tab instead of reporting a bug. Here is how a hidden 18 KB script catches the silent ones for you.</p><a href="/blog/silent-bugs">read the post →</a></li>
+<li class="post-card"><p class="doc-meta"><time datetime="2026-12-05">December 5, 2026</time></p><h2><a href="/blog/bugsnap-vs-marker-jam">BugSnap vs Marker.io vs Jam.dev: Which bug reporting tool fits indie founders?</a></h2><p>An honest look at features, public pricing, where the paid tools win, and when BugSnap is the better fit.</p><a href="/blog/bugsnap-vs-marker-jam">read the post →</a></li>
+<li class="post-card"><p class="doc-meta"><time datetime="2026-12-05">December 5, 2026</time></p><h2><a href="/blog/auto-masking-screenshots">How BugSnap auto-masks passwords, cards, and Stripe iframes before taking a bug screenshot</a></h2><p>Masking happens in the browser, before the screenshot exists. Here is what gets masked, scrubbed and offered to the visitor.</p><a href="/blog/auto-masking-screenshots">read the post →</a></li>
+</ul>
+<h2>comparisons &amp; guides</h2>
+<ul>
+<li><a href="/alternatives/marker-io">BugSnap vs Marker.io: a $0 open-source alternative</a></li>
+<li><a href="/alternatives/jam-dev">BugSnap vs Jam.dev: one script tag, no extension</a></li>
+<li><a href="/guides/privacy-safe-bug-widget">Privacy-safe bug reporting: mask cards, passwords &amp; tokens before capture</a></li>
+</ul>
+    </div>
+  </article>
+  
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">Free and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

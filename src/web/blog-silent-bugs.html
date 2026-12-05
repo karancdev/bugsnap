@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why Visitors Never Click &quot;Report Bug&quot; | BugSnap Blog</title>
+  <meta name="description" content="Most visitors leave instead of reporting bugs. See how an 18 KB, MIT-licensed script catches dead clicks, JS crashes and failed API calls automatically.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/blog/silent-bugs">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Why Visitors Never Click &quot;Report Bug&quot; | BugSnap Blog">
+  <meta property="og:description" content="Most visitors leave instead of reporting bugs. See how an 18 KB, MIT-licensed script catches dead clicks, JS crashes and failed API calls automatically.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/blog/silent-bugs">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Why Visitors Never Click &quot;Report Bug&quot; | BugSnap Blog">
+  <meta name="twitter:description" content="Most visitors leave instead of reporting bugs. See how an 18 KB, MIT-licensed script catches dead clicks, JS crashes and failed API calls automatically.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Why visitors never click \"Report Bug\" (and how an 18 KB script catches silent bugs)","description":"Most visitors leave instead of reporting bugs. See how an 18 KB, MIT-licensed script catches dead clicks, JS crashes and failed API calls automatically.","url":"__BUGSNAP_ORIGIN__/blog/silent-bugs","mainEntityOfPage":"__BUGSNAP_ORIGIN__/blog/silent-bugs","datePublished":"2026-12-05","dateModified":"2026-12-05","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"inLanguage":"en","isPartOf":{"@type":"Blog","name":"BugSnap Blog","url":"__BUGSNAP_ORIGIN__/blog"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How big is the BugSnap script?","acceptedAnswer":{"@type":"Answer","text":"BugSnap is 18 KB minified (~8 KB gzipped) with 0 runtime dependencies, isolated in a Shadow DOM."}},{"@type":"Question","name":"Does BugSnap show a floating button to every visitor?","acceptedAnswer":{"@type":"Answer","text":"Not if you use on-error mode. In on-error mode, BugSnap stays invisible until it detects an issue such as a dead/rage click, unresponsive button, uncaught JS error, unhandled rejection, console.error, failed fetch/XHR call, broken image/asset, or UI freeze."}},{"@type":"Question","name":"Does BugSnap use session replay?","acceptedAnswer":{"@type":"Answer","text":"No. BugSnap does not record continuous session replays. It captures a masked screenshot and technical context only when a visitor submits a report."}},{"@type":"Question","name":"How much does BugSnap cost?","acceptedAnswer":{"@type":"Answer","text":"BugSnap is $0 free forever and MIT open-source. The hosted tier supports up to 5 projects and 100 reports/month, or you can self-host on Cloudflare Workers + D1 or Node 24 with no limits."}},{"@type":"Question","name":"Can I send BugSnap reports to GitHub or my AI coding editor?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap can auto-open GitHub Issues ([BugSnap] ...), notify Slack, Discord, or custom webhooks, and provides a 1-click Copy as Markdown button tailored for Cursor, Claude Code, Copilot, and Factory Droid."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"blog","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"Why visitors never click \"Report Bug\" (and how an 18 KB script catches silent bugs)","item":"__BUGSNAP_ORIGIN__/blog/silent-bugs"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">blog</a><span aria-hidden="true">/</span><span aria-current="page">Why visitors never click &quot;Report Bug&quot; (and how an 18 KB script catches silent bugs)</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">bugsnap blog</p>
+      <h1>Why visitors never click &quot;Report Bug&quot; (and how an 18 KB script catches silent bugs)</h1>
+      <p class="lead">Most visitors close the tab instead of reporting a bug. Here is how a hidden 18 KB script catches the silent ones for you.</p>
+      <p class="doc-meta"><time datetime="2026-12-05">December 5, 2026</time> · by the BugSnap team</p>
+    </header>
+    <div class="prose card">
+<p>Most visitors do not report bugs. When a checkout button stops responding, an API call returns a 500, or an image fails to load, they do not look for a feedback button, open DevTools, or write you an email. They close the tab and leave.</p>
+<p>Even if you have a &quot;Report Bug&quot; button on your site, it sits there waiting for a user to be generous enough to do QA for you. Usually, they are not.</p>
+<p>That is why I built <strong>BugSnap</strong> (<a href="/">getbugsnap.pages.dev</a> · <a href="https://github.com/karancdev/bugsnap" rel="noopener">GitHub</a>), an open-source, 18 KB script (~8 KB gzipped) with zero dependencies that stays invisible until something actually breaks.</p>
+<h2>Why traditional &quot;Report Bug&quot; buttons miss most real issues</h2>
+<p>A static feedback button assumes three things that rarely happen in practice:</p>
+<ol>
+<li><strong>The visitor knows something is broken.</strong> Often, a button simply does nothing—a dead click or an unhandled promise rejection—and the user assumes the page is still loading or that they clicked wrong.</li>
+<li><strong>The visitor wants to spend time explaining it.</strong> Writing &quot;I clicked Save and nothing happened&quot; takes effort. Taking a screenshot and copying console errors takes even more.</li>
+<li><strong>The bug is loud enough to notice.</strong> Broken assets, failed background <code>fetch</code> calls, or brief UI freezes degrade the experience quietly without throwing a visible error screen.</li>
+</ol>
+<p>By the time someone finally emails support, you are left guessing what browser they used, what URL they were on, and what failed in the console.</p>
+<h2>How BugSnap catches silent bugs automatically</h2>
+<p>BugSnap includes an <code>on-error</code> mode. Instead of showing a permanent floating button on every page, the widget stays completely invisible until it detects a real failure.</p>
+<p>When a visitor runs into trouble, BugSnap detects:</p>
+<ul>
+<li><strong>Dead and rage clicks</strong> (repeated clicks on an element that does not respond)</li>
+<li><strong>Unresponsive buttons</strong></li>
+<li><strong>Uncaught JavaScript errors</strong> and <strong>unhandled promise rejections</strong></li>
+<li><strong><code>console.error</code> calls</strong></li>
+<li><strong>Failed <code>fetch</code> and <code>XHR</code> API calls</strong></li>
+<li><strong>Broken images and assets</strong></li>
+<li><strong>UI freezes</strong></li>
+</ul>
+<p>Only when one of those triggers fires does BugSnap surface a lightweight prompt asking if something went wrong. The visitor does not have to hunt for a widget or explain the technical context—BugSnap already has it.</p>
+<h2>What gets captured (without session replay bloat)</h2>
+<p>Many error and feedback tools pull in heavy session-replay scripts that record every mouse movement and keystroke. BugSnap skips session replay entirely.</p>
+<p>The entire widget is <strong>18 KB minified (~8 KB gzipped)</strong> with <strong>0 runtime dependencies</strong>, isolated inside a Shadow DOM so it never clashes with your site's CSS.</p>
+<p>When a report is submitted, BugSnap attaches:</p>
+<ul>
+<li>A <strong>masked viewport screenshot</strong> (with a <strong>Cropped / Full / No screenshot</strong> switch for the visitor)</li>
+<li>Recent console errors, failed network requests, and browser/viewport metadata</li>
+<li>The page URL with query strings stripped</li>
+</ul>
+<p>Before the screenshot is even captured, BugSnap automatically masks passwords, emails, phone numbers, card/checkout inputs, Stripe/PayPal payment iframes, and any element tagged with <code>data-bugsnap-mask</code>. It also scrubs tokens, Bearer/JWTs, emails, and card numbers from logs.</p>
+<h2>Where the bug reports go</h2>
+<p>Once captured, reports route straight to where you already work:</p>
+<ul>
+<li><strong>BugSnap Inbox</strong> (included in the hosted tier and self-hosted app)</li>
+<li><strong>Auto-opened GitHub Issues</strong> (prefixed with <code>[BugSnap] ...</code>)</li>
+<li><strong>Slack</strong>, <strong>Discord</strong>, or any <strong>custom webhook</strong></li>
+<li><strong>1-click Copy as Markdown</strong>, formatted so you can paste the full context directly into <strong>Cursor</strong>, <strong>Claude Code</strong>, <strong>Copilot</strong>, or <strong>Factory Droid</strong> to start fixing immediately</li>
+</ul>
+<h2>Free forever, MIT-licensed, and self-hostable</h2>
+<p>BugSnap is <strong>MIT open-source</strong> and <strong>$0 free forever</strong>:</p>
+<ul>
+<li><strong>Free hosted tier:</strong> Up to <strong>5 projects</strong> and <strong>100 reports/month</strong> at <a href="/">getbugsnap.pages.dev</a>.</li>
+<li><strong>Self-hosted:</strong> Deploy on <strong>Cloudflare Workers + D1</strong> or <strong>Node 24</strong> with no project or report limits.</li>
+</ul>
+<p>If you want to stop losing visitors to silent bugs without adding another $50/month SaaS bill or a heavy session-replay script, you can drop BugSnap into your site in 30 seconds.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>How big is the BugSnap script?</h3><p>BugSnap is <strong>18 KB minified (~8 KB gzipped)</strong> with <strong>0 runtime dependencies</strong>, isolated in a Shadow DOM.</p></article>
+      <article class="faq-item card"><h3>Does BugSnap show a floating button to every visitor?</h3><p>Not if you use <code>on-error</code> mode. In <code>on-error</code> mode, BugSnap stays invisible until it detects an issue such as a dead/rage click, unresponsive button, uncaught JS error, unhandled rejection, <code>console.error</code>, failed <code>fetch</code>/<code>XHR</code> call, broken image/asset, or UI freeze.</p></article>
+      <article class="faq-item card"><h3>Does BugSnap use session replay?</h3><p>No. BugSnap does not record continuous session replays. It captures a masked screenshot and technical context only when a visitor submits a report.</p></article>
+      <article class="faq-item card"><h3>How much does BugSnap cost?</h3><p>BugSnap is <strong>$0 free forever</strong> and <strong>MIT open-source</strong>. The hosted tier supports up to 5 projects and 100 reports/month, or you can self-host on Cloudflare Workers + D1 or Node 24 with no limits.</p></article>
+      <article class="faq-item card"><h3>Can I send BugSnap reports to GitHub or my AI coding editor?</h3><p>Yes. BugSnap can auto-open GitHub Issues (<code>[BugSnap] ...</code>), notify Slack, Discord, or custom webhooks, and provides a 1-click <strong>Copy as Markdown</strong> button tailored for Cursor, Claude Code, Copilot, and Factory Droid.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">Free and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/alternatives/marker-io"><b>BugSnap vs Marker.io</b><span>A $0, MIT-licensed widget with auto error detection and privacy masking.</span></a>
+    <a class="card" href="/alternatives/jam-dev"><b>BugSnap vs Jam.dev</b><span>Bug reports from real visitors with one script tag, no extension.</span></a>
+    <a class="card" href="/guides/privacy-safe-bug-widget"><b>Privacy-safe bug reporting</b><span>Mask cards, passwords and tokens before a screenshot is taken.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

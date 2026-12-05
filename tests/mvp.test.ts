@@ -528,3 +528,74 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
   }
 });
+
+it('serves blog, comparison, and guide pages with origin-specific SEO tags, crawler rules, and sitemap entries', async () => {
+  const pages: Record<string, { title: string; types: string[] }> = {
+    '/blog': { title: 'BugSnap Blog — Bug Reporting for Indie SaaS &amp; AI Coders', types: ['Blog', 'BreadcrumbList'] },
+    '/blog/silent-bugs': { title: 'Why Visitors Never Click &quot;Report Bug&quot; | BugSnap Blog', types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'] },
+    '/blog/bugsnap-vs-marker-jam': { title: 'BugSnap vs Marker.io vs Jam.dev for Indie Founders', types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'] },
+    '/blog/auto-masking-screenshots': { title: 'How BugSnap Auto-Masks Passwords, Cards &amp; Stripe Iframes', types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'] },
+    '/alternatives/marker-io': { title: 'BugSnap vs Marker.io — Free Open-Source Alternative (18 KB)', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/alternatives/jam-dev': { title: 'BugSnap vs Jam.dev — 1-Line Widget vs Browser Extension', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/guides/privacy-safe-bug-widget': { title: 'How to Collect Bug Reports Without Leaking User Secrets', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+  };
+  const store = await openStorage();
+  const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  const get = (path: string) => new Promise<{ status: number; type: string; body: string }>((done, fail) => {
+    const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path, headers: { host: 'bugsnap.example' } }, res => {
+      const chunks: Buffer[] = [];
+      res.on('data', chunk => chunks.push(chunk as Buffer));
+      res.on('end', () => done({ status: res.statusCode ?? 0, type: String(res.headers['content-type']), body: Buffer.concat(chunks).toString() }));
+      res.on('error', fail);
+    });
+    req.on('error', fail);
+    req.end();
+  });
+  try {
+    const robots = (await get('/robots.txt')).body;
+    for (const bot of ['GPTBot', 'Google-Extended', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot']) expect(robots).toContain(`User-agent: ${bot}\nAllow: /`);
+    const sitemap = (await get('/sitemap.xml')).body;
+    const home = (await get('/')).body;
+    const llms = (await get('/llms.txt')).body;
+    const blog = (await get('/blog')).body;
+    for (const [path, { title, types }] of Object.entries(pages)) {
+      const page = await get(path);
+      expect([path, page.status, page.type]).toEqual([path, 200, 'text/html; charset=utf-8']);
+      const html = page.body;
+      expect(html).not.toContain('__BUGSNAP_ORIGIN__');
+      expect(html).toContain(`<title>${title}</title>`);
+      expect(html).toMatch(/<meta name="description" content="[^"]{80,170}">/);
+      for (const tag of [
+        `<link rel="canonical" href="https://bugsnap.example${path}">`,
+        `<meta property="og:url" content="https://bugsnap.example${path}">`,
+        '<meta property="og:image" content="https://bugsnap.example/og-image.png">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<link rel="stylesheet" href="/site.css">',
+      ]) expect(html).toContain(tag);
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
+      expect(schema['@graph'].map((item: { '@type': string }) => item['@type'])).toEqual(types);
+      expect(JSON.stringify(schema)).toContain(`"https://bugsnap.example${path}"`);
+      const faq = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
+      if (faq) {
+        expect(faq.mainEntity.length).toBe(html.match(/class="faq-item card"/g)?.length);
+        const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '')
+          .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+        for (const { name, acceptedAnswer } of faq.mainEntity) {
+          expect(visible).toContain(name);
+          expect(visible).toContain(acceptedAnswer.text);
+        }
+      }
+      expect(sitemap).toContain(`<loc>https://bugsnap.example${path}</loc>`);
+      // Every page is reachable from the homepage: directly, or through the blog index for posts.
+      expect(path.startsWith('/blog/') ? blog : home).toContain(`href="${path}"`);
+      expect(llms).toContain(`https://getbugsnap.pages.dev${path})`);
+    }
+    expect((await get('/blog/unknown-post')).status).toBe(404);
+  } finally {
+    await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
+  }
+});

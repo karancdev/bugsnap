@@ -9,7 +9,8 @@ await build({ entryPoints: ['src/web/dashboard.ts'], outfile: 'dist/dashboard.js
 await build({ entryPoints: ['src/web/login.ts'], outfile: 'dist/login.js', bundle: true, format: 'esm', target: 'es2022' });
 await build({ entryPoints: ['src/web/landing.ts'], outfile: 'dist/landing.js', bundle: true, minify: true, format: 'esm', target: 'es2022' });
 await build({ entryPoints: ['src/server/main.ts'], outfile: 'dist/server.mjs', bundle: true, platform: 'node', format: 'esm', target: 'node24' });
-const pages = ['index.html', 'dashboard.html', 'login.html', 'llms.txt', 'site.css', 'robots.txt', 'sitemap.xml', 'og-image.png', 'launch.mp4', 'launch-poster.jpg'];
+const pages = ['index.html', 'dashboard.html', 'login.html', 'llms.txt', 'site.css', 'robots.txt', 'sitemap.xml', 'og-image.png', 'launch.mp4', 'launch-poster.jpg',
+  'blog.html', 'blog-silent-bugs.html', 'blog-bugsnap-vs-marker-jam.html', 'blog-auto-masking-screenshots.html', 'alternatives-marker-io.html', 'alternatives-jam-dev.html', 'guide-privacy-safe-bug-widget.html'];
 await Promise.all(pages.map(name => copyFile(`src/web/${name}`, `dist/${name}`)));
 await mkdir('dist/worker-assets/files', { recursive: true });
 await Promise.all([...pages, 'widget.js', 'dashboard.js', 'login.js', 'landing.js'].map(name =>

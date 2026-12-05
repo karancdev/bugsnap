@@ -19,3 +19,14 @@ BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In
 - [Free & open-source details](https://getbugsnap.pages.dev/#pricing)
 - [Create a free account](https://getbugsnap.pages.dev/signup)
 - [GitHub repository (MIT)](https://github.com/karancdev/bugsnap)
+
+## Comparisons & Guides
+- [BugSnap vs Marker.io: free open-source alternative](https://getbugsnap.pages.dev/alternatives/marker-io)
+- [BugSnap vs Jam.dev: one script tag, no browser extension](https://getbugsnap.pages.dev/alternatives/jam-dev)
+- [Privacy-safe bug reporting: masking cards, passwords & tokens before capture](https://getbugsnap.pages.dev/guides/privacy-safe-bug-widget)
+
+## Blog
+- [Blog index](https://getbugsnap.pages.dev/blog)
+- [Why visitors never click "Report Bug" (and how an 18 KB script catches silent bugs)](https://getbugsnap.pages.dev/blog/silent-bugs)
+- [BugSnap vs Marker.io vs Jam.dev for indie founders](https://getbugsnap.pages.dev/blog/bugsnap-vs-marker-jam)
+- [How BugSnap auto-masks passwords, cards & payment iframes before a screenshot](https://getbugsnap.pages.dev/blog/auto-masking-screenshots)
