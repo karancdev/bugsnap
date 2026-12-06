@@ -675,6 +675,36 @@ button.danger:not(:disabled):hover { background: #fee2e2; border-color: #fca5a5;
 .post-card h2 a:hover { color: var(--emerald-ink); }
 .post-card p:not(.doc-meta) { margin: 0 0 .6rem; color: var(--muted); }
 @media (max-width: 760px) { .related { grid-template-columns: 1fr; } }
+
+/* Free tools */
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.25rem, 3vw, 2.25rem); align-items: start; padding: clamp(1.1rem, 3.5vw, 2.25rem); margin-bottom: 1.1rem; }
+.tool-form { display: grid; gap: .95rem; min-width: 0; }
+.tool-form label { display: grid; gap: .35rem; }
+.tool-form input:not([type=radio]), .tool-form textarea { width: 100%; }
+.tool-form textarea { min-height: 5.5rem; }
+.tool-form textarea[name=errors] { font: .8rem/1.55 var(--mono); }
+.req, .opt { color: var(--dim); font: 600 .68rem var(--mono); letter-spacing: .02em; }
+.req { color: var(--emerald-ink); }
+.tool-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.tool-env { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: -.6rem; }
+.tool-env input { flex: 1 1 14rem; }
+.tool-out { position: sticky; top: 5.5rem; display: grid; gap: .75rem; min-width: 0; }
+.tool-out-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; font-size: .9rem; }
+.tool-preview { min-height: 20rem; max-height: 34rem; overflow: auto; border-left: 3px solid var(--emerald); font-size: .78rem; }
+.tool-status { min-height: 1.3em; margin: -.25rem 0 0; font-size: .82rem; }
+.tool-callout { display: grid; justify-items: start; gap: .65rem; padding: 1rem 1.1rem; border: 1px solid #a7f3d0; border-radius: var(--radius-sm); background: var(--emerald-soft); }
+.tool-callout p { margin: 0; color: #064e3b; font-size: .9rem; line-height: 1.55; }
+.tool-callout strong { color: #064e3b; }
+.tool-snippet { display: block; width: 100%; padding: .55rem .7rem; border: 1px solid #a7f3d0; border-radius: 10px; background: var(--surface); color: var(--ink); font: .72rem/1.5 var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .tool { grid-template-columns: 1fr; }
+  .tool-out { position: static; }
+  .tool-preview { min-height: 14rem; max-height: 26rem; }
+}
+@media (max-width: 520px) {
+  .tool-pair { grid-template-columns: 1fr; }
+  .tool-out .actions > button, .tool-env button { flex: 1 1 100%; }
+}
 @media (max-width: 640px) {
   .faq { grid-template-columns: 1fr; }
   .vs { min-width: 640px; font-size: .84rem; }

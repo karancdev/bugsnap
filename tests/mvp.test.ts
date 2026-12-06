@@ -541,6 +541,11 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     '/alternatives/usersnap': { title: 'BugSnap vs Usersnap — Free Open-Source Usersnap Alternative', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/alternatives/sentry-user-feedback': { title: 'BugSnap vs Sentry User Feedback — 18 KB Widget vs Full SDK', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/guides/ai-coding-agent-bug-reports': { title: 'Turn Bug Reports into AI Prompts for Claude Code, Cursor, Codex', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/tools/bug-report-prompt-generator': { title: 'Free Bug Report to AI Prompt Generator (Markdown) | BugSnap', types: ['WebApplication', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/nextjs-bug-report-widget': { title: 'Add a Free Bug Report Widget to Next.js (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/react-vite-bug-report-widget': { title: 'Free Bug Report Widget for React &amp; Vite (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/webflow-bug-report-widget': { title: 'Free Bug Report Widget for Webflow (No Per-Seat) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/astro-bug-report-widget': { title: 'Add an 18 KB Bug Report Widget to Astro (0 Deps) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
   };
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
@@ -608,6 +613,24 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     }
     // Reset links carry a token in the query string, so that page must not load third-party analytics.
     expect((await get('/reset-password?token=abc')).body).not.toContain('cloudflareinsights');
+
+    expect(sitemap.match(/<loc>/g)).toHaveLength(17);
+    const tool = (await get('/tools/bug-report-prompt-generator')).body;
+    expect(tool).toContain('<script type="module" src="/prompt-tool.js"></script>');
+    for (const id of ['prompt-form', 'prompt-output', 'prompt-copy', 'prompt-download', 'prompt-detect']) expect(tool).toContain(`id="${id}"`);
+    for (const href of ['/', '/guides/ai-coding-agent-bug-reports', '/guides/nextjs-bug-report-widget', '/signup']) expect(tool).toContain(`href="${href}"`);
+    const toolJs = await get('/prompt-tool.js');
+    expect([toolJs.status, toolJs.type]).toEqual([200, 'text/javascript; charset=utf-8']);
+    expect(toolJs.body).toContain('Copy Markdown prompt');
+    const frameworks = ['/guides/nextjs-bug-report-widget', '/guides/react-vite-bug-report-widget', '/guides/webflow-bug-report-widget', '/guides/astro-bug-report-widget'];
+    for (const path of frameworks) {
+      const html = (await get(path)).body;
+      for (const href of ['/', '/guides/privacy-safe-bug-widget', '/guides/ai-coding-agent-bug-reports', '/tools/bug-report-prompt-generator']) expect([path, html.includes(`href="${href}"`)]).toEqual([path, true]);
+      expect([path, frameworks.filter(other => other !== path && html.includes(`href="${other}"`)).length >= 2]).toEqual([path, true]);
+      expect(html).toContain('https://bugsnap.example/widget.js');
+    }
+    expect((await get('/guides/ai-coding-agent-bug-reports')).body).toContain('href="/tools/bug-report-prompt-generator"');
+    for (const path of Object.keys(pages)) expect((await get(path)).body).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
 
     const key = (await readFile(resolve('src/shared/indexnow.ts'), 'utf8')).match(/'([0-9a-f]{32})'/)?.[1];
     const keyFile = await get(`/${key}.txt`);

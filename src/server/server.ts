@@ -34,7 +34,8 @@ const assets: Record<string, [string, string]> = {
   '/site.css': ['site.css', 'text/css'], '/widget.js': ['widget.js', 'text/javascript'],
   '/dashboard.js': ['dashboard.js', 'text/javascript'],
   '/llms.txt': ['llms.txt', 'text/plain'], '/login.js': ['login.js', 'text/javascript'],
-  '/landing.js': ['landing.js', 'text/javascript'], '/login': ['login.html', 'text/html'],
+  '/landing.js': ['landing.js', 'text/javascript'], '/prompt-tool.js': ['prompt-tool.js', 'text/javascript'],
+  '/login': ['login.html', 'text/html'],
   '/signup': ['login.html', 'text/html'], '/reset-password': ['login.html', 'text/html'],
   '/robots.txt': ['robots.txt', 'text/plain'], '/sitemap.xml': ['sitemap.xml', 'application/xml'],
   '/og-image.png': ['og-image.png', 'image/png'],
@@ -49,6 +50,11 @@ const contentPages: Record<string, string> = {
   '/alternatives/usersnap': 'alternatives-usersnap.html',
   '/alternatives/sentry-user-feedback': 'alternatives-sentry-user-feedback.html',
   '/guides/ai-coding-agent-bug-reports': 'guide-ai-coding-agent-bug-reports.html',
+  '/tools/bug-report-prompt-generator': 'tool-bug-report-prompt-generator.html',
+  '/guides/nextjs-bug-report-widget': 'guide-nextjs-bug-report-widget.html',
+  '/guides/react-vite-bug-report-widget': 'guide-react-vite-bug-report-widget.html',
+  '/guides/webflow-bug-report-widget': 'guide-webflow-bug-report-widget.html',
+  '/guides/astro-bug-report-widget': 'guide-astro-bug-report-widget.html',
 };
 for (const [path, file] of Object.entries(contentPages)) assets[path] = [file, 'text/html'];
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];

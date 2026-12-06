@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Add a Free Bug Report Widget to Next.js (18 KB) | BugSnap</title>
+  <meta name="description" content="Add an 18 KB, privacy-safe bug report widget to Next.js App Router or Pages Router in one script tag. Auto-masks checkout fields and outputs AI Markdown.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/guides/nextjs-bug-report-widget">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Add a Free Bug Report Widget to Next.js (18 KB) | BugSnap">
+  <meta property="og:description" content="Add an 18 KB, privacy-safe bug report widget to Next.js App Router or Pages Router in one script tag. Auto-masks checkout fields and outputs AI Markdown.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/guides/nextjs-bug-report-widget">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adding the BugSnap bug report widget to a Next.js app with next/script">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Add a Free Bug Report Widget to Next.js (18 KB) | BugSnap">
+  <meta name="twitter:description" content="Add an 18 KB, privacy-safe bug report widget to Next.js App Router or Pages Router in one script tag. Auto-masks checkout fields and outputs AI Markdown.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to add a free bug report widget to Next.js","description":"Add an 18 KB, privacy-safe bug report widget to Next.js App Router or Pages Router in one script tag.","url":"__BUGSNAP_ORIGIN__/guides/nextjs-bug-report-widget","mainEntityOfPage":"__BUGSNAP_ORIGIN__/guides/nextjs-bug-report-widget","datePublished":"2026-12-06","dateModified":"2026-12-06","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"isPartOf":{"@id":"__BUGSNAP_ORIGIN__/#website"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does BugSnap work with the Next.js App Router and Server Components?","acceptedAnswer":{"@type":"Answer","text":"Yes. It loads through next/script in app/layout.tsx, so you do not need a use client wrapper or a React context provider."}},{"@type":"Question","name":"Will it slow down my Next.js Lighthouse score?","acceptedAnswer":{"@type":"Answer","text":"No. The script is 18 KB minified (about 8 KB gzipped), has zero runtime dependencies, and loads afterInteractive, after the page is already usable."}},{"@type":"Question","name":"How much does BugSnap cost for a Next.js SaaS?","acceptedAnswer":{"@type":"Answer","text":"$0 forever on the free hosted tier (up to 5 projects and 100 reports a month), or unlimited when self-hosted under the MIT license on Cloudflare Workers + D1 or Node."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"guides","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"next.js bug report widget","item":"__BUGSNAP_ORIGIN__/guides/nextjs-bug-report-widget"}]},{"@type":"Organization","@id":"__BUGSNAP_ORIGIN__/#organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","logo":"__BUGSNAP_ORIGIN__/og-image.png","sameAs":["https://github.com/karancdev/bugsnap"]},{"@type":"WebSite","@id":"__BUGSNAP_ORIGIN__/#website","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">guides</a><span aria-hidden="true">/</span><span aria-current="page">next.js bug report widget</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">guide · next.js</p>
+      <h1>How to add a free bug report widget to Next.js</h1>
+      <p class="lead">Drop BugSnap's single <code>&lt;Script&gt;</code> tag into <code>app/layout.tsx</code> with <code>strategy="afterInteractive"</code>. It weighs 18 KB (about 8 KB gzipped), has zero dependencies, stays invisible until a visitor hits an error or dead click, and masks passwords and card fields before any screenshot.</p>
+    </header>
+    <div class="prose card">
+<h2>1. install in the App Router (app/layout.tsx)</h2>
+<p>Create a free project on <a href="/signup">BugSnap</a> (or self-host the MIT repo) to get your <code>data-project-key</code>, then add Next.js's built-in <code>Script</code> component to your root layout:</p>
+<pre><code class="language-tsx">import Script from 'next/script';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    &lt;html lang=&quot;en&quot;&gt;
+      &lt;body&gt;
+        {children}
+        &lt;Script
+          src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot;
+          data-project-key={process.env.NEXT_PUBLIC_BUGSNAP_KEY}
+          data-trigger=&quot;on-error&quot;
+          strategy=&quot;afterInteractive&quot;
+        /&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre>
+<p>Set <code>NEXT_PUBLIC_BUGSNAP_KEY</code> in <code>.env.local</code> and in your host's environment variables. The widget does nothing if the key is missing, so preview builds without it stay silent.</p>
+<h2>2. install in the Pages Router (pages/_app.tsx)</h2>
+<p>If your app uses the Pages Router, place the same <code>&lt;Script&gt;</code> tag inside <code>_app.tsx</code>:</p>
+<pre><code class="language-tsx">import type { AppProps } from 'next/app';
+import Script from 'next/script';
+
+export default function App({ Component, pageProps }: AppProps) {
+  return (
+    &lt;&gt;
+      &lt;Component {...pageProps} /&gt;
+      &lt;Script
+        src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot;
+        data-project-key={process.env.NEXT_PUBLIC_BUGSNAP_KEY}
+        data-trigger=&quot;on-error&quot;
+        strategy=&quot;afterInteractive&quot;
+      /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+<h2>3. why on-error and pre-capture masking matter in Next.js</h2>
+<ul>
+<li><strong>No Core Web Vitals hit:</strong> <code>strategy="afterInteractive"</code> loads the 18 KB script after hydration.</li>
+<li><strong>Catches silent Next.js failures:</strong> uncaught client errors, unhandled promise rejections, failed <code>/api/*</code> calls (404, 422, 429 and 5xx), broken images, UI freezes and dead clicks, even when nobody clicks a button.</li>
+<li><strong>Safe on login and Stripe checkout:</strong> password, email, phone and card inputs and Stripe, Braintree and PayPal iframes are masked before the screenshot is drawn, and tokens and emails are scrubbed from error text. Add <code>data-bugsnap-mask</code> to any element you want hidden.</li>
+<li><strong>One-click fix in Cursor or Claude Code:</strong> every report has <strong>Copy as Markdown</strong>, or can open a GitHub Issue automatically. Need to format a bug by hand right now? Try the <a href="/tools/bug-report-prompt-generator">free bug report to AI prompt generator</a>.</li>
+</ul>
+<p>Want the details? Read how BugSnap <a href="/guides/privacy-safe-bug-widget">masks cards, passwords and tokens before a screenshot exists</a>, and how to <a href="/guides/ai-coding-agent-bug-reports">turn live bug reports into prompts for AI coding agents</a>.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Does BugSnap work with the Next.js App Router and Server Components?</h3><p>Yes. It loads through next/script in app/layout.tsx, so you do not need a use client wrapper or a React context provider.</p></article>
+      <article class="faq-item card"><h3>Will it slow down my Next.js Lighthouse score?</h3><p>No. The script is 18 KB minified (about 8 KB gzipped), has zero runtime dependencies, and loads afterInteractive, after the page is already usable.</p></article>
+      <article class="faq-item card"><h3>How much does BugSnap cost for a Next.js SaaS?</h3><p>$0 forever on the free hosted tier (up to 5 projects and 100 reports a month), or unlimited when self-hosted under the MIT license on Cloudflare Workers + D1 or Node.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">$0 free forever and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/tools/bug-report-prompt-generator"><b>Free bug report to AI prompt generator</b><span>Turn bug notes and console errors into a Claude Code, Cursor or Codex prompt.</span></a>
+    <a class="card" href="/guides/react-vite-bug-report-widget"><b>React &amp; Vite bug report widget</b><span>Paste one script tag into index.html. No npm package.</span></a>
+    <a class="card" href="/guides/astro-bug-report-widget"><b>Astro bug report widget</b><span>One is:inline script in Layout.astro. No integration package.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

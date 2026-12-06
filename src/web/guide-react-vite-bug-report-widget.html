@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Bug Report Widget for React &amp; Vite (18 KB) | BugSnap</title>
+  <meta name="description" content="Add a free, zero-dependency bug report widget to React or Vite in 30 seconds. Captures masked screenshots, console errors, and AI-ready Markdown prompts.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/guides/react-vite-bug-report-widget">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Free Bug Report Widget for React &amp; Vite (18 KB) | BugSnap">
+  <meta property="og:description" content="Add a free, zero-dependency bug report widget to React or Vite in 30 seconds. Captures masked screenshots, console errors, and AI-ready Markdown prompts.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/guides/react-vite-bug-report-widget">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adding the BugSnap bug report widget to a React and Vite app">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Bug Report Widget for React &amp; Vite (18 KB) | BugSnap">
+  <meta name="twitter:description" content="Add a free, zero-dependency bug report widget to React or Vite in 30 seconds. Captures masked screenshots, console errors, and AI-ready Markdown prompts.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Free bug report widget for React & Vite (18 KB, MIT)","description":"Add a free, zero-dependency bug report widget to React or Vite with one script tag in index.html.","url":"__BUGSNAP_ORIGIN__/guides/react-vite-bug-report-widget","mainEntityOfPage":"__BUGSNAP_ORIGIN__/guides/react-vite-bug-report-widget","datePublished":"2026-12-06","dateModified":"2026-12-06","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"isPartOf":{"@id":"__BUGSNAP_ORIGIN__/#website"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does BugSnap work with React 18, React 19 and React Router?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs outside the React tree and renders its own UI inside a Shadow DOM, so route changes and React versions do not affect it."}},{"@type":"Question","name":"Can I use this in a Vue + Vite app too?","acceptedAnswer":{"@type":"Answer","text":"Yes. The same script tag in Vite's index.html works the same way in Vue, Svelte and Solid apps."}},{"@type":"Question","name":"Is BugSnap open source?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap is MIT licensed on GitHub at github.com/karancdev/bugsnap and has zero runtime dependencies."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"guides","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"react & vite bug report widget","item":"__BUGSNAP_ORIGIN__/guides/react-vite-bug-report-widget"}]},{"@type":"Organization","@id":"__BUGSNAP_ORIGIN__/#organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","logo":"__BUGSNAP_ORIGIN__/og-image.png","sameAs":["https://github.com/karancdev/bugsnap"]},{"@type":"WebSite","@id":"__BUGSNAP_ORIGIN__/#website","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">guides</a><span aria-hidden="true">/</span><span aria-current="page">react &amp; vite bug report widget</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">guide · react & vite</p>
+      <h1>Free bug report widget for React &amp; Vite (18 KB, MIT)</h1>
+      <p class="lead">Paste BugSnap's single <code>&lt;script&gt;</code> tag into <code>index.html</code> before <code>&lt;/body&gt;</code>. Unlike npm modal libraries that leave screenshots and the backend to you, BugSnap is 18 KB (about 8 KB gzipped), masks sensitive inputs, and is $0 free forever.</p>
+    </header>
+    <div class="prose card">
+<h2>1. add it to index.html (recommended for Vite + React)</h2>
+<p>In any Vite, Create React App or React SPA project, open <code>index.html</code> and add the deferred script tag right before <code>&lt;/body&gt;</code>:</p>
+<pre><code class="language-html">&lt;script
+  src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot;
+  data-project-key=&quot;YOUR_PROJECT_KEY&quot;
+  data-trigger=&quot;on-error&quot;
+  defer
+&gt;&lt;/script&gt;</code></pre>
+<p>To keep the key per environment, use Vite's HTML env replacement: put <code>VITE_BUGSNAP_KEY</code> in <code>.env</code> and write <code>data-project-key="%VITE_BUGSNAP_KEY%"</code> in <code>index.html</code>.</p>
+<h2>2. invisible on-error mode or a floating button</h2>
+<ul>
+<li><strong><code>data-trigger="on-error"</code> (recommended):</strong> nothing renders until a visitor hits an uncaught error, failed API call, broken image, UI freeze or dead click.</li>
+<li><strong><code>data-trigger="floating"</code>:</strong> shows a small bug button in the corner. Add <code>data-position="bottom-left"</code> or <code>data-accent="#175846"</code> to match your app.</li>
+</ul>
+<h2>3. why BugSnap instead of a DIY React modal package</h2>
+<ul>
+<li><strong>No upload backend to maintain:</strong> reports land in your BugSnap inbox, GitHub Issues, Slack, Discord or a webhook.</li>
+<li><strong>No monthly-active-user paywall:</strong> the free hosted tier covers 5 projects and 100 reports a month, and MIT self-hosting is unlimited.</li>
+<li><strong>Built-in masking:</strong> passwords, emails, card fields and Stripe and PayPal iframes are masked before capture, and visitors choose Cropped, Full or No screenshot before sending.</li>
+<li><strong>AI-ready Markdown:</strong> copy any report into Cursor, Claude Code or Codex, or try the format with the <a href="/tools/bug-report-prompt-generator">free bug report to AI prompt generator</a>.</li>
+</ul>
+<p>Want the details? Read how BugSnap <a href="/guides/privacy-safe-bug-widget">masks cards, passwords and tokens before a screenshot exists</a>, and how to <a href="/guides/ai-coding-agent-bug-reports">turn live bug reports into prompts for AI coding agents</a>.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Does BugSnap work with React 18, React 19 and React Router?</h3><p>Yes. It runs outside the React tree and renders its own UI inside a Shadow DOM, so route changes and React versions do not affect it.</p></article>
+      <article class="faq-item card"><h3>Can I use this in a Vue + Vite app too?</h3><p>Yes. The same script tag in Vite's index.html works the same way in Vue, Svelte and Solid apps.</p></article>
+      <article class="faq-item card"><h3>Is BugSnap open source?</h3><p>Yes. BugSnap is MIT licensed on GitHub at github.com/karancdev/bugsnap and has zero runtime dependencies.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">$0 free forever and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/tools/bug-report-prompt-generator"><b>Free bug report to AI prompt generator</b><span>Turn bug notes and console errors into a Claude Code, Cursor or Codex prompt.</span></a>
+    <a class="card" href="/guides/nextjs-bug-report-widget"><b>Next.js bug report widget</b><span>One next/script tag in app/layout.tsx or pages/_app.tsx.</span></a>
+    <a class="card" href="/guides/astro-bug-report-widget"><b>Astro bug report widget</b><span>One is:inline script in Layout.astro. No integration package.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

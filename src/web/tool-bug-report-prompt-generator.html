@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Bug Report to AI Prompt Generator (Markdown) | BugSnap</title>
+  <meta name="description" content="Turn messy bug notes and console errors into a clean Markdown prompt for Claude Code, Cursor, Codex, or GitHub Issues. 100% client-side, free, no signup.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/tools/bug-report-prompt-generator">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Free Bug Report to AI Prompt Generator (Markdown) | BugSnap">
+  <meta property="og:description" content="Turn messy bug notes and console errors into a clean Markdown prompt for Claude Code, Cursor, Codex, or GitHub Issues. 100% client-side, free, no signup.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/tools/bug-report-prompt-generator">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap free bug report to AI prompt generator for Claude Code, Cursor and Codex">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Bug Report to AI Prompt Generator (Markdown) | BugSnap">
+  <meta name="twitter:description" content="Turn messy bug notes and console errors into a clean Markdown prompt for Claude Code, Cursor, Codex, or GitHub Issues. 100% client-side, free, no signup.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Bug Report to AI Prompt Generator","url":"__BUGSNAP_ORIGIN__/tools/bug-report-prompt-generator","description":"Free client-side tool that turns bug notes and console errors into a Markdown prompt for Claude Code, Cursor, Codex or GitHub Issues.","applicationCategory":"DeveloperApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this bug report generator really free and private?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs 100% client-side in your browser, needs no login, and sends nothing to any server. Your notes never leave the page."}},{"@type":"Question","name":"Which AI coding tools does the Markdown output work with?","acceptedAnswer":{"@type":"Answer","text":"It is plain Markdown, so it works with Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Factory Droid and any other agent that reads text. Pick GitHub Issue to get an issue body instead."}},{"@type":"Question","name":"How do I capture these bug reports automatically from real users?","acceptedAnswer":{"@type":"Answer","text":"Add BugSnap's one-line deferred script tag to your app. It is $0 free forever, hosted or MIT self-hosted on Cloudflare Workers + D1, and every report has a one-click Copy as Markdown button."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"bug report prompt generator","item":"__BUGSNAP_ORIGIN__/tools/bug-report-prompt-generator"}]},{"@type":"Organization","@id":"__BUGSNAP_ORIGIN__/#organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","logo":"__BUGSNAP_ORIGIN__/og-image.png","sameAs":["https://github.com/karancdev/bugsnap"]},{"@type":"WebSite","@id":"__BUGSNAP_ORIGIN__/#website","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">bug report prompt generator</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">free tool</p>
+      <h1>Free bug report to AI prompt generator (Markdown)</h1>
+      <p class="lead">Turn rough bug notes, a URL and console errors into a structured Markdown prompt for Claude Code, Cursor, Codex or a GitHub Issue. Everything runs in your browser. Nothing is uploaded or stored, and there is no signup.</p>
+    </header>
+    <section class="tool card" aria-labelledby="tool-title">
+      <h2 class="sr-only" id="tool-title">Bug report prompt generator</h2>
+      <form id="prompt-form" class="tool-form" autocomplete="off" novalidate>
+        <fieldset>
+          <legend>Target format</legend>
+          <div class="choices"><label><input type="radio" name="format" value="claude" checked>Claude Code</label><label><input type="radio" name="format" value="cursor">Cursor</label><label><input type="radio" name="format" value="codex">Codex</label><label><input type="radio" name="format" value="github">GitHub Issue</label></div>
+        </fieldset>
+        <label>Bug summary <span class="req">required</span><input name="summary" required maxlength="300" placeholder="e.g., Checkout button spins forever after applying promo code"></label>
+        <label>Page URL <span class="opt">optional</span><input name="url" type="url" inputmode="url" maxlength="2000" placeholder="https://yourapp.com/checkout"></label>
+        <label>Steps to reproduce <span class="opt">optional</span><textarea name="steps" rows="3" maxlength="4000" placeholder="1. Add item to cart&#10;2. Enter SAVE20&#10;3. Click Pay Now"></textarea></label>
+        <div class="tool-pair">
+          <label>Expected <span class="opt">optional</span><input name="expected" maxlength="600" placeholder="Order submits and redirects to /success"></label>
+          <label>Actual <span class="opt">optional</span><input name="actual" maxlength="600" placeholder="Button stays disabled; POST /api/checkout returns 422"></label>
+        </div>
+        <label>Console / network errors <span class="opt">optional</span><textarea name="errors" rows="4" maxlength="12000" spellcheck="false" placeholder="Paste uncaught TypeError, stack trace, or failed fetch status..."></textarea></label>
+        <label for="prompt-env">Environment <span class="opt">optional</span></label>
+        <div class="tool-env"><input id="prompt-env" name="environment" maxlength="300" placeholder="Chrome 131 on macOS, 1440×900 viewport"><button class="secondary compact" type="button" id="prompt-detect">Auto-detect my browser &amp; viewport</button></div>
+        <div class="actions"><button class="secondary compact" type="reset">Reset</button></div>
+      </form>
+      <div class="tool-out">
+        <div class="tool-out-head"><b>live markdown preview</b><span class="pill kicker">100% in your browser</span></div>
+        <pre id="prompt-output" class="tool-preview" tabindex="0" aria-label="Generated Markdown prompt"></pre>
+        <div class="actions"><button type="button" id="prompt-copy" disabled>Copy Markdown prompt</button><button class="secondary" type="button" id="prompt-download" disabled>Download .md</button></div>
+        <p class="tool-status muted" id="prompt-status" role="status" aria-live="polite"></p>
+        <aside class="tool-callout">
+          <p><strong>Tired of asking users for console errors?</strong> Drop BugSnap's 18 KB MIT script on your site and get this Markdown block plus a privacy-masked screenshot automatically when a visitor hits a bug.</p>
+          <code class="tool-snippet">&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code>
+          <a class="button compact" href="/signup">Get your free 1-line script →</a>
+        </aside>
+      </div>
+      <noscript><p class="muted">This generator needs JavaScript. It runs entirely in your browser.</p></noscript>
+    </section>
+    <div class="prose card tool-prose">
+<h2>why AI coding agents need structured bug reports</h2>
+<p>Pasting "checkout is broken" into Cursor or Claude Code wastes tokens on back-and-forth questions. Including the failing route, expected vs. actual behavior, browser and viewport, and the exact console or network error lets the agent find the right file on the first pass.</p>
+<p>The agent formats end with clear instructions: find the responsible code, explain the root cause before editing, make the minimal fix, then one agent-specific step (a test for Claude Code, a list of changed files for Cursor, a test run for Codex). See the full workflow in <a href="/guides/ai-coding-agent-bug-reports">how to turn bug reports into AI prompts</a>.</p>
+<h2>automate this on your live site in 1 line</h2>
+<p>Copying complaints into a template works for your own testing, but real visitors rarely send console logs or URLs. <a href="/">BugSnap</a> is an 18 KB (about 8 KB gzipped), MIT open-source widget that stays invisible until a visitor hits a crash, failed API call or dead click, then captures a privacy-masked screenshot and the recent errors and exports them as Markdown with one click.</p>
+<pre><code class="language-html">&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+<p>Using Next.js? Follow the <a href="/guides/nextjs-bug-report-widget">Next.js bug report widget guide</a>. Ready to try it? <a href="/signup">Create a free project</a>, $0 forever.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Is this bug report generator really free and private?</h3><p>Yes. It runs 100% client-side in your browser, needs no login, and sends nothing to any server. Your notes never leave the page.</p></article>
+      <article class="faq-item card"><h3>Which AI coding tools does the Markdown output work with?</h3><p>It is plain Markdown, so it works with Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Factory Droid and any other agent that reads text. Pick GitHub Issue to get an issue body instead.</p></article>
+      <article class="faq-item card"><h3>How do I capture these bug reports automatically from real users?</h3><p>Add BugSnap's one-line deferred script tag to your app. It is $0 free forever, hosted or MIT self-hosted on Cloudflare Workers + D1, and every report has a one-click Copy as Markdown button.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">$0 free forever and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/guides/nextjs-bug-report-widget"><b>Next.js bug report widget</b><span>One next/script tag in app/layout.tsx or pages/_app.tsx.</span></a>
+    <a class="card" href="/guides/react-vite-bug-report-widget"><b>React &amp; Vite bug report widget</b><span>Paste one script tag into index.html. No npm package.</span></a>
+    <a class="card" href="/guides/ai-coding-agent-bug-reports"><b>Bug reports for AI coding agents</b><span>Send live reports to Claude Code, Cursor, Codex or GitHub Issues.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+<script type="module" src="/prompt-tool.js"></script>
+</body>
+</html>

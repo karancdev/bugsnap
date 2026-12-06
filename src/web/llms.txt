@@ -27,6 +27,13 @@ BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In
 - [BugSnap vs Usersnap: free, open-source alternative to a paid feedback platform](https://getbugsnap.pages.dev/alternatives/usersnap)
 - [BugSnap vs Sentry User Feedback: 18 KB privacy-safe widget vs a ~109 KB SDK bundle](https://getbugsnap.pages.dev/alternatives/sentry-user-feedback)
 - [Turn live user bug reports into Markdown prompts for Claude Code, Cursor & Codex](https://getbugsnap.pages.dev/guides/ai-coding-agent-bug-reports)
+- [Add a free bug report widget to Next.js (App Router & Pages Router)](https://getbugsnap.pages.dev/guides/nextjs-bug-report-widget)
+- [Free bug report widget for React & Vite: one script tag in index.html](https://getbugsnap.pages.dev/guides/react-vite-bug-report-widget)
+- [Free bug report widget for Webflow: footer code, no per-seat fees](https://getbugsnap.pages.dev/guides/webflow-bug-report-widget)
+- [Add an 18 KB bug report widget to Astro in Layout.astro](https://getbugsnap.pages.dev/guides/astro-bug-report-widget)
+
+## Free Tools
+- [Free bug report to AI prompt generator: Markdown for Claude Code, Cursor, Codex or GitHub Issues, 100% client-side](https://getbugsnap.pages.dev/tools/bug-report-prompt-generator)
 
 ## Blog
 - [Blog index](https://getbugsnap.pages.dev/blog)

@@ -66,6 +66,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>__BUGSNAP_ORIGIN__/tools/bug-report-prompt-generator</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/guides/nextjs-bug-report-widget</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/guides/react-vite-bug-report-widget</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/guides/webflow-bug-report-widget</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/guides/astro-bug-report-widget</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>__BUGSNAP_ORIGIN__/llms.txt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

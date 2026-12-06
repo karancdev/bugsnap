@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Bug Report Widget for Webflow (No Per-Seat) | BugSnap</title>
+  <meta name="description" content="Collect client bug reports on Webflow without per-seat fees or browser extensions. 18 KB script, masked screenshots, console errors, and $0 free tier.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/guides/webflow-bug-report-widget">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Free Bug Report Widget for Webflow (No Per-Seat) | BugSnap">
+  <meta property="og:description" content="Collect client bug reports on Webflow without per-seat fees or browser extensions. 18 KB script, masked screenshots, console errors, and $0 free tier.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/guides/webflow-bug-report-widget">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adding the BugSnap bug report widget to a Webflow site footer code">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Bug Report Widget for Webflow (No Per-Seat) | BugSnap">
+  <meta name="twitter:description" content="Collect client bug reports on Webflow without per-seat fees or browser extensions. 18 KB script, masked screenshots, console errors, and $0 free tier.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Free bug report widget for Webflow sites (1 script tag)","description":"Collect client bug reports on Webflow without per-seat fees or browser extensions.","url":"__BUGSNAP_ORIGIN__/guides/webflow-bug-report-widget","mainEntityOfPage":"__BUGSNAP_ORIGIN__/guides/webflow-bug-report-widget","datePublished":"2026-12-06","dateModified":"2026-12-06","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"isPartOf":{"@id":"__BUGSNAP_ORIGIN__/#website"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does BugSnap work on Webflow staging (webflow.io) and custom domains?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add the script once in site settings and it runs on both the webflow.io staging URL and your custom production domain."}},{"@type":"Question","name":"Will it conflict with Webflow's CSS or interactions?","acceptedAnswer":{"@type":"Answer","text":"No. BugSnap is 18 KB (about 8 KB gzipped) with zero dependencies, and its UI lives in its own Shadow DOM so your styles and its styles never mix."}},{"@type":"Question","name":"How many client sites can I put on the free plan?","acceptedAnswer":{"@type":"Answer","text":"Up to 5 projects and 100 reports a month on the free hosted tier, $0 forever, or unlimited projects if you self-host the MIT repo."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"guides","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"webflow bug report widget","item":"__BUGSNAP_ORIGIN__/guides/webflow-bug-report-widget"}]},{"@type":"Organization","@id":"__BUGSNAP_ORIGIN__/#organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","logo":"__BUGSNAP_ORIGIN__/og-image.png","sameAs":["https://github.com/karancdev/bugsnap"]},{"@type":"WebSite","@id":"__BUGSNAP_ORIGIN__/#website","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">guides</a><span aria-hidden="true">/</span><span aria-current="page">webflow bug report widget</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">guide · webflow</p>
+      <h1>Free bug report widget for Webflow sites (1 script tag)</h1>
+      <p class="lead">Paste BugSnap's one-line script into Webflow's site-wide footer code and publish. Clients never need a browser extension or an account, sensitive form fields are masked automatically, and BugSnap is $0 free forever with no per-seat fees.</p>
+    </header>
+    <div class="prose card">
+<h2>1. install in Webflow in 30 seconds</h2>
+<ol>
+<li>Create a free project at <a href="/signup">BugSnap</a> and copy your <code>data-project-key</code>.</li>
+<li>In Webflow, open <strong>Site settings → Custom code → Footer code</strong>.</li>
+<li>Paste this snippet. Use <code>floating</code> during client QA reviews and <code>on-error</code> on live sites.</li>
+<li>Click <strong>Save</strong>, then <strong>Publish</strong> your site.</li>
+</ol>
+<pre><code class="language-html">&lt;script
+  src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot;
+  data-project-key=&quot;YOUR_PROJECT_KEY&quot;
+  data-trigger=&quot;floating&quot;
+  defer
+&gt;&lt;/script&gt;</code></pre>
+<h2>2. why Webflow freelancers and agencies use BugSnap</h2>
+<ul>
+<li><strong>Zero client onboarding:</strong> no Chrome extension or account. Clients click the floating bug button, or get asked automatically when something breaks.</li>
+<li><strong>Exact page context:</strong> every report includes the page URL, browser, viewport size and up to 20 recent errors, so you know whether a layout broke on mobile Safari or desktop Chrome.</li>
+<li><strong>Safe on live lead and checkout forms:</strong> passwords, emails, phone numbers and payment iframes are masked before the screenshot is drawn. Add <code>data-bugsnap-mask</code> as a custom attribute in Webflow's element settings to hide any sensitive block.</li>
+<li><strong>Straight to Slack, Discord or GitHub:</strong> or copy a report as Markdown into Claude Code or Cursor to fix a custom embed fast. The <a href="/tools/bug-report-prompt-generator">free bug report to AI prompt generator</a> shows the format.</li>
+</ul>
+<p>Want the details? Read how BugSnap <a href="/guides/privacy-safe-bug-widget">masks cards, passwords and tokens before a screenshot exists</a>, and how to <a href="/guides/ai-coding-agent-bug-reports">turn live bug reports into prompts for AI coding agents</a>.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Does BugSnap work on Webflow staging (webflow.io) and custom domains?</h3><p>Yes. Add the script once in site settings and it runs on both the webflow.io staging URL and your custom production domain.</p></article>
+      <article class="faq-item card"><h3>Will it conflict with Webflow's CSS or interactions?</h3><p>No. BugSnap is 18 KB (about 8 KB gzipped) with zero dependencies, and its UI lives in its own Shadow DOM so your styles and its styles never mix.</p></article>
+      <article class="faq-item card"><h3>How many client sites can I put on the free plan?</h3><p>Up to 5 projects and 100 reports a month on the free hosted tier, $0 forever, or unlimited projects if you self-host the MIT repo.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">$0 free forever and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/tools/bug-report-prompt-generator"><b>Free bug report to AI prompt generator</b><span>Turn bug notes and console errors into a Claude Code, Cursor or Codex prompt.</span></a>
+    <a class="card" href="/guides/react-vite-bug-report-widget"><b>React &amp; Vite bug report widget</b><span>Paste one script tag into index.html. No npm package.</span></a>
+    <a class="card" href="/guides/astro-bug-report-widget"><b>Astro bug report widget</b><span>One is:inline script in Layout.astro. No integration package.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>
