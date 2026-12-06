@@ -538,17 +538,20 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     '/alternatives/marker-io': { title: 'BugSnap vs Marker.io — Free Open-Source Alternative (18 KB)', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/alternatives/jam-dev': { title: 'BugSnap vs Jam.dev — 1-Line Widget vs Browser Extension', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/guides/privacy-safe-bug-widget': { title: 'How to Collect Bug Reports Without Leaking User Secrets', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/alternatives/usersnap': { title: 'BugSnap vs Usersnap — Free Open-Source Usersnap Alternative', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/alternatives/sentry-user-feedback': { title: 'BugSnap vs Sentry User Feedback — 18 KB Widget vs Full SDK', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/guides/ai-coding-agent-bug-reports': { title: 'Turn Bug Reports into AI Prompts for Claude Code, Cursor, Codex', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
   };
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No port');
-  const get = (path: string) => new Promise<{ status: number; type: string; body: string }>((done, fail) => {
+  const get = (path: string) => new Promise<{ status: number; type: string; csp: string; body: string }>((done, fail) => {
     const req = httpRequest({ hostname: '127.0.0.1', port: address.port, path, headers: { host: 'bugsnap.example' } }, res => {
       const chunks: Buffer[] = [];
       res.on('data', chunk => chunks.push(chunk as Buffer));
-      res.on('end', () => done({ status: res.statusCode ?? 0, type: String(res.headers['content-type']), body: Buffer.concat(chunks).toString() }));
+      res.on('end', () => done({ status: res.statusCode ?? 0, type: String(res.headers['content-type']), csp: String(res.headers['content-security-policy']), body: Buffer.concat(chunks).toString() }));
       res.on('error', fail);
     });
     req.on('error', fail);
@@ -595,6 +598,21 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
       expect(llms).toContain(`https://getbugsnap.pages.dev${path})`);
     }
     expect((await get('/blog/unknown-post')).status).toBe(404);
+
+    const beacon = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "75419f0c1b694529bfacfc762364edfc"}\'></script>';
+    for (const path of ['/', '/login', '/signup', ...Object.keys(pages)]) {
+      const page = await get(path);
+      expect([path, page.body.split(beacon).length - 1]).toEqual([path, 1]);
+      expect(page.csp).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+      expect(page.csp).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    }
+    // Reset links carry a token in the query string, so that page must not load third-party analytics.
+    expect((await get('/reset-password?token=abc')).body).not.toContain('cloudflareinsights');
+
+    const key = (await readFile(resolve('src/shared/indexnow.ts'), 'utf8')).match(/'([0-9a-f]{32})'/)?.[1];
+    const keyFile = await get(`/${key}.txt`);
+    expect([keyFile.status, keyFile.type, keyFile.body]).toEqual([200, 'text/plain; charset=utf-8', key]);
+    expect((await get('/0123456789abcdef0123456789abcdef.txt')).status).toBe(404);
   } finally {
     await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
   }

@@ -4,7 +4,7 @@
 
 BugSnap is a free, open-source bug-report button for any website. Visitors click it, describe the problem, and send. You get the report in an inbox with a page snapshot, browser details, and the last 20 JavaScript errors, ready to copy as Markdown into an issue.
 
-No SDK, no build step, no tracking. One script tag.
+No SDK, no build step, no tracking. One 18 KB script tag (about 8 KB gzipped) with zero dependencies.
 
 ## Embed
 
@@ -108,6 +108,18 @@ npx wrangler pages deploy dist/worker-assets --project-name <your-project> --bra
 ```
 
 Do not drop `--no-bundle`. Without it, Pages re-bundles `_worker.js`, replaces `node:http` with a stub, and every page fails with error 1101.
+
+### Search indexing (IndexNow)
+
+The server answers `/<key>.txt` with the public IndexNow key from `src/shared/indexnow.ts`. After a deploy, submit every sitemap URL to Bing, Yandex and other IndexNow engines:
+
+```bash
+npm run indexnow   # BUGSNAP_PUBLIC_ORIGIN defaults to https://getbugsnap.pages.dev
+```
+
+Self-hosters should replace the key with their own (`openssl rand -hex 16`) before running it.
+
+The public pages load the Cloudflare Web Analytics beacon (cookieless). The HTML content security policy allows `static.cloudflareinsights.com` scripts and `cloudflareinsights.com` requests for it. `/reset-password` omits the beacon so reset tokens never leave the site. Self-hosters can delete the beacon tag or swap in their own token.
 
 ## Configuration
 

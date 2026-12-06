@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BugSnap vs Sentry User Feedback — 18 KB Widget vs Full SDK</title>
+  <meta name="description" content="Compare BugSnap vs Sentry User Feedback: an 18 KB privacy-safe script tag vs a 109 KB Sentry SDK bundle. Free, MIT, masks data before capture, no replay.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/alternatives/sentry-user-feedback">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="BugSnap vs Sentry User Feedback — 18 KB Widget vs Full SDK">
+  <meta property="og:description" content="Compare BugSnap vs Sentry User Feedback: an 18 KB privacy-safe script tag vs a 109 KB Sentry SDK bundle. Free, MIT, masks data before capture, no replay.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/alternatives/sentry-user-feedback">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BugSnap vs Sentry User Feedback — 18 KB Widget vs Full SDK">
+  <meta name="twitter:description" content="Compare BugSnap vs Sentry User Feedback: an 18 KB privacy-safe script tag vs a 109 KB Sentry SDK bundle. Free, MIT, masks data before capture, no replay.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"BugSnap vs Sentry User Feedback: a lightweight, privacy-safe bug widget vs a full SDK","description":"Compare BugSnap vs Sentry User Feedback: an 18 KB privacy-safe script tag vs a 109 KB Sentry SDK bundle. Free, MIT, masks data before capture, no replay.","url":"__BUGSNAP_ORIGIN__/alternatives/sentry-user-feedback","mainEntityOfPage":"__BUGSNAP_ORIGIN__/alternatives/sentry-user-feedback","datePublished":"2026-12-06","dateModified":"2026-12-06","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is BugSnap a lighter alternative to Sentry User Feedback?","acceptedAnswer":{"@type":"Answer","text":"Yes. BugSnap is one 18 KB script tag (about 8 KB gzipped) with zero dependencies. Sentry User Feedback needs the Sentry SDK; its smallest CDN bundle with feedback measured 108,852 bytes (about 38 KB gzipped) in December 2026."}},{"@type":"Question","name":"Does BugSnap record session replays like Sentry?","acceptedAnswer":{"@type":"Answer","text":"No. BugSnap records nothing in the background. It only collects the page URL, browser details, recent errors and an optional masked screenshot when a visitor submits a report."}},{"@type":"Question","name":"Should I replace Sentry with BugSnap?","acceptedAnswer":{"@type":"Answer","text":"Not if you rely on Sentry for error monitoring, tracing or source maps. BugSnap replaces the user feedback part with a smaller, privacy-first widget, and the two can run on the same page."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"alternatives","item":"__BUGSNAP_ORIGIN__/#faq"},{"@type":"ListItem","position":3,"name":"sentry user feedback","item":"__BUGSNAP_ORIGIN__/alternatives/sentry-user-feedback"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/#faq">alternatives</a><span aria-hidden="true">/</span><span aria-current="page">sentry user feedback</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">sentry user feedback alternative</p>
+      <h1>BugSnap vs Sentry User Feedback: a lightweight, privacy-safe bug widget vs a full SDK</h1>
+      <p class="lead">Sentry's User Feedback widget is part of the Sentry JavaScript SDK, built for teams already running Sentry error monitoring. BugSnap is a standalone 18 KB script tag that only asks visitors for a report when something actually breaks.</p>
+    </header>
+    <div class="prose card">
+<h2>the short answer</h2>
+<p>Pick <strong>BugSnap</strong> if you want visitor bug reports without adopting a full monitoring stack: one 18 KB script tag, no SDK, masking before capture and no session replay. Pick <strong>Sentry</strong> if you need full error monitoring, stack traces with source maps, performance tracing and session replay, and want user feedback attached to those events.</p>
+<h2>what it costs your page</h2>
+<p>We measured the minified files on December 6, 2026:</p>
+<ul>
+<li><strong>BugSnap <code>widget.js</code>:</strong> 18,437 bytes (about 8 KB gzipped), zero dependencies.</li>
+<li><strong>Sentry <code>bundle.feedback.min.js</code> (v11.23.0, errors + feedback):</strong> 108,852 bytes (about 38 KB gzipped).</li>
+<li><strong>Sentry <code>bundle.tracing.replay.feedback.min.js</code> (the bundle Sentry recommends for feedback with replay):</strong> 298,505 bytes (about 99 KB gzipped).</li>
+</ul>
+<p>Sentry can lazy-load the feedback integration to soften this, but the core SDK still loads on every page.</p>
+<h2>side by side</h2>
+<div class="vs-wrap card" role="region" tabindex="0" aria-label="BugSnap compared with Sentry User Feedback"><table class="vs vs-narrow">
+<thead><tr><th scope="col">Feature</th><th scope="col" class="vs-us">BugSnap</th><th scope="col">Sentry User Feedback</th></tr></thead>
+<tbody>
+<tr><th scope="row">Price</th><td class="vs-us">$0 forever (hosted: 5 projects, 100 reports/mo; unlimited self-hosted)</td><td>$0 Developer tier (1 user, 5k errors/mo), paid team plans</td></tr>
+<tr><th scope="row">License</th><td class="vs-us">MIT open source</td><td>Fair Source (BSL)</td></tr>
+<tr><th scope="row">Install</th><td class="vs-us">1-line <code>&lt;script&gt;</code> tag (~18 KB, zero deps)</td><td>Sentry SDK + <code>feedbackIntegration</code> (~109 KB CDN bundle)</td></tr>
+<tr><th scope="row">Shows itself only when a bug happens</th><td class="vs-us"><span class="vs-yes">✓</span> <code>on-error</code> trigger</td><td>Always-on button, or crash-report modal</td></tr>
+<tr><th scope="row">Masks passwords, cards &amp; payment iframes before the screenshot</th><td class="vs-us"><span class="vs-yes">✓</span></td><td><span class="vs-no">—</span></td></tr>
+<tr><th scope="row">Session replay</th><td class="vs-us">None, by design</td><td>Optional, buffers up to 30 seconds before feedback</td></tr>
+<tr><th scope="row">Full error monitoring, tracing &amp; source maps</th><td class="vs-us"><span class="vs-no">—</span></td><td><span class="vs-yes">✓</span></td></tr>
+<tr><th scope="row">1-click Copy as Markdown for AI coders</th><td class="vs-us"><span class="vs-yes">✓</span></td><td><span class="vs-no">—</span></td></tr>
+<tr><th scope="row">Self-hosting</th><td class="vs-us">2 min (Node 24 or CF Workers + D1)</td><td>Heavy stack (Postgres, Redis, ClickHouse)</td></tr>
+</tbody></table></div>
+<p class="doc-note">Sentry details come from its public User Feedback docs and pricing as of December 2026. Bundle sizes are our own measurements of the Sentry CDN files. Check Sentry's site for current details.</p>
+<h2>where sentry wins</h2>
+<ul>
+<li><strong>Real error monitoring.</strong> Every exception is grouped, deduplicated and tied to a release, with stack traces and source maps.</li>
+<li><strong>Performance and replay.</strong> Tracing and session replay show what led up to a bug.</li>
+<li><strong>One vendor.</strong> If you already pay for Sentry, feedback is one more integration.</li>
+</ul>
+<h2>where bugsnap wins</h2>
+<ol>
+<li><strong>About 6× smaller than Sentry's smallest feedback bundle.</strong> 18 KB with no SDK, safe to drop on a landing page or a production app.</li>
+<li><strong>No recording in the background.</strong> BugSnap captures context only when a visitor submits a report. There is no replay to configure or audit.</li>
+<li><strong>Mask first, capture second.</strong> Password, email, phone, card and payment fields and payment iframes are drawn as solid blocks before the screenshot exists, and visitors see the masked preview with a Cropped, Full or No screenshot switch.</li>
+<li><strong>Asks at the right moment.</strong> The <code>on-error</code> trigger appears after a dead click, crash, failed API call, broken image or freeze, not as a permanent button.</li>
+<li><strong>Reports your AI coder can act on.</strong> One-click Markdown, automatic GitHub Issues, and Slack, Discord or HTTPS webhooks.</li>
+</ol>
+<h2>use both</h2>
+<p>Many teams keep Sentry for monitoring and add BugSnap for visitor reports. The widget has no dependencies, so it does not conflict with the Sentry SDK.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Is BugSnap a lighter alternative to Sentry User Feedback?</h3><p>Yes. BugSnap is one 18 KB script tag (about 8 KB gzipped) with zero dependencies. Sentry User Feedback needs the Sentry SDK; its smallest CDN bundle with feedback measured 108,852 bytes (about 38 KB gzipped) in December 2026.</p></article>
+      <article class="faq-item card"><h3>Does BugSnap record session replays like Sentry?</h3><p>No. BugSnap records nothing in the background. It only collects the page URL, browser details, recent errors and an optional masked screenshot when a visitor submits a report.</p></article>
+      <article class="faq-item card"><h3>Should I replace Sentry with BugSnap?</h3><p>Not if you rely on Sentry for error monitoring, tracing or source maps. BugSnap replaces the user feedback part with a smaller, privacy-first widget, and the two can run on the same page.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">Free and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/alternatives/usersnap"><b>BugSnap vs Usersnap</b><span>A free, open-source alternative to a paid feedback platform.</span></a>
+    <a class="card" href="/guides/privacy-safe-bug-widget"><b>Privacy-safe bug reporting</b><span>Mask cards, passwords and tokens before a screenshot is taken.</span></a>
+    <a class="card" href="/guides/ai-coding-agent-bug-reports"><b>Bug reports for AI coding agents</b><span>Turn live reports into Markdown prompts for Claude Code, Cursor and Codex.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

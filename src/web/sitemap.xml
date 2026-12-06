@@ -48,6 +48,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>__BUGSNAP_ORIGIN__/alternatives/usersnap</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/alternatives/sentry-user-feedback</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>__BUGSNAP_ORIGIN__/guides/ai-coding-agent-bug-reports</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>__BUGSNAP_ORIGIN__/llms.txt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

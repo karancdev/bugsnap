@@ -24,6 +24,9 @@ BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In
 - [BugSnap vs Marker.io: free open-source alternative](https://getbugsnap.pages.dev/alternatives/marker-io)
 - [BugSnap vs Jam.dev: one script tag, no browser extension](https://getbugsnap.pages.dev/alternatives/jam-dev)
 - [Privacy-safe bug reporting: masking cards, passwords & tokens before capture](https://getbugsnap.pages.dev/guides/privacy-safe-bug-widget)
+- [BugSnap vs Usersnap: free, open-source alternative to a paid feedback platform](https://getbugsnap.pages.dev/alternatives/usersnap)
+- [BugSnap vs Sentry User Feedback: 18 KB privacy-safe widget vs a ~109 KB SDK bundle](https://getbugsnap.pages.dev/alternatives/sentry-user-feedback)
+- [Turn live user bug reports into Markdown prompts for Claude Code, Cursor & Codex](https://getbugsnap.pages.dev/guides/ai-coding-agent-bug-reports)
 
 ## Blog
 - [Blog index](https://getbugsnap.pages.dev/blog)

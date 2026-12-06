@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Turn Bug Reports into AI Prompts for Claude Code, Cursor, Codex</title>
+  <meta name="description" content="Turn live user bug reports into Markdown prompts for Claude Code, Cursor and Codex, by copy, GitHub Issue or webhook, with a free 18 KB MIT bug widget.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/guides/ai-coding-agent-bug-reports">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Turn Bug Reports into AI Prompts for Claude Code, Cursor, Codex">
+  <meta property="og:description" content="Turn live user bug reports into Markdown prompts for Claude Code, Cursor and Codex, by copy, GitHub Issue or webhook, with a free 18 KB MIT bug widget.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/guides/ai-coding-agent-bug-reports">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Turn Bug Reports into AI Prompts for Claude Code, Cursor, Codex">
+  <meta name="twitter:description" content="Turn live user bug reports into Markdown prompts for Claude Code, Cursor and Codex, by copy, GitHub Issue or webhook, with a free 18 KB MIT bug widget.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to turn live user bug reports into Markdown prompts for Claude Code, Cursor and Codex","description":"Turn live user bug reports into Markdown prompts for Claude Code, Cursor and Codex, by copy, GitHub Issue or webhook, with a free 18 KB MIT bug widget.","url":"__BUGSNAP_ORIGIN__/guides/ai-coding-agent-bug-reports","mainEntityOfPage":"__BUGSNAP_ORIGIN__/guides/ai-coding-agent-bug-reports","datePublished":"2026-12-06","dateModified":"2026-12-06","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I send a user bug report to Claude Code, Cursor or Codex?","acceptedAnswer":{"@type":"Answer","text":"Copy the report as Markdown from the BugSnap inbox and paste it into your agent with a one-line instruction, such as asking for the root cause, a fix and a test. You can also have BugSnap open a GitHub Issue or fire a webhook automatically."}},{"@type":"Question","name":"What should an AI-ready bug report include?","acceptedAnswer":{"@type":"Answer","text":"The visitor's note, the page URL, viewport, browser, timestamp and the exact console and network errors. BugSnap attaches all of these automatically, plus an optional masked screenshot."}},{"@type":"Question","name":"Is it safe to paste user bug reports into an AI agent?","acceptedAnswer":{"@type":"Answer","text":"BugSnap scrubs Authorization and Cookie headers, tokens, passwords, card numbers and emails from error text, removes URL query strings, and masks sensitive fields before a screenshot exists. Still review reports before sharing them with any third-party service."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"guides","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"ai coding agent bug reports","item":"__BUGSNAP_ORIGIN__/guides/ai-coding-agent-bug-reports"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">guides</a><span aria-hidden="true">/</span><span aria-current="page">ai coding agent bug reports</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">guide</p>
+      <h1>How to turn live user bug reports into Markdown prompts for Claude Code, Cursor and Codex</h1>
+      <p class="lead">AI coding agents fix bugs fast when the prompt has the page, the browser and the exact error. Visitors rarely give you that. This guide shows how to turn every live bug report into a prompt your agent can act on.</p>
+    </header>
+    <div class="prose card">
+<h2>why most bug reports make bad prompts</h2>
+<p>"The button doesn't work" is not something Claude Code, Cursor or Codex can fix. An agent needs the page URL, the device, what the visitor tried and the console or network error. Without them it guesses, edits the wrong file or asks you questions you cannot answer.</p>
+<h2>1. capture context automatically</h2>
+<p>Add BugSnap with the <code>on-error</code> trigger. It stays hidden until a crash, failed API call, dead click, broken image or freeze, then asks the visitor one question: what happened? Everything else is attached for them.</p>
+<pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY"
+  data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+<p>Each report includes the visitor's note, the page URL (query strings removed), viewport, browser, timestamp, up to 20 recent errors and an optional masked screenshot. Secrets are scrubbed from error text before anything is sent.</p>
+<h2>2. get the report as Markdown</h2>
+<p>Every report in the inbox has a <strong>Copy as Markdown</strong> button. The output is a short, fenced block that agents read reliably:</p>
+<pre><code>## BugSnap report (bug)
+
+```text
+Checkout button does nothing after I enter my card
+
+Page: https://app.example.com/checkout
+Viewport: 390 × 844
+Browser: Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) ...
+Captured: 2026-12-06T09:14:02.511Z
+Status: open
+
+Console errors:
+TypeError: Cannot read properties of undefined (reading 'total')
+POST /api/orders 500
+```</code></pre>
+<h2>3. paste it into your agent with a short instruction</h2>
+<p>The report says what broke. Add one line that says what you want. These prompts work well:</p>
+<ul>
+<li><strong>Claude Code:</strong> run <code>claude</code> in your repo, paste the report, then add: <em>"Find the root cause of this production bug, fix it, and add a test that fails without the fix."</em></li>
+<li><strong>Cursor:</strong> open Agent chat, paste the report, and add: <em>"Locate the code for this page, explain the cause in two sentences, then apply the fix."</em> Mention the likely file with <code>@</code> if you know it.</li>
+<li><strong>Codex:</strong> start a task in your repo, paste the report, and add: <em>"Reproduce this from the error, fix it, and run the test suite."</em></li>
+</ul>
+<h2>4. skip the copy-paste with GitHub Issues</h2>
+<p>Connect a repository in the BugSnap dashboard with a fine-grained token that has <strong>Issues: Read and write</strong>. Each new report opens an issue titled <code>[BugSnap] &lt;first line&gt;</code> with the Markdown report and the labels <code>bugsnap</code> and the category. From there, assign it to GitHub Copilot coding agent, or trigger Claude Code Action or Factory Droid on the label to get a fix pull request.</p>
+<h2>5. or send it to your own agent with a webhook</h2>
+<p>Every new report is POSTed as JSON with a ready-made <code>markdown</code> field:</p>
+<pre><code>{ "event": "report.created", "projectId": "…", "projectName": "…", "report": { … }, "markdown": "## BugSnap report (bug) …" }</code></pre>
+<p>Pass <code>markdown</code> straight into your agent's prompt. Slack and Discord webhook URLs get a formatted message instead.</p>
+<h2>checklist for agent-ready bug reports</h2>
+<ol>
+<li>The report includes the URL, viewport, browser and the exact errors.</li>
+<li>Secrets are masked and scrubbed before the report leaves the browser.</li>
+<li>The report is plain Markdown with a fenced block, not a screenshot of text.</li>
+<li>Your prompt asks for the root cause, a fix and a test.</li>
+<li>Reports flow to GitHub Issues or a webhook, so nothing waits on you to copy them.</li>
+</ol>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>How do I send a user bug report to Claude Code, Cursor or Codex?</h3><p>Copy the report as Markdown from the BugSnap inbox and paste it into your agent with a one-line instruction, such as asking for the root cause, a fix and a test. You can also have BugSnap open a GitHub Issue or fire a webhook automatically.</p></article>
+      <article class="faq-item card"><h3>What should an AI-ready bug report include?</h3><p>The visitor's note, the page URL, viewport, browser, timestamp and the exact console and network errors. BugSnap attaches all of these automatically, plus an optional masked screenshot.</p></article>
+      <article class="faq-item card"><h3>Is it safe to paste user bug reports into an AI agent?</h3><p>BugSnap scrubs Authorization and Cookie headers, tokens, passwords, card numbers and emails from error text, removes URL query strings, and masks sensitive fields before a screenshot exists. Still review reports before sharing them with any third-party service.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">Free and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/guides/privacy-safe-bug-widget"><b>Privacy-safe bug reporting</b><span>Mask cards, passwords and tokens before a screenshot is taken.</span></a>
+    <a class="card" href="/alternatives/sentry-user-feedback"><b>BugSnap vs Sentry User Feedback</b><span>An 18 KB script tag instead of a full monitoring SDK.</span></a>
+    <a class="card" href="/blog/silent-bugs"><b>Why visitors never click &quot;Report Bug&quot;</b><span>How an 18 KB script catches silent bugs.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

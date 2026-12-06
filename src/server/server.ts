@@ -9,6 +9,7 @@ import { ApiError, object, projectKey, reportInput, reportStatus, string } from 
 import { deliverWebhook, webhookPayload, webhookTarget, webhookUrl } from './webhook.js';
 import { createGithubIssue, githubIssueFor, githubRepo, githubToken, type GithubIssue } from './github-issue.js';
 import { localDemoMode } from './demo.js';
+import { indexNowKey } from '../shared/indexnow.js';
 import { makeSession, matchesPassword, memorySessionRevocations, readSession, sessionSeconds, type SessionRevocations } from './session.js';
 
 type Config = {
@@ -45,6 +46,9 @@ const contentPages: Record<string, string> = {
   '/blog/auto-masking-screenshots': 'blog-auto-masking-screenshots.html',
   '/alternatives/marker-io': 'alternatives-marker-io.html', '/alternatives/jam-dev': 'alternatives-jam-dev.html',
   '/guides/privacy-safe-bug-widget': 'guide-privacy-safe-bug-widget.html',
+  '/alternatives/usersnap': 'alternatives-usersnap.html',
+  '/alternatives/sentry-user-feedback': 'alternatives-sentry-user-feedback.html',
+  '/guides/ai-coding-agent-bug-reports': 'guide-ai-coding-agent-bug-reports.html',
 };
 for (const [path, file] of Object.entries(contentPages)) assets[path] = [file, 'text/html'];
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];
@@ -452,6 +456,10 @@ export function createBugSnapServer({
         if (!await store.deleteReport(reportId)) throw new ApiError(404, 'Report not found.');
         return json(res, 204);
       }
+      if ((method === 'GET' || method === 'HEAD') && path === `/${indexNowKey}.txt`) {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end(method === 'HEAD' ? undefined : indexNowKey);
+      }
       const asset = Object.hasOwn(assets, path) ? assets[path] : undefined;
       if ((method === 'GET' || method === 'HEAD') && asset) {
         const [file, type] = asset;
@@ -465,8 +473,11 @@ export function createBugSnapServer({
         } else if (path === '/robots.txt' || path === '/sitemap.xml' || Object.hasOwn(contentPages, path)) {
           data = new TextEncoder().encode(new TextDecoder().decode(data).replaceAll('__BUGSNAP_ORIGIN__', publicBase));
         } else if (path === '/signup' || path === '/reset-password') {
-          data = new TextEncoder().encode(new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>',
-            `<title>${path === '/signup' ? 'Sign up' : 'Reset password'} | BugSnap</title>`));
+          let html = new TextDecoder().decode(data).replace('<title>Sign in | BugSnap</title>',
+            `<title>${path === '/signup' ? 'Sign up' : 'Reset password'} | BugSnap</title>`);
+          // Reset links carry a one-time token in the query string, which must not reach third-party analytics.
+          if (path === '/reset-password') html = html.replace(/\s*<script defer src="https:\/\/static\.cloudflareinsights\.com[^>]*><\/script>/, '');
+          data = new TextEncoder().encode(html);
         } else if (path === '/dashboard' && user) {
           let html = new TextDecoder().decode(data);
           if (demoMode) html = html.replace('id="logout"', 'id="logout" hidden');
@@ -493,7 +504,7 @@ export function createBugSnapServer({
           }
         }
         if (type === 'text/html') res.setHeader('Content-Security-Policy',
-          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+          "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         return res.end(method === 'HEAD' ? undefined : data);
       }
       throw new ApiError(404, 'Not found.');
