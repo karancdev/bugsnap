@@ -55,7 +55,7 @@
           <label>Expected <span class="opt">optional</span><input name="expected" maxlength="600" placeholder="Order submits and redirects to /success"></label>
           <label>Actual <span class="opt">optional</span><input name="actual" maxlength="600" placeholder="Button stays disabled; POST /api/checkout returns 422"></label>
         </div>
-        <label>Console / network errors <span class="opt">optional</span><textarea name="errors" rows="4" maxlength="12000" spellcheck="false" placeholder="Paste uncaught TypeError, stack trace, or failed fetch status..."></textarea></label>
+        <label>Console / network errors <span class="opt">optional · <a href="/tools/log-privacy-redactor">scrub secrets from your logs first</a></span><textarea name="errors" rows="4" maxlength="12000" spellcheck="false" placeholder="Paste uncaught TypeError, stack trace, or failed fetch status..."></textarea></label>
         <label for="prompt-env">Environment <span class="opt">optional</span></label>
         <div class="tool-env"><input id="prompt-env" name="environment" maxlength="300" placeholder="Chrome 131 on macOS, 1440×900 viewport"><button class="secondary compact" type="button" id="prompt-detect">Auto-detect my browser &amp; viewport</button></div>
         <div class="actions"><button class="secondary compact" type="reset">Reset</button></div>
@@ -76,7 +76,7 @@
     <div class="prose card tool-prose">
 <h2>why AI coding agents need structured bug reports</h2>
 <p>Pasting "checkout is broken" into Cursor or Claude Code wastes tokens on back-and-forth questions. Including the failing route, expected vs. actual behavior, browser and viewport, and the exact console or network error lets the agent find the right file on the first pass.</p>
-<p>The agent formats end with clear instructions: find the responsible code, explain the root cause before editing, make the minimal fix, then one agent-specific step (a test for Claude Code, a list of changed files for Cursor, a test run for Codex). See the full workflow in <a href="/guides/ai-coding-agent-bug-reports">how to turn bug reports into AI prompts</a>.</p>
+<p>The agent formats end with clear instructions: find the responsible code, explain the root cause before editing, make the minimal fix, then one agent-specific step (a test for Claude Code, a list of changed files for Cursor, a test run for Codex). See the full workflow in <a href="/guides/ai-coding-agent-bug-reports">how to turn bug reports into AI prompts</a>. Pasting real production logs? <a href="/tools/log-privacy-redactor">Scrub secrets from your logs first</a> with the free log privacy redactor.</p>
 <h2>automate this on your live site in 1 line</h2>
 <p>Copying complaints into a template works for your own testing, but real visitors rarely send console logs or URLs. <a href="/">BugSnap</a> is an 18 KB (about 8 KB gzipped), MIT open-source widget that stays invisible until a visitor hits a crash, failed API call or dead click, then captures a privacy-masked screenshot and the recent errors and exports them as Markdown with one click.</p>
 <pre><code class="language-html">&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
@@ -100,7 +100,7 @@
   <nav class="related" aria-label="Related pages">
     <a class="card" href="/guides/nextjs-bug-report-widget"><b>Next.js bug report widget</b><span>One next/script tag in app/layout.tsx or pages/_app.tsx.</span></a>
     <a class="card" href="/guides/react-vite-bug-report-widget"><b>React &amp; Vite bug report widget</b><span>Paste one script tag into index.html. No npm package.</span></a>
-    <a class="card" href="/guides/ai-coding-agent-bug-reports"><b>Bug reports for AI coding agents</b><span>Send live reports to Claude Code, Cursor, Codex or GitHub Issues.</span></a>
+    <a class="card" href="/tools/log-privacy-redactor"><b>Scrub secrets from your logs first</b><span>Free log privacy redactor: strip tokens, keys, emails and IPs in your browser.</span></a>
   </nav>
 </main>
 
@@ -117,10 +117,15 @@
     <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
     <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
     <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/tools/log-privacy-redactor">log privacy redactor</a>
     <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
     <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
     <a href="/guides/webflow-bug-report-widget">webflow guide</a>
     <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="/guides/nuxt-vue-bug-report-widget">nuxt &amp; vue guide</a>
+    <a href="/guides/sveltekit-bug-report-widget">sveltekit guide</a>
+    <a href="/alternatives/bugherd">bugherd alternative</a>
+    <a href="/alternatives/logrocket">logrocket alternative</a>
     <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
     <a href="/llms.txt">product facts</a>
   </div>

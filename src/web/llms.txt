@@ -31,9 +31,14 @@ BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In
 - [Free bug report widget for React & Vite: one script tag in index.html](https://getbugsnap.pages.dev/guides/react-vite-bug-report-widget)
 - [Free bug report widget for Webflow: footer code, no per-seat fees](https://getbugsnap.pages.dev/guides/webflow-bug-report-widget)
 - [Add an 18 KB bug report widget to Astro in Layout.astro](https://getbugsnap.pages.dev/guides/astro-bug-report-widget)
+- [Add a free bug report widget to Vue 3 & Nuxt 3 (nuxt.config.ts or index.html, SSR-safe)](https://getbugsnap.pages.dev/guides/nuxt-vue-bug-report-widget)
+- [Add an 18 KB bug report widget to SvelteKit in src/app.html](https://getbugsnap.pages.dev/guides/sveltekit-bug-report-widget)
+- [Free BugHerd alternative: MIT, 18 KB, pre-capture PII masking, $0 forever vs BugHerd from $50/mo](https://getbugsnap.pages.dev/alternatives/bugherd)
+- [LogRocket alternative without session replay: 18 KB on-error capture vs a 1,000-session free cap](https://getbugsnap.pages.dev/alternatives/logrocket)
 
 ## Free Tools
 - [Free bug report to AI prompt generator: Markdown for Claude Code, Cursor, Codex or GitHub Issues, 100% client-side](https://getbugsnap.pages.dev/tools/bug-report-prompt-generator)
+- [Free console & network log privacy redactor: scrub JWTs, Bearer tokens, API keys, emails, IPs and card numbers, 100% client-side](https://getbugsnap.pages.dev/tools/log-privacy-redactor)
 
 ## Blog
 - [Blog index](https://getbugsnap.pages.dev/blog)

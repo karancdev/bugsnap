@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Console &amp; Network Log Privacy Redactor | BugSnap</title>
+  <meta name="description" content="Scrub JWTs, Bearer tokens, API keys, emails, IPs, and card numbers from console logs and stack traces before pasting into AI or tickets. 100% client-side.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/tools/log-privacy-redactor">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Free Console &amp; Network Log Privacy Redactor | BugSnap">
+  <meta property="og:description" content="Scrub JWTs, Bearer tokens, API keys, emails, IPs, and card numbers from console logs and stack traces before pasting into AI or tickets. 100% client-side.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/tools/log-privacy-redactor">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap free console and network log privacy redactor">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Console &amp; Network Log Privacy Redactor | BugSnap">
+  <meta name="twitter:description" content="Scrub JWTs, Bearer tokens, API keys, emails, IPs, and card numbers from console logs and stack traces before pasting into AI or tickets. 100% client-side.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Console & Network Log Privacy Redactor","url":"__BUGSNAP_ORIGIN__/tools/log-privacy-redactor","description":"Free client-side tool that strips JWTs, Bearer tokens, API keys, emails, phone numbers, IP addresses and card numbers from pasted console and network logs.","applicationCategory":"DeveloperApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this tool upload my logs to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All regex matching and redaction run 100% locally in your browser's JavaScript runtime with zero network requests."}},{"@type":"Question","name":"What secrets does it detect?","acceptedAnswer":{"@type":"Answer","text":"JWTs, Authorization: Bearer headers, common API key prefixes (sk_live_, ghp_, AKIA), password/token key-value pairs, emails, phone numbers, IP addresses, and card number patterns."}},{"@type":"Question","name":"How is this different from BugSnap's widget?","acceptedAnswer":{"@type":"Answer","text":"This tool cleans logs you paste manually; BugSnap's 18 KB widget automatically masks sensitive DOM fields and scrubs error text on your live site before a bug report is ever sent."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"log privacy redactor","item":"__BUGSNAP_ORIGIN__/tools/log-privacy-redactor"}]},{"@type":"Organization","@id":"__BUGSNAP_ORIGIN__/#organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","logo":"__BUGSNAP_ORIGIN__/og-image.png","sameAs":["https://github.com/karancdev/bugsnap"]},{"@type":"WebSite","@id":"__BUGSNAP_ORIGIN__/#website","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">log privacy redactor</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">free tool</p>
+      <h1>Free Console &amp; Network Log Privacy Redactor</h1>
+      <p class="lead"><strong>What does this tool do?</strong> BugSnap's Console &amp; Network Log Privacy Redactor strips JWTs, Bearer tokens, API keys, emails, IP addresses, and card numbers from pasted logs entirely inside your browser. Nothing is uploaded or stored, making it safe to share stack traces in Claude Code, Cursor, Slack, or GitHub Issues.</p>
+    </header>
+    <section class="tool card" aria-labelledby="tool-title">
+      <h2 class="sr-only" id="tool-title">Log privacy redactor</h2>
+      <form id="redact-form" class="tool-form" autocomplete="off" novalidate>
+        <label for="redact-input">Raw log input <span class="opt">console errors, stack traces, JSON, headers</span></label>
+        <textarea id="redact-input" name="log" rows="12" maxlength="200000" spellcheck="false" placeholder="Paste console errors, stack traces, JSON payloads or fetch headers..."></textarea>
+        <div class="actions"><button class="secondary compact" type="button" id="redact-sample">Load sample dirty log</button></div>
+        <fieldset>
+          <legend>What to redact</legend>
+          <div class="choices redact-toggles"><label><input type="checkbox" name="category" value="tokens" checked>Bearer / JWT Tokens</label><label><input type="checkbox" name="category" value="secrets" checked>API Keys &amp; Secrets</label><label><input type="checkbox" name="category" value="contact" checked>Emails &amp; Phone Numbers</label><label><input type="checkbox" name="category" value="ip" checked>IPv4 / IPv6 Addresses</label><label><input type="checkbox" name="category" value="cards" checked>Credit Card Patterns</label><label><input type="checkbox" name="category" value="query" checked>Query String Tokens</label></div>
+        </fieldset>
+        <fieldset>
+          <legend>Replacement style</legend>
+          <div class="choices"><label><input type="radio" name="style" value="redacted" checked>[REDACTED]</label><label><input type="radio" name="style" value="typed">[TYPE_REDACTED]</label><label><input type="radio" name="style" value="stars">***</label></div>
+        </fieldset>
+      </form>
+      <div class="tool-out">
+        <div class="tool-out-head"><b>redacted output</b><span class="pill kicker">100% in your browser</span></div>
+        <p class="redact-summary" id="redact-summary" aria-live="polite">Paste a log to see what gets scrubbed — 0 bytes sent to server</p>
+        <div class="redact-badges" id="redact-badges"></div>
+        <pre id="redact-output" class="tool-preview redact-output" data-empty="true" tabindex="0" aria-label="Redacted log"></pre>
+        <div class="actions"><button type="button" id="redact-copy" disabled>Copy clean log</button><button class="secondary" type="button" id="redact-copy-prompt" disabled>Copy as AI prompt</button><a class="button secondary" id="redact-open" href="/tools/bug-report-prompt-generator" aria-disabled="true">Open in Bug Prompt Generator →</a><button class="secondary" type="button" id="redact-clear">Clear</button></div>
+        <p class="tool-status muted" id="redact-status" role="status" aria-live="polite"></p>
+        <aside class="tool-callout">
+          <p><strong>Want this scrubbing to happen automatically before a user ever hits Send?</strong> BugSnap's 18 KB MIT script masks passwords, auth/checkout fields, and error tokens in the browser before capture.</p>
+          <code class="tool-snippet">&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code>
+          <a class="button compact" href="/signup">Get your free 1-line script →</a>
+        </aside>
+      </div>
+      <noscript><p class="muted">This redactor needs JavaScript. It runs entirely in your browser.</p></noscript>
+    </section>
+    <div class="prose card tool-prose">
+<h2>why scrub logs before you share them</h2>
+<p>Console output and network traces are full of things that should never land in a chat with an AI model, a Slack channel or a public GitHub Issue: session cookies, <code>Authorization</code> headers, live API keys, customer emails and IP addresses. One careless paste can leak a working credential.</p>
+<h2>what the redactor detects</h2>
+<ul>
+<li><strong>Bearer / JWT tokens:</strong> <code>eyJ...</code> JSON Web Tokens and <code>Authorization: Bearer ...</code> headers.</li>
+<li><strong>API keys &amp; secrets:</strong> <code>sk_live_</code>, <code>ghp_</code> and <code>AKIA</code> style keys, <code>Cookie</code> headers, and <code>password</code>, <code>secret</code> or <code>token</code> key-value pairs.</li>
+<li><strong>Emails &amp; phone numbers</strong>, <strong>IPv4 / IPv6 addresses</strong>, <strong>card numbers</strong> (13–19 digits that pass the Luhn check) and <strong>query string tokens</strong> such as <code>?token=</code>, <code>?key=</code> and <code>?session=</code>.</li>
+</ul>
+<p>Pattern matching is a safety net, not a guarantee. Skim the output before you share it.</p>
+<h2>then turn the clean log into a fix</h2>
+<p>Click <strong>Open in Bug Prompt Generator</strong> to carry the cleaned log into the <a href="/tools/bug-report-prompt-generator">free bug report to AI prompt generator</a> and get a structured prompt for Claude Code, Cursor or Codex. To stop secrets from reaching reports in the first place, read how BugSnap <a href="/guides/privacy-safe-bug-widget">masks cards, passwords and tokens before a screenshot exists</a>, or see the <a href="/">18 KB BugSnap widget</a> in action.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Does this tool upload my logs to a server?</h3><p>No. All regex matching and redaction run 100% locally in your browser's JavaScript runtime with zero network requests.</p></article>
+      <article class="faq-item card"><h3>What secrets does it detect?</h3><p>JWTs, Authorization: Bearer headers, common API key prefixes (sk_live_, ghp_, AKIA), password/token key-value pairs, emails, phone numbers, IP addresses, and card number patterns.</p></article>
+      <article class="faq-item card"><h3>How is this different from BugSnap's widget?</h3><p>This tool cleans logs you paste manually; BugSnap's 18 KB widget automatically masks sensitive DOM fields and scrubs error text on your live site before a bug report is ever sent.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">$0 free forever and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/tools/bug-report-prompt-generator"><b>Free bug report to AI prompt generator</b><span>Turn bug notes and the cleaned log into a Claude Code, Cursor or Codex prompt.</span></a>
+    <a class="card" href="/guides/privacy-safe-bug-widget"><b>Privacy-safe bug reporting</b><span>Mask cards, passwords and tokens before a screenshot is taken.</span></a>
+    <a class="card" href="/guides/ai-coding-agent-bug-reports"><b>Bug reports for AI coding agents</b><span>Send live reports to Claude Code, Cursor, Codex or GitHub Issues.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/tools/log-privacy-redactor">log privacy redactor</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="/guides/nuxt-vue-bug-report-widget">nuxt &amp; vue guide</a>
+    <a href="/guides/sveltekit-bug-report-widget">sveltekit guide</a>
+    <a href="/alternatives/bugherd">bugherd alternative</a>
+    <a href="/alternatives/logrocket">logrocket alternative</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+<script type="module" src="/redactor-tool.js"></script>
+</body>
+</html>

@@ -546,6 +546,11 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     '/guides/react-vite-bug-report-widget': { title: 'Free Bug Report Widget for React &amp; Vite (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/guides/webflow-bug-report-widget': { title: 'Free Bug Report Widget for Webflow (No Per-Seat) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/guides/astro-bug-report-widget': { title: 'Add an 18 KB Bug Report Widget to Astro (0 Deps) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/tools/log-privacy-redactor': { title: 'Free Console &amp; Network Log Privacy Redactor | BugSnap', types: ['WebApplication', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/alternatives/bugherd': { title: 'Best Free BugHerd Alternative (MIT, 18 KB) | BugSnap', types: ['WebPage', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/alternatives/logrocket': { title: 'LogRocket Alternative for Lightweight Bug Reports | BugSnap', types: ['WebPage', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/nuxt-vue-bug-report-widget': { title: 'Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/sveltekit-bug-report-widget': { title: 'Free Bug Report Widget for SvelteKit (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
   };
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
@@ -614,7 +619,7 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     // Reset links carry a token in the query string, so that page must not load third-party analytics.
     expect((await get('/reset-password?token=abc')).body).not.toContain('cloudflareinsights');
 
-    expect(sitemap.match(/<loc>/g)).toHaveLength(17);
+    expect(sitemap.match(/<loc>/g)).toHaveLength(22);
     const tool = (await get('/tools/bug-report-prompt-generator')).body;
     expect(tool).toContain('<script type="module" src="/prompt-tool.js"></script>');
     for (const id of ['prompt-form', 'prompt-output', 'prompt-copy', 'prompt-download', 'prompt-detect']) expect(tool).toContain(`id="${id}"`);
@@ -631,6 +636,32 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     }
     expect((await get('/guides/ai-coding-agent-bug-reports')).body).toContain('href="/tools/bug-report-prompt-generator"');
     for (const path of Object.keys(pages)) expect((await get(path)).body).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
+
+    const redactor = (await get('/tools/log-privacy-redactor')).body;
+    expect(redactor).toContain('<script type="module" src="/redactor-tool.js"></script>');
+    for (const id of ['redact-form', 'redact-input', 'redact-sample', 'redact-output', 'redact-summary', 'redact-copy', 'redact-copy-prompt', 'redact-open', 'redact-clear']) expect(redactor).toContain(`id="${id}"`);
+    for (const value of ['tokens', 'secrets', 'contact', 'ip', 'cards', 'query']) expect(redactor).toContain(`name="category" value="${value}" checked`);
+    for (const value of ['redacted', 'typed', 'stars']) expect(redactor).toContain(`name="style" value="${value}"`);
+    for (const href of ['/', '/tools/bug-report-prompt-generator', '/guides/privacy-safe-bug-widget', '/signup']) expect(redactor).toContain(`href="${href}"`);
+    expect(redactor).not.toContain('aggregateRating');
+    const redactorJs = await get('/redactor-tool.js');
+    expect([redactorJs.status, redactorJs.type]).toEqual([200, 'text/javascript; charset=utf-8']);
+    expect(redactorJs.body).toContain('bugsnap:clean-log');
+    expect(redactorJs.body).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon/);
+    expect(tool).toContain('href="/tools/log-privacy-redactor"');
+    expect(toolJs.body).toContain('bugsnap:clean-log');
+    for (const path of ['/alternatives/bugherd', '/alternatives/logrocket']) {
+      const html = (await get(path)).body;
+      for (const href of ['/', '/#demo', '/alternatives/marker-io', '/alternatives/jam-dev', '/guides/privacy-safe-bug-widget', '/tools/log-privacy-redactor']) expect([path, href, html.includes(`href="${href}"`)]).toEqual([path, href, true]);
+      expect(html).not.toContain('aggregateRating');
+    }
+    for (const path of ['/guides/nuxt-vue-bug-report-widget', '/guides/sveltekit-bug-report-widget']) {
+      const html = (await get(path)).body;
+      for (const href of ['/', '/guides/nextjs-bug-report-widget', '/guides/react-vite-bug-report-widget', '/guides/astro-bug-report-widget', '/tools/bug-report-prompt-generator', '/tools/log-privacy-redactor']) expect([path, href, html.includes(`href="${href}"`)]).toEqual([path, href, true]);
+      expect(html).toContain('https://bugsnap.example/widget.js');
+    }
+    expect((await get('/guides/nuxt-vue-bug-report-widget')).body).toContain('nuxt.config.ts');
+    expect((await get('/guides/sveltekit-bug-report-widget')).body).toContain('src/app.html');
 
     const key = (await readFile(resolve('src/shared/indexnow.ts'), 'utf8')).match(/'([0-9a-f]{32})'/)?.[1];
     const keyFile = await get(`/${key}.txt`);

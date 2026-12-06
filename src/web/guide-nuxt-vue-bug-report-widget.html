@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (18 KB) | BugSnap</title>
+  <meta name="description" content="Add an 18 KB MIT bug report widget to Nuxt 3 or Vue 3 in 60 seconds. Captures masked screenshots, 20 recent errors, and AI-ready Markdown at $0 forever.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/guides/nuxt-vue-bug-report-widget">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (18 KB) | BugSnap">
+  <meta property="og:description" content="Add an 18 KB MIT bug report widget to Nuxt 3 or Vue 3 in 60 seconds. Captures masked screenshots, 20 recent errors, and AI-ready Markdown at $0 forever.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/guides/nuxt-vue-bug-report-widget">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adding the BugSnap bug report widget to Nuxt 3 and Vue 3">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (18 KB) | BugSnap">
+  <meta name="twitter:description" content="Add an 18 KB MIT bug report widget to Nuxt 3 or Vue 3 in 60 seconds. Captures masked screenshots, 20 recent errors, and AI-ready Markdown at $0 forever.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Add a Free Bug Report Widget to Vue 3 & Nuxt 3","description":"Add an 18 KB MIT bug report widget to Nuxt 3 or Vue 3 in 60 seconds. Captures masked screenshots, 20 recent errors, and AI-ready Markdown at $0 forever.","url":"__BUGSNAP_ORIGIN__/guides/nuxt-vue-bug-report-widget","mainEntityOfPage":"__BUGSNAP_ORIGIN__/guides/nuxt-vue-bug-report-widget","datePublished":"2026-12-06","dateModified":"2026-12-06","image":"__BUGSNAP_ORIGIN__/og-image.png","author":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"isPartOf":{"@id":"__BUGSNAP_ORIGIN__/#website"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does BugSnap work with Nuxt 3 SSR?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add it to app.head.script in nuxt.config.ts. Nuxt puts the tag in the server-rendered HTML and the browser runs it, so nothing executes on the server."}},{"@type":"Question","name":"Do I need an npm package or a Vue plugin?","acceptedAnswer":{"@type":"Answer","text":"No. One deferred script tag handles error detection, masked screenshots and delivery, with zero runtime dependencies."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"$0 forever on the hosted tier (5 projects and 100 reports a month), or unlimited when self-hosted under the MIT license."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"guides","item":"__BUGSNAP_ORIGIN__/blog"},{"@type":"ListItem","position":3,"name":"nuxt & vue bug report widget","item":"__BUGSNAP_ORIGIN__/guides/nuxt-vue-bug-report-widget"}]},{"@type":"Organization","@id":"__BUGSNAP_ORIGIN__/#organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","logo":"__BUGSNAP_ORIGIN__/og-image.png","sameAs":["https://github.com/karancdev/bugsnap"]},{"@type":"WebSite","@id":"__BUGSNAP_ORIGIN__/#website","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/","publisher":{"@id":"__BUGSNAP_ORIGIN__/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/blog">guides</a><span aria-hidden="true">/</span><span aria-current="page">nuxt &amp; vue bug report widget</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">guide · nuxt &amp; vue</p>
+      <h1>Add a Free Bug Report Widget to Vue 3 &amp; Nuxt 3</h1>
+      <p class="lead"><strong>How do you add a bug report widget to Nuxt 3 or Vue 3?</strong> Add BugSnap's 18 KB <code>defer</code> script to <code>app.head.script</code> in <code>nuxt.config.ts</code> (SSR-safe) or <code>index.html</code> in Vue 3. It auto-masks sensitive fields, captures up to 20 recent errors, and exports 1-click Markdown at $0 forever.</p>
+    </header>
+    <div class="prose card">
+<h2>1. nuxt 3: add it to nuxt.config.ts</h2>
+<p>Nuxt renders <code>app.head</code> scripts into the server HTML, and the browser runs them after parsing, so there is no <code>window is not defined</code> error during SSR and no client-only plugin to write:</p>
+<pre><code class="language-ts">export default defineNuxtConfig({
+  app: {
+    head: {
+      script: [
+        {
+          src: '__BUGSNAP_ORIGIN__/widget.js',
+          'data-project-key': 'YOUR_PROJECT_KEY',
+          'data-trigger': 'on-error',
+          defer: true,
+        },
+      ],
+    },
+  },
+})</code></pre>
+<h2>2. vue 3 (vite): add it to index.html</h2>
+<p>For a plain Vue 3 app, paste the tag into <code>index.html</code> before <code>&lt;/body&gt;</code>. No npm package and no plugin registration:</p>
+<pre><code class="language-html">&lt;script
+  src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot;
+  data-project-key=&quot;YOUR_PROJECT_KEY&quot;
+  data-trigger=&quot;on-error&quot;
+  defer
+&gt;&lt;/script&gt;</code></pre>
+<p>The widget listens at the window level, so it keeps working across Vue Router and Nuxt page navigations.</p>
+<h2>3. why it fits vue and nuxt</h2>
+<ul>
+<li><strong>Zero runtime dependencies:</strong> 18 KB minified (about 8 KB gzipped), loaded with <code>defer</code> so it never blocks Vue hydration.</li>
+<li><strong>Invisible by default:</strong> with <code>data-trigger="on-error"</code> it stays hidden until a JavaScript crash, failed API call, broken image or dead click.</li>
+<li><strong>Masked before capture:</strong> passwords, emails, phones, card and checkout inputs, payment iframes and <code>data-bugsnap-mask</code> elements never reach the screenshot.</li>
+<li><strong>Markdown for AI fixes:</strong> each report includes up to 20 recent errors and copies as Markdown for Claude Code, Cursor or Codex.</li>
+</ul>
+<p>Using another stack? See the <a href="/guides/nextjs-bug-report-widget">Next.js</a>, <a href="/guides/react-vite-bug-report-widget">React &amp; Vite</a> and <a href="/guides/astro-bug-report-widget">Astro</a> guides. Testing a bug yourself? Scrub your console output with the <a href="/tools/log-privacy-redactor">free log privacy redactor</a>, then turn it into an agent prompt with the <a href="/tools/bug-report-prompt-generator">bug report to AI prompt generator</a>. Or go back to the <a href="/">BugSnap homepage</a>.</p>
+    </div>
+  </article>
+  <section class="doc-faq" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">frequently asked questions</h2>
+    <div class="faq">
+      <article class="faq-item card"><h3>Does BugSnap work with Nuxt 3 SSR?</h3><p>Yes. Add it to app.head.script in nuxt.config.ts. Nuxt puts the tag in the server-rendered HTML and the browser runs it, so nothing executes on the server.</p></article>
+      <article class="faq-item card"><h3>Do I need an npm package or a Vue plugin?</h3><p>No. One deferred script tag handles error detection, masked screenshots and delivery, with zero runtime dependencies.</p></article>
+      <article class="faq-item card"><h3>What does it cost?</h3><p>$0 forever on the hosted tier (5 projects and 100 reports a month), or unlimited when self-hosted under the MIT license.</p></article>
+    </div>
+  </section>
+  <section class="doc-cta card" aria-labelledby="cta-title">
+    <h2 id="cta-title">add bugsnap in one line.</h2>
+    <p class="muted">$0 free forever and MIT open source. Hidden until a real bug, privacy masking always on.</p>
+    <pre><code>&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
+    <div class="actions"><a class="button" href="/signup">start free</a><a class="button secondary" href="https://github.com/karancdev/bugsnap" rel="noopener">view the source</a></div>
+  </section>
+  <nav class="related" aria-label="Related pages">
+    <a class="card" href="/guides/nextjs-bug-report-widget"><b>Next.js bug report widget</b><span>One next/script tag in app/layout.tsx or pages/_app.tsx.</span></a>
+    <a class="card" href="/guides/sveltekit-bug-report-widget"><b>SvelteKit bug report widget</b><span>One script tag in src/app.html. Zero dependencies.</span></a>
+    <a class="card" href="/tools/log-privacy-redactor"><b>Free log privacy redactor</b><span>Scrub tokens, keys and emails from console logs in your browser.</span></a>
+  </nav>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/tools/log-privacy-redactor">log privacy redactor</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="/guides/nuxt-vue-bug-report-widget">nuxt &amp; vue guide</a>
+    <a href="/guides/sveltekit-bug-report-widget">sveltekit guide</a>
+    <a href="/alternatives/bugherd">bugherd alternative</a>
+    <a href="/alternatives/logrocket">logrocket alternative</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

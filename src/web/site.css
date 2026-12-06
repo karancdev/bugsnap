@@ -741,3 +741,14 @@ button.danger:not(:disabled):hover { background: #fee2e2; border-color: #fca5a5;
   .sky-walker, .hero-mascot svg { animation: none; }
   .sim-toast, .sim-pill { animation: none !important; transition: none !important; }
 }
+/* Log privacy redactor */
+.tool-form textarea[name=log] { min-height: 16rem; font: .78rem/1.55 var(--mono); }
+.tool-form .redact-toggles input { width: auto; }
+.redact-summary { margin: 0; color: var(--emerald-ink); font-size: .86rem; font-weight: 650; }
+.redact-badges { display: flex; flex-wrap: wrap; gap: .4rem; }
+.redact-badges:empty { display: none; }
+.redact-badge { padding: .2rem .6rem; border: 1px solid #a7f3d0; border-radius: 999px; background: var(--emerald-soft); color: #064e3b; font: 650 .72rem var(--mono); }
+.redact-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+.redact-output[data-empty=true]::before { content: "Redacted output appears here."; color: var(--dim); }
+#redact-open[aria-disabled=true] { opacity: .55; }
+@media (max-width: 520px) { .tool-out .actions > a.button { flex: 1 1 100%; text-align: center; } }

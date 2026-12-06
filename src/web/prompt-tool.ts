@@ -67,4 +67,15 @@ download.addEventListener('click', () => {
   say('Downloaded .md file.');
 });
 
+try {
+  const handoff = sessionStorage.getItem('bugsnap:clean-log');
+  if (handoff) {
+    sessionStorage.removeItem('bugsnap:clean-log');
+    const errors = form.elements.namedItem('errors') as HTMLTextAreaElement | null;
+    if (errors && !errors.value) { errors.value = handoff; say('Cleaned log added from the log privacy redactor.'); }
+  }
+} catch {
+  // Storage can be blocked; the generator works without the handoff.
+}
+
 render();

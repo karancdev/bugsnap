@@ -35,6 +35,7 @@ const assets: Record<string, [string, string]> = {
   '/dashboard.js': ['dashboard.js', 'text/javascript'],
   '/llms.txt': ['llms.txt', 'text/plain'], '/login.js': ['login.js', 'text/javascript'],
   '/landing.js': ['landing.js', 'text/javascript'], '/prompt-tool.js': ['prompt-tool.js', 'text/javascript'],
+  '/redactor-tool.js': ['redactor-tool.js', 'text/javascript'],
   '/login': ['login.html', 'text/html'],
   '/signup': ['login.html', 'text/html'], '/reset-password': ['login.html', 'text/html'],
   '/robots.txt': ['robots.txt', 'text/plain'], '/sitemap.xml': ['sitemap.xml', 'application/xml'],
@@ -55,6 +56,11 @@ const contentPages: Record<string, string> = {
   '/guides/react-vite-bug-report-widget': 'guide-react-vite-bug-report-widget.html',
   '/guides/webflow-bug-report-widget': 'guide-webflow-bug-report-widget.html',
   '/guides/astro-bug-report-widget': 'guide-astro-bug-report-widget.html',
+  '/tools/log-privacy-redactor': 'tool-log-privacy-redactor.html',
+  '/alternatives/bugherd': 'alternatives-bugherd.html',
+  '/alternatives/logrocket': 'alternatives-logrocket.html',
+  '/guides/nuxt-vue-bug-report-widget': 'guide-nuxt-vue-bug-report-widget.html',
+  '/guides/sveltekit-bug-report-widget': 'guide-sveltekit-bug-report-widget.html',
 };
 for (const [path, file] of Object.entries(contentPages)) assets[path] = [file, 'text/html'];
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];
