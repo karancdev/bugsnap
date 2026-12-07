@@ -524,6 +524,12 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect(html).not.toMatch(/h2 class="mock-title"|~9 KB/);
     expect(html).toContain('<b>~18 KB</b> minified');
     expect(html).toContain('<h3>~18 KB, zero deps.</h3>');
+    expect(html).toMatch(/<div class="actions">\s*<a class="button" href="\/signup">start free<\/a>\s*<button type="button" class="button secondary" data-simulate-bug>Try live bug demo<\/button>/);
+    expect(html).toContain('<a class="video-link" href="#funnel">');
+    expect(html).toContain('<a href="/tools/bug-report-prompt-generator">free tools</a>');
+    expect(html).toContain('<a class="button compact" href="/signup">Get your live key →</a>');
+    expect(html.match(/id="simulate-bug"/g)).toHaveLength(1);
+    expect(html.match(/data-simulate-bug/g)).toHaveLength(2);
   } finally {
     await new Promise<void>((done, fail) => server.close(err => err ? fail(err) : done()));
   }

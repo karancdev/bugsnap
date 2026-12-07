@@ -188,6 +188,12 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .lead, .section-intro { max-width: 52ch; color: var(--muted); font-size: 1.04rem; line-height: 1.65; }
 .actions, .toolbar, .chips { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
 .hero .actions { margin-top: 1.5rem; }
+.video-link { color: var(--muted); font-size: .9rem; font-weight: 550; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.video-link:hover { color: var(--ink); }
+.install-cta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .6rem; }
+.install-cta p { margin: 0; flex: 1 1 16rem; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.install-cta code { font: 600 .78rem var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.install-cta .button { flex: none; }
 .proof-line { margin: 1rem 0 0; color: var(--muted); font-size: .84rem; font-weight: 550; }
 .proof-line b { color: var(--ink); font-weight: 650; }
 
@@ -520,6 +526,12 @@ textarea { width: 100%; resize: vertical; }
 .owner-key form { margin: .25rem 0 0; }
 .back-link { font-size: .86rem; text-decoration: none; }
 .forgot-row { margin: .75rem 0 0; text-align: center; }
+.oauth { margin-bottom: .2rem; }
+.github-button { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 2.9rem; margin-top: 1rem; padding: .7rem 1rem; border-radius: 12px; background: #0f172a; color: #fff; font-weight: 650; text-decoration: none; box-shadow: 0 1px 2px rgba(15, 23, 42, .18); transition: background .15s ease, transform .15s ease; }
+.github-button:hover { background: #1e293b; color: #fff; transform: translateY(-1px); }
+.github-button:focus-visible { outline: 3px solid var(--emerald, #10b981); outline-offset: 2px; }
+.oauth-divider { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0 0; color: var(--muted); font-size: .8rem; font-weight: 550; text-transform: lowercase; }
+.oauth-divider::before, .oauth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line, rgba(15, 23, 42, .12)); }
 .login-card .link-button { width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: .86rem; text-decoration: underline; cursor: pointer; }
 .login-card .link-button:not(:disabled):hover { transform: none; background: none; box-shadow: none; color: var(--ink); }
 .reset-done { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: var(--surface-2); }

@@ -14,6 +14,12 @@ const copy: Record<Mode, [title: string, intro: string, doc: string]> = {
   reset: ['Choose a new password', 'Enter a new password for your BugSnap account.', 'Reset password'],
 };
 
+const githubErrors: Record<string, string> = {
+  github_denied: 'GitHub sign-in was cancelled. Try again or use email.',
+  github_failed: 'GitHub sign-in did not finish. Try again or use email.',
+  github_unavailable: 'GitHub sign-in is not available right now. Use email instead.',
+};
+let githubEnabled = false;
 let resetToken = '';
 let mode: Mode = location.pathname === '/signup' ? 'signup' : 'signin';
 if (location.pathname === '/reset-password') {
@@ -43,6 +49,7 @@ function setMode(next: Mode, updateUrl = true) {
   resetForm.hidden = next !== 'reset';
   get('reset-done').hidden = true;
   get('auth-toggle').hidden = get('owner-key').hidden = !account;
+  get('oauth').hidden = !account || !githubEnabled;
   get('forgot-row').hidden = next !== 'signin';
   get('back-to-signin').hidden = account;
   submit.textContent = signup ? 'Create free account' : 'Sign in';
@@ -112,5 +119,16 @@ resetForm.onsubmit = async event => {
   get('back-to-signin').hidden = true;
   get('reset-done').hidden = false;
 };
+const authError = new URLSearchParams(location.search).get('error') ?? '';
 setMode(mode, false);
+if (githubErrors[authError]) {
+  const status = form.querySelector('[role=status]')!;
+  status.textContent = githubErrors[authError];
+  status.classList.add('is-error');
+  history.replaceState(null, '', location.pathname);
+}
+fetch('/api/auth/providers').then(response => response.ok ? response.json() : {}).then((providers: { github?: boolean }) => {
+  githubEnabled = providers.github === true;
+  get('oauth').hidden = !githubEnabled || form.hidden;
+}).catch(() => {});
 export {};

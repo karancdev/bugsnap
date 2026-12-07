@@ -10,6 +10,7 @@ import { deliverWebhook, webhookPayload, webhookTarget, webhookUrl } from './web
 import { createGithubIssue, githubIssueFor, githubRepo, githubToken, type GithubIssue } from './github-issue.js';
 import { localDemoMode } from './demo.js';
 import { indexNowKey } from '../shared/indexnow.js';
+import { githubAccountEmail, githubAuthorizeUrl, githubStateCookie, githubStateSeconds, makeGithubState, readGithubState, safeNext, type GithubFetch } from './github-oauth.js';
 import { makeSession, matchesPassword, memorySessionRevocations, readSession, sessionSeconds, type SessionRevocations } from './session.js';
 
 type Config = {
@@ -26,6 +27,11 @@ type Config = {
   sendResetEmail?: (email: ResetEmail) => Promise<void>;
   /** Keeps work alive after the response; the Worker maps it to ctx.waitUntil. */
   background?: (task: Promise<unknown>, req: IncomingMessage) => void;
+  /** GitHub OAuth app credentials; "Continue with GitHub" appears only when both are set. */
+  githubClientId?: string;
+  githubClientSecret?: string;
+  /** Overrides calls to GitHub's OAuth and REST endpoints, mainly for tests. */
+  githubFetch?: GithubFetch;
   /** Overrides GitHub issue creation, mainly for tests. */
   dispatchGithubIssue?: (issue: GithubIssue) => Promise<void>;
 };
@@ -151,6 +157,7 @@ export function createBugSnapServer({
   monthlyReportCap = 100, maxProjects = 5, ipLimit = 30, edge = false, loadAsset = file => readFile(join(assetDir, file)),
   revocations = memorySessionRevocations(), trustProxy = false, resendApiKey, resendFromEmail, sendResetEmail,
   background = task => { void task; }, dispatchGithubIssue = issue => createGithubIssue(issue),
+  githubClientId, githubClientSecret, githubFetch = (target, init) => fetch(target, init),
 }: Config) {
   const sendEmail = sendResetEmail ?? (resendApiKey
     ? (email: ResetEmail) => sendWithResend(resendApiKey, resendFromEmail || 'BugSnap <onboarding@resend.dev>', email) : undefined);
@@ -215,7 +222,8 @@ export function createBugSnapServer({
       const reportId = /^\/api\/reports\/([a-f0-9-]{36})$/.exec(path)?.[1];
       const configMatch = /^\/api\/widget\/([\w-]+)$/.exec(path);
       const authPaths = ['/api/auth/login', '/api/auth/logout', '/api/auth/register'];
-      const allow = path === '/api/health' || path === '/api/me' || configMatch ? 'GET' :
+      const githubPaths = ['/api/auth/providers', '/api/auth/github', '/api/auth/github/callback'];
+      const allow = path === '/api/health' || path === '/api/me' || configMatch || githubPaths.includes(path) ? 'GET' :
         path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) || resetPaths.includes(path) ? 'POST' :
         path === '/api/projects' ? 'GET, POST' :
         projectMatch ? 'PATCH, DELETE' : githubMatch ? 'PATCH' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
@@ -241,6 +249,53 @@ export function createBugSnapServer({
       const attributes = `Path=/; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
       const startSession = (userId: string) =>
         res.setHeader('Set-Cookie', `bugsnap_session=${makeSession(secret, userId)}; ${attributes}; Max-Age=${sessionSeconds}`);
+      const githubEnabled = Boolean(githubClientId && githubClientSecret);
+      if (path === '/api/auth/providers') return json(res, 200, { github: githubEnabled });
+      if (path === '/api/auth/github' || path === '/api/auth/github/callback') {
+        const stateAttributes = `Path=/api/auth/github; HttpOnly; SameSite=Lax${origin.startsWith('https:') ? '; Secure' : ''}`;
+        const redirect = (location: string, cookies: string[] = []) => {
+          if (cookies.length) res.setHeader('Set-Cookie', cookies);
+          res.setHeader('Location', location);
+          res.statusCode = 302;
+          res.end();
+        };
+        if (!githubEnabled) return redirect('/login?error=github_unavailable');
+        const publicBase = configuredOrigin ?? origin;
+        if (path === '/api/auth/github') {
+          const { state, cookie } = makeGithubState(secret, safeNext(url.searchParams.get('next')));
+          return redirect(githubAuthorizeUrl(githubClientId!, publicBase, state),
+            [`${githubStateCookie}=${cookie}; ${stateAttributes}; Max-Age=${githubStateSeconds}`]);
+        }
+        const clearState = `${githubStateCookie}=; ${stateAttributes}; Max-Age=0`;
+        throttleLogin(ip, res);
+        const githubError = url.searchParams.get('error');
+        const checked = readGithubState(req.headers.cookie, url.searchParams.get('state'), secret);
+        const code = url.searchParams.get('code');
+        if (githubError || !checked || !code || code.length > 512) {
+          return redirect(`/login?error=${githubError === 'access_denied' ? 'github_denied' : 'github_failed'}`, [clearState]);
+        }
+        let account: User | undefined;
+        try {
+          const email = accountEmail(await githubAccountEmail(githubFetch, githubClientId!, githubClientSecret!, code, publicBase));
+          account = await store.getUserByEmail(email);
+          if (!account) {
+            // OAuth-only accounts get an unguessable password; "Forgot password" can set a real one later.
+            const created: User = { id: randomUUID(), email, passwordHash: await hashPassword(randomBytes(32).toString('base64url')), createdAt: new Date().toISOString() };
+            account = await store.addUser(created) ? created : await store.getUserByEmail(email);
+          }
+        } catch {
+          account = undefined;
+        }
+        if (!account) return redirect('/login?error=github_failed', [clearState]);
+        res.setHeader('Set-Cookie', [clearState, `bugsnap_session=${makeSession(secret, account.id)}; ${attributes}; Max-Age=${sessionSeconds}`]);
+        // The session cookie is SameSite=Strict, and browsers withhold it on a redirect chain that GitHub started.
+        // A same-origin refresh page makes the next navigation same-site, so /dashboard sees the new session.
+        const next = checked.next.replace(/&/g, '&amp;');
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Content-Security-Policy', "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        return res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${next}"><title>Signing in | BugSnap</title></head><body><p>Signed in with GitHub. <a href="${next}">Continue to BugSnap</a></p></body></html>`);
+      }
       if (resetPaths.includes(path)) {
         const now = new Date(Date.now());
         if (path === '/api/auth/forgot-password') {

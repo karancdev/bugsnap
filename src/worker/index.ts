@@ -16,6 +16,8 @@ interface Env {
   BUGSNAP_SESSION_SECRET?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
 }
 
 interface ExecutionContext { waitUntil(task: Promise<unknown>): void }
@@ -66,6 +68,7 @@ export default {
           monthlyReportCap: Number(env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(env.BUGSNAP_MAX_PROJECTS ?? 5),
           ipLimit: Number(env.BUGSNAP_REPORTS_PER_MINUTE ?? 30),
           resendApiKey: env.RESEND_API_KEY, resendFromEmail: env.RESEND_FROM_EMAIL,
+          githubClientId: env.GITHUB_CLIENT_ID, githubClientSecret: env.GITHUB_CLIENT_SECRET,
           background: (task, req) => {
             const id = req.headers['x-bugsnap-request'];
             const context = typeof id === 'string' ? contexts.get(id) : undefined;

@@ -17,6 +17,7 @@ const server = createBugSnapServer({
   monthlyReportCap: Number(process.env.BUGSNAP_MONTHLY_REPORT_CAP ?? 100), maxProjects: Number(process.env.BUGSNAP_MAX_PROJECTS ?? 5),
   ipLimit: Number(process.env.BUGSNAP_REPORTS_PER_MINUTE ?? 30), trustProxy: process.env.BUGSNAP_TRUST_PROXY === 'true',
   resendApiKey: process.env.RESEND_API_KEY, resendFromEmail: process.env.RESEND_FROM_EMAIL,
+  githubClientId: process.env.GITHUB_CLIENT_ID, githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
 });
 server.listen(port, host, () => {
   const address = server.address();

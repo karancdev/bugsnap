@@ -100,10 +100,10 @@ if (setupStatus && funnelCopy) {
     'AI prompt copied. Paste it into Cursor, Claude, Droid or Lovable, then swap in your project key from the dashboard.', funnelCopy);
 }
 
-const simulate = document.querySelector<HTMLButtonElement>('#simulate-bug');
-if (simulate) setupSimulation(simulate);
+const simulateTriggers = [...document.querySelectorAll<HTMLButtonElement>('[data-simulate-bug]')];
+if (simulateTriggers.length && document.querySelector('#sim-dialog')) setupSimulation(simulateTriggers);
 
-function setupSimulation(trigger: HTMLButtonElement) {
+function setupSimulation(triggers: HTMLButtonElement[]) {
   const status = document.querySelector<HTMLElement>('#simulate-status')!;
   const toast = document.querySelector<HTMLElement>('#sim-toast')!;
   const pill = document.querySelector<HTMLElement>('#sim-pill')!;
@@ -117,7 +117,7 @@ function setupSimulation(trigger: HTMLButtonElement) {
   const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)); };
   const clearTimers = () => { timers.splice(0).forEach(id => window.clearTimeout(id)); };
 
-  trigger.addEventListener('click', () => {
+  const start = () => {
     clearTimers();
     if (dialog.open) dialog.close();
     status.textContent = '';
@@ -130,7 +130,8 @@ function setupSimulation(trigger: HTMLButtonElement) {
       pill.hidden = false;
     }, 700);
     later(() => { toast.hidden = true; }, 4200);
-  });
+  };
+  for (const trigger of triggers) trigger.addEventListener('click', start);
 
   document.querySelector('#sim-report')!.addEventListener('click', () => {
     const chips = [location.pathname || '/', `${innerWidth}×${innerHeight}`, '1 console error', 'masked snapshot'].map(label => {

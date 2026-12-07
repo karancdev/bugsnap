@@ -30,7 +30,7 @@
 <header class="masthead">
   <div class="shell bar">
     <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
-    <nav aria-label="Main navigation"><a href="#how">how it works</a><a href="#demo">live demo</a><a href="#pricing">open source</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <nav aria-label="Main navigation"><a href="#how">how it works</a><a href="#demo">live demo</a><a href="#pricing">open source</a><a href="/tools/bug-report-prompt-generator">free tools</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
     <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
   </div>
 </header>
@@ -45,7 +45,8 @@
       <p class="lead">Paste one line. BugSnap stays out of sight until a bug hits, then a tiny popup lets visitors report it with the URL, console errors and a masked screenshot attached. Card numbers, emails and tokens never leave the page. The report lands in GitHub or your AI coder as Markdown, ready to fix.</p>
       <div class="actions">
         <a class="button" href="/signup">start free</a>
-        <a class="button secondary" href="#funnel">watch the 51s video</a>
+        <button type="button" class="button secondary" data-simulate-bug>Try live bug demo</button>
+        <a class="video-link" href="#funnel">or watch the 51s video →</a>
       </div>
       <p class="proof-line"><b>~18 KB</b> minified · private by default · 100% Free &amp; Open Source (MIT)</p>
       <div class="install-strip">
@@ -53,6 +54,10 @@
         <code id="install-snippet">&lt;script src="__BUGSNAP_ORIGIN__/widget.js" data-project-key="YOUR_PROJECT_KEY" data-trigger="on-error" defer&gt;&lt;/script&gt;</code>
         <button class="secondary compact" type="button" id="copy-install">Copy</button>
         <button class="secondary compact" type="button" id="copy-install-ai">Copy for AI</button>
+      </div>
+      <div class="install-cta">
+        <p>Replace <code>YOUR_PROJECT_KEY</code> with your live key after signup.</p>
+        <a class="button compact" href="/signup">Get your live key →</a>
       </div>
       <p class="feedback" id="snippet-status" role="status"></p>
       <!-- demo-start --><p class="muted">Try <strong>Report Bug</strong> in the corner, then open the inbox. Use fictional details: this demo has no sign-in.</p><!-- demo-end -->
@@ -154,7 +159,7 @@ Checkout stalls after applying coupon.
       <p class="feedback setup-status" id="setup-status" role="status"></p>
     </div>
     <div class="simulate">
-      <button type="button" class="sim-btn" id="simulate-bug"><svg viewBox="0 0 10 10" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM7 0h1v1H7zM3 1h1v1H3zM6 1h1v1H6zM2 2h6v1H2zM0 3h1v1H0zM9 3h1v1H9zM1 4h8v1H1zM2 3h6v1H2zM2 5h6v3H2zM0 6h2v1H0zM8 6h2v1H8zM3 8h4v1H3z"/></svg>Simulate a bug on this page</button>
+      <button type="button" class="sim-btn" id="simulate-bug" data-simulate-bug><svg viewBox="0 0 10 10" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM7 0h1v1H7zM3 1h1v1H3zM6 1h1v1H6zM2 2h6v1H2zM0 3h1v1H0zM9 3h1v1H9zM1 4h8v1H1zM2 3h6v1H2zM2 5h6v3H2zM0 6h2v1H0zM8 6h2v1H8zM3 8h4v1H3z"/></svg>Simulate a bug on this page</button>
       <p>Fires a fake error right here and shows the real <code>on-error</code> popup flow: report it, see the thank-you, watch the popup hide itself. Nothing is sent or stored.</p>
       <p class="feedback" id="simulate-status" role="status"></p>
     </div>
