@@ -582,7 +582,7 @@ export function createBugSnapServer({
           }
         }
         if (type === 'text/html') res.setHeader('Content-Security-Policy',
-          "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+          "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.producthunt.com; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         return res.end(method === 'HEAD' ? undefined : data);
       }
       throw new ApiError(404, 'Not found.');

@@ -196,6 +196,9 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .install-cta .button { flex: none; }
 .proof-line { margin: 1rem 0 0; color: var(--muted); font-size: .84rem; font-weight: 550; }
 .proof-line b { color: var(--ink); font-weight: 650; }
+.ph-badge { margin: .85rem 0 0; line-height: 0; }
+.ph-badge a { display: inline-block; border-radius: 10px; }
+.ph-badge img { display: block; max-width: 100%; height: auto; aspect-ratio: 250 / 54; }
 
 .pill {
   display: inline-flex; align-items: center; gap: .42rem;

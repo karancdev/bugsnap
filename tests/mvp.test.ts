@@ -577,7 +577,11 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     const robots = (await get('/robots.txt')).body;
     for (const bot of ['GPTBot', 'Google-Extended', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot']) expect(robots).toContain(`User-agent: ${bot}\nAllow: /`);
     const sitemap = (await get('/sitemap.xml')).body;
-    const home = (await get('/')).body;
+    const homePage = await get('/');
+    const home = homePage.body;
+    // The Product Hunt badge image is the only third-party image the HTML policy allows.
+    expect(homePage.csp).toContain("img-src 'self' data: https://api.producthunt.com;");
+    expect(home).toContain('<p class="ph-badge"><a href="https://www.producthunt.com/products/bugsnap-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-bugsnap-2" target="_blank" rel="noopener noreferrer"><img alt="BugSnap - Invisible 18 KB bug widget with auto privacy masking | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1344264&amp;theme=light&amp;t=1796719471509"></a></p>');
     const llms = (await get('/llms.txt')).body;
     const blog = (await get('/blog')).body;
     for (const [path, { title, types }] of Object.entries(pages)) {
