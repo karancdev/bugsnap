@@ -79,10 +79,12 @@ npx wrangler d1 migrations apply bugsnap --remote
 npx wrangler secret put BUGSNAP_SESSION_SECRET
 npx wrangler secret put BUGSNAP_ADMIN_KEY # optional owner account
 npx wrangler secret put RESEND_API_KEY # optional, enables password reset emails
+npx wrangler secret put GITHUB_CLIENT_ID     # optional, enables "Continue with GitHub"
+npx wrangler secret put GITHUB_CLIENT_SECRET # optional, set together with GITHUB_CLIENT_ID
 npx wrangler deploy
 ```
 
-Before deploying, set `BUGSNAP_PUBLIC_ORIGIN` in `wrangler.toml` to the HTTPS origin of your route and replace the placeholder `database_id`. The Worker refuses to start without `BUGSNAP_SESSION_SECRET` or `BUGSNAP_ADMIN_KEY`. For local testing, use `npx wrangler d1 migrations apply bugsnap --local`, put secrets in an ignored `.dev.vars` file, and run `npx wrangler dev`.
+Before deploying, set `BUGSNAP_PUBLIC_ORIGIN` in `wrangler.toml` to the HTTPS origin of your route and replace the placeholder `database_id`. The Worker refuses to start without `BUGSNAP_SESSION_SECRET` or `BUGSNAP_ADMIN_KEY`. For GitHub sign-in, create a GitHub OAuth App with the callback URL `<BUGSNAP_PUBLIC_ORIGIN>/api/auth/github/callback` and set both GitHub secrets; with only one set, sign-in stays off and the server logs a warning. For local testing, use `npx wrangler d1 migrations apply bugsnap --local`, put secrets in an ignored `.dev.vars` file, and run `npx wrangler dev`.
 
 Migrations, applied in order:
 
@@ -98,7 +100,7 @@ Apply new migrations before deploying code that needs them. Webhooks and GitHub 
 
 ### Deploying to Cloudflare Pages instead
 
-The same Worker also runs as a Pages project with an advanced-mode `_worker.js`. Give the project the `nodejs_compat` and `enable_nodejs_http_server_modules` compatibility flags, a D1 binding named `DB`, and the same variables and secrets. Then bundle the Worker yourself and upload it with `--no-bundle`:
+The same Worker also runs as a Pages project with an advanced-mode `_worker.js`. Give the project the `nodejs_compat` and `enable_nodejs_http_server_modules` compatibility flags, a D1 binding named `DB`, and the same variables and secrets (including `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for GitHub sign-in). Secrets added in the Pages dashboard apply to the next deployment. Then bundle the Worker yourself and upload it with `--no-bundle`:
 
 ```bash
 npm run build
@@ -134,20 +136,26 @@ The public pages load the Cloudflare Web Analytics beacon (cookieless). The HTML
 | `BUGSNAP_TRUST_PROXY` | `false` | Node only. Set to `true` behind a single reverse proxy so rate limits use the last `X-Forwarded-For` address instead of the proxy's. Leave it off when clients can reach Node directly. |
 | `RESEND_API_KEY` | none | [Resend](https://resend.com) API key for password reset emails. Without it, "Forgot password?" answers that reset email is not configured yet. Set it as a Worker secret. |
 | `RESEND_FROM_EMAIL` | `BugSnap <onboarding@resend.dev>` | Sender for reset emails. Use an address on a domain verified in Resend. |
+| `GITHUB_CLIENT_ID` | none | GitHub OAuth App client ID for "Continue with GitHub". Set it together with `GITHUB_CLIENT_SECRET`; the app's callback URL must be `<BUGSNAP_PUBLIC_ORIGIN>/api/auth/github/callback`. |
+| `GITHUB_CLIENT_SECRET` | none | GitHub OAuth App client secret. Set it as a Worker or Pages secret. With only one of the two set, GitHub sign-in stays off and a warning is logged. |
 | `BUGSNAP_DATA` | `.bugsnap/data.json` | JSON store path (Node only). |
 | `PORT` | `3000` | Listen port (Node only). |
 | `BUGSNAP_DEMO_MODE` | `false` | Local demo mode, described above. |
 | `NODE_ENV` | `production` | `development` allows webhooks to local addresses for testing. |
 
-Self-hosters can raise the caps as high as they like.
+Self-hosters can raise the caps as high as they like. [`.env.example`](.env.example) lists every variable with placeholder values.
 
 ## API
 
 - `POST /api/reports`: submit a report (the only write allowed cross-origin).
-- `GET /api/projects/:key/config`: badge setting for the widget.
+- `GET /api/widget/:key`: badge setting for the widget (allowed cross-origin).
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/session` (owner key), `DELETE /api/session`.
+- `POST /api/auth/forgot-password` with `{ "email" }` sends a reset link; `POST /api/auth/reset-password` with `{ "token", "newPassword" }` sets a new password.
+- `GET /api/auth/providers`: `{ "github": true | false }`, whether GitHub sign-in is configured.
+- `GET /api/auth/github?next=/dashboard`: starts GitHub sign-in. `GET /api/auth/github/callback` is GitHub's return URL; it signs in (or creates) the account with the GitHub email and goes to `next` (same-site paths only). Failures return to `/login?error=github_denied|github_failed|github_unavailable`.
 - `GET /api/me`: email, project count and limit, and reports this month and limit.
 - `GET|POST /api/projects`, `PATCH|DELETE /api/projects/:key`, plus report list, resolve, reopen, and delete routes used by the dashboard.
+- `GET /api/reports/:id/markdown`: one of your reports as `text/markdown`, the same Markdown the dashboard copies, for AI agents and scripts (session cookie required; another account's report answers 404).
 - `PATCH /api/projects/:key/github` with `{ "repo": "owner/repo", "token": "github_pat_…" }` connects GitHub; `{ "repo": null }` disconnects and deletes the token. Leave `token` out to change only the repo.
 
 ## Automation: send bugs to your AI agent
