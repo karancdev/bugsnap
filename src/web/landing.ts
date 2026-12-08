@@ -19,6 +19,29 @@ const mockMdCode = document.querySelector<HTMLElement>('#mock-md-code');
 const copyMockMd = document.querySelector<HTMLButtonElement>('#copy-mock-md');
 const mockCopyStatus = document.querySelector<HTMLElement>('#mock-copy-status');
 
+const phBar = document.querySelector<HTMLElement>('#ph-bar');
+if (phBar) setupProductHuntBar(phBar);
+
+function setupProductHuntBar(bar: HTMLElement) {
+  const dismissedKey = 'bugsnap_ph_bar_dismissed';
+  const params = new URLSearchParams(location.search);
+  const viaParam = [params.get('ref'), params.get('utm_source')].some(value => value?.toLowerCase() === 'producthunt');
+  let viaReferrer = false;
+  try {
+    viaReferrer = ['producthunt.com', 'www.producthunt.com'].includes(new URL(document.referrer).hostname);
+  } catch { /* no or invalid referrer */ }
+  // sessionStorage can throw in locked-down browsers; then the bar just reappears on reload.
+  const storage = (() => { try { return window.sessionStorage; } catch { return undefined; } })();
+  const dismissed = (() => { try { return storage?.getItem(dismissedKey) === '1'; } catch { return false; } })();
+  if (!(viaParam || viaReferrer) || dismissed) return;
+  bar.hidden = false;
+  bar.querySelector<HTMLButtonElement>('#ph-bar-close')?.addEventListener('click', () => {
+    bar.hidden = true;
+    try { storage?.setItem(dismissedKey, '1'); } catch { /* ignore */ }
+    document.querySelector<HTMLElement>('.masthead .brand')?.focus();
+  });
+}
+
 
 function generatePreview() {
   if (!note.value.trim()) {

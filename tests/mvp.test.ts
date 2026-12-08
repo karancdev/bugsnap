@@ -581,7 +581,16 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     const home = homePage.body;
     // The Product Hunt badge image is the only third-party image the HTML policy allows.
     expect(homePage.csp).toContain("img-src 'self' data: https://api.producthunt.com;");
-    expect(home).toContain('<p class="ph-badge"><a href="https://www.producthunt.com/products/bugsnap-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-bugsnap-2" target="_blank" rel="noopener noreferrer"><img alt="BugSnap - Invisible 18 KB bug widget with auto privacy masking | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1344264&amp;theme=light&amp;t=1796719471509"></a></p>');
+    const embed = '<a href="https://www.producthunt.com/products/bugsnap-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-bugsnap-2" target="_blank" rel="noopener noreferrer"><img alt="BugSnap - Invisible 18 KB bug widget with auto privacy masking | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1344264&amp;theme=light&amp;t=1796719471509"></a>';
+    // The badge sits in the right hero column directly above the inbox mockup, not between the proof line and the install strip.
+    expect(home).toContain(`<div class="hero-visual">\n      <div class="ph-badge">${embed}</div>\n    <figure class="mock" aria-label="BugSnap inbox preview">`);
+    expect(home.match(/class="ph-badge"/g)).toHaveLength(1);
+    expect(home).toMatch(/<p class="proof-line">[^\n]*<\/p>\n\s*<div class="install-strip">/);
+    // The Product Hunt welcome bar ships hidden; landing.js reveals it only for Product Hunt traffic.
+    expect(home).toMatch(/<body class="landing">\n<div class="ph-bar" id="ph-bar" role="region" aria-label="Product Hunt welcome" hidden>/);
+    expect(home).toContain('<a href="https://www.producthunt.com/products/bugsnap-2?launch=bugsnap-2&amp;utm_source=ph-welcome-bar" target="_blank" rel="noopener noreferrer">support us on Product Hunt →</a>');
+    expect(home).toContain('<button type="button" class="ph-bar-close" id="ph-bar-close" aria-label="Dismiss Product Hunt banner">×</button>');
+    expect(home).not.toMatch(/upvote/i);
     const llms = (await get('/llms.txt')).body;
     const blog = (await get('/blog')).body;
     for (const [path, { title, types }] of Object.entries(pages)) {
