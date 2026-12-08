@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pickGithubEmail, safeNext, type GithubFetch } from '../src/server/github-oauth.js';
 import { createBugSnapServer } from '../src/server/server.js';
 import { openStorage } from '../src/server/storage.js';
@@ -51,7 +51,9 @@ describe('GitHub OAuth', () => {
   it('reports the provider as off until both credentials are set', async () => {
     const off = await start();
     expect(await (await off.call('/api/auth/providers')).json()).toEqual({ github: false });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const half = await start({ githubClientId: 'only-id' });
+    warn.mockRestore();
     expect(await (await half.call('/api/auth/providers')).json()).toEqual({ github: false });
     const on = await start(credentials);
     expect(await (await on.call('/api/auth/providers')).json()).toEqual({ github: true });

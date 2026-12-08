@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { maxBodyBytes, type Me, type Project, type ProjectView, type Report, type User } from '../shared/model.js';
+import { markdown } from '../web/markdown.js';
 import { accountEmail, hashPassword, newPassword, verifyPassword } from './accounts.js';
 import { ownerUserId, projectOwner, type Storage } from './storage.js';
 import { ApiError, object, projectKey, reportInput, reportStatus, string } from './validation.js';
@@ -168,6 +169,9 @@ export function createBugSnapServer({
   // A random per-isolate secret would silently sign users out whenever the Worker moves isolates.
   if (edge && !sessionSecret && !adminKey) throw new Error('BugSnap: set BUGSNAP_SESSION_SECRET (or BUGSNAP_ADMIN_KEY) before starting the Worker.');
   const secret = sessionSecret || adminKey || randomBytes(32).toString('hex');
+  if (Boolean(githubClientId) !== Boolean(githubClientSecret)) {
+    console.warn('BugSnap: GitHub sign-in is off because only one of GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET is set. Set both to enable it.');
+  }
   const throttleLogin = rateLimiter(8);
   const throttleRegister = rateLimiter(8);
   const throttleIngest = rateLimiter(ipLimit);
@@ -220,10 +224,11 @@ export function createBugSnapServer({
       const projectMatch = /^\/api\/projects\/([\w-]+)$/.exec(path);
       const githubMatch = /^\/api\/projects\/([\w-]+)\/github$/.exec(path);
       const reportId = /^\/api\/reports\/([a-f0-9-]{36})$/.exec(path)?.[1];
+      const reportMarkdownId = /^\/api\/reports\/([a-f0-9-]{36})\/markdown$/.exec(path)?.[1];
       const configMatch = /^\/api\/widget\/([\w-]+)$/.exec(path);
       const authPaths = ['/api/auth/login', '/api/auth/logout', '/api/auth/register'];
       const githubPaths = ['/api/auth/providers', '/api/auth/github', '/api/auth/github/callback'];
-      const allow = path === '/api/health' || path === '/api/me' || configMatch || githubPaths.includes(path) ? 'GET' :
+      const allow = path === '/api/health' || path === '/api/me' || configMatch || reportMarkdownId || githubPaths.includes(path) ? 'GET' :
         path === '/api/session' ? 'POST, DELETE' : authPaths.includes(path) || resetPaths.includes(path) ? 'POST' :
         path === '/api/projects' ? 'GET, POST' :
         projectMatch ? 'PATCH, DELETE' : githubMatch ? 'PATCH' : path === '/api/reports' ? 'GET, POST, OPTIONS' :
@@ -376,7 +381,7 @@ export function createBugSnapServer({
         startSession(ownerUserId);
         return json(res, 204);
       }
-      const ownerApi = path === '/api/me' || path === '/api/projects' || projectMatch || githubMatch || reportId || (path === '/api/reports' && method !== 'POST');
+      const ownerApi = path === '/api/me' || path === '/api/projects' || projectMatch || githubMatch || reportId || reportMarkdownId || (path === '/api/reports' && method !== 'POST');
       let user: User | undefined;
       if (demoMode) user = ownerAccount;
       else if (ownerApi || path === '/dashboard') {
@@ -511,6 +516,12 @@ export function createBugSnapServer({
         return json(res, 200, await store.pageReports(key, status === null ? undefined : reportStatus(status), integer('limit', 25, 1, 100), integer('offset', 0, 0, Number.MAX_SAFE_INTEGER)));
       }
       if (user && method === 'GET' && reportId) return json(res, 200, await ownedReport(reportId));
+      if (user && method === 'GET' && reportMarkdownId) {
+        const report = await ownedReport(reportMarkdownId);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        return res.end(markdown(report));
+      }
       if (user && method === 'PATCH' && reportId) {
         await ownedReport(reportId);
         const data = object(await body(req), ['status']);
