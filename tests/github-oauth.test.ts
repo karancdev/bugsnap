@@ -37,8 +37,11 @@ async function start(options: Partial<Parameters<typeof createBugSnapServer>[0]>
   const base = `http://127.0.0.1:${address.port}`;
   const call = (path: string, cookie?: string) => fetch(`${base}${path}`, { redirect: 'manual', headers: cookie ? { Cookie: cookie } : {} });
   /** Starts the flow and returns the state GitHub would echo back plus the state cookie. */
-  const begin = async (next?: string) => {
-    const response = await call(`/api/auth/github${next === undefined ? '' : `?next=${encodeURIComponent(next)}`}`);
+  const begin = async (next?: string, ageConfirmed: string | null = '1') => {
+    const query = new URLSearchParams();
+    if (next !== undefined) query.set('next', next);
+    if (ageConfirmed !== null) query.set('ageConfirmed', ageConfirmed);
+    const response = await call(`/api/auth/github${query.size ? `?${query}` : ''}`);
     expect(response.status).toBe(302);
     const location = new URL(response.headers.get('location')!);
     const setCookie = response.headers.get('set-cookie')!;
@@ -111,13 +114,13 @@ describe('GitHub OAuth', () => {
 
   it('links to an existing account with the same email instead of creating a duplicate', async () => {
     const { begin, call, store, base } = await start({ ...credentials, githubFetch: fakeGithub({ emails: [{ email: 'owner@example.test', primary: true, verified: true }] }).fetcher });
-    const registered = await fetch(`${base}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@example.test', password: 'correct horse battery' }) });
+    const registered = await fetch(`${base}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ageConfirmed: true, email: 'owner@example.test', password: 'correct horse battery' }) });
     expect(registered.status).toBe(201);
     const passwordSession = registered.headers.get('set-cookie')!.split(';')[0]!;
     const project = await fetch(`${base}/api/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: passwordSession }, body: JSON.stringify({ name: 'Linked app' }) });
     expect(project.status).toBe(201);
     const existing = await store.getUserByEmail('owner@example.test');
-    const { state, cookie } = await begin('/dashboard');
+    const { state, cookie } = await begin('/dashboard', null);
     const response = await call(`/api/auth/github/callback?code=c&state=${state}`, cookie);
     expect(response.status).toBe(200);
     const session = response.headers.getSetCookie().find(value => value.startsWith('bugsnap_session='))!.split(';')[0]!;
@@ -128,6 +131,45 @@ describe('GitHub OAuth', () => {
     // Password sign-in still works for the linked account.
     const login = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@example.test', password: 'correct horse battery' }) });
     expect(login.ok).toBe(true);
+  });
+
+  it('does not create a new GitHub account without the age confirmation, and sends the visitor to sign-up', async () => {
+    for (const ageConfirmed of [null, '0', 'yes']) {
+      const { begin, call, store } = await start({ ...credentials, githubFetch: fakeGithub().fetcher });
+      const { state, cookie } = await begin('/dashboard', ageConfirmed);
+      const response = await call(`/api/auth/github/callback?code=c&state=${state}`, cookie);
+      expect(response.status).toBe(302);
+      expect(response.headers.get('location')).toBe('/signup?error=github_age');
+      const cookies = response.headers.getSetCookie();
+      expect(cookies.some(value => value.startsWith('bugsnap_github_state=;') && value.includes('Max-Age=0'))).toBe(true);
+      expect(cookies.some(value => value.startsWith('bugsnap_session='))).toBe(false);
+      expect(await store.getUserByEmail('dev@example.test')).toBeFalsy();
+    }
+  });
+
+  it('creates a new GitHub account when ageConfirmed=1 or true was sent', async () => {
+    for (const ageConfirmed of ['1', 'true']) {
+      const { begin, call, store } = await start({ ...credentials, githubFetch: fakeGithub().fetcher });
+      const { state, cookie } = await begin('/dashboard', ageConfirmed);
+      const response = await call(`/api/auth/github/callback?code=c&state=${state}`, cookie);
+      expect(response.status).toBe(200);
+      const session = response.headers.getSetCookie().find(value => value.startsWith('bugsnap_session='))!.split(';')[0]!;
+      expect(await (await call('/api/me', session)).json()).toMatchObject({ email: 'dev@example.test' });
+      expect(await store.getUserByEmail('dev@example.test')).toBeTruthy();
+    }
+  });
+
+  it('signs in a returning GitHub user without the age confirmation', async () => {
+    const { begin, call, store } = await start({ ...credentials, githubFetch: fakeGithub().fetcher });
+    const first = await begin('/dashboard', '1');
+    expect((await call(`/api/auth/github/callback?code=c&state=${first.state}`, first.cookie)).status).toBe(200);
+    const existing = await store.getUserByEmail('dev@example.test');
+    const again = await begin('/dashboard', null);
+    const response = await call(`/api/auth/github/callback?code=c&state=${again.state}`, again.cookie);
+    expect(response.status).toBe(200);
+    const session = response.headers.getSetCookie().find(value => value.startsWith('bugsnap_session='))!.split(';')[0]!;
+    expect(await (await call('/api/me', session)).json()).toMatchObject({ email: 'dev@example.test' });
+    expect((await store.getUserByEmail('dev@example.test'))!.id).toBe(existing!.id);
   });
 
   it('rejects a missing, mismatched or forged state without calling GitHub', async () => {

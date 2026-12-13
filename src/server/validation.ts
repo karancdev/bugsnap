@@ -1,4 +1,5 @@
 import { categories, maxScreenshotChars, statuses, type ReportInput } from '../shared/model.js';
+import { redactPath } from '../shared/url-path.js';
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
@@ -66,13 +67,15 @@ export function reportInput(value: unknown): ReportInput {
       throw new ApiError(400, 'Screenshot must be a JPEG data URL.');
     }
   }
+  // Older or modified widgets may send query strings or token paths, so the server strips them as well.
+  const page = webUrl(ctx.url, 'page URL');
   return {
     projectKey: projectKey(data.projectKey),
     description: string(data.description, 4000, 'description').trim(),
     category: oneOf(data.category, categories, 'category'),
     ...(email && { email }),
     context: {
-      url: webUrl(ctx.url, 'page URL').href,
+      url: `${page.origin}${redactPath(page.pathname)}`,
       viewport: { width: dimension(viewport.width), height: dimension(viewport.height) },
       userAgent: string(ctx.userAgent, 512, 'user agent'),
       capturedAt, errors, ...(screenshot && { screenshot }),

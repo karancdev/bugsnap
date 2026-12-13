@@ -427,6 +427,43 @@ it('renders a clickable Powered by BugSnap link in the widget dialog and removes
   const hidden = await mount(true);
   expect(hidden.badge.remove).toHaveBeenCalledOnce();
 });
+it('built widget hides query, hash, credentials, and path tokens in the captured page URL', async () => {
+  const widget = await readFile('dist/widget.js', 'utf8');
+  class FakeScript { dataset = { projectKey: 'demo' }; src = 'https://example.test/widget.js'; }
+  type Fake = Record<string, unknown> & { querySelector: (selector: string) => Fake };
+  const fake = (tagName: string): Fake => {
+    const found = new Map<string, Fake>();
+    return {
+      tagName, dataset: {}, style: { setProperty() {} }, hidden: false, innerHTML: '', className: '', open: false,
+      setAttribute() {}, removeAttribute() {}, addEventListener() {}, append() {}, showModal() {}, close() {}, reset() {}, remove() {},
+      attachShadow: () => fake('#shadow-root'),
+      querySelector(selector: string) {
+        if (!found.has(selector)) found.set(selector, fake(selector));
+        return found.get(selector)!;
+      },
+    };
+  };
+  const capture = (href: string) => {
+    const created: Fake[] = [];
+    const scope: Record<string, unknown> & { window: { addEventListener(): void; BugSnap?: { open(): void } } } = {
+      HTMLScriptElement: FakeScript, URL, AbortSignal, location: { href }, innerWidth: 800, innerHeight: 600,
+      navigator: { userAgent: 'Test' }, console: { error() {} }, window: { addEventListener() {} },
+      fetch: async () => ({ ok: false }),
+      document: {
+        currentScript: new FakeScript(), body: fake('BODY'),
+        documentElement: { hasAttribute: () => false, setAttribute() {} }, addEventListener() {},
+        createElement: (tag: string) => { const element = fake(tag.toUpperCase()); created.push(element); return element; },
+      },
+    };
+    new Script(widget).runInNewContext(scope);
+    scope.window.BugSnap!.open();
+    const dialog = created.find(element => element.tagName === 'DIALOG')!;
+    return String(dialog.querySelector('pre').textContent).split('\n')[0];
+  };
+  expect(capture('https://user:pw@app.example/reset-password/8f3k2j9d1x?email=a@b.co#token')).toBe('https://app.example/reset-password/[redacted]');
+  expect(capture('https://app.example/invite/3f2504e0-4f89-11d3-9a0c-0305e82c3301')).toBe('https://app.example/invite/[redacted]');
+  expect(capture('https://app.example/blog/my-slug?ref=x')).toBe('https://app.example/blog/my-slug');
+});
 it('substitutes the public origin into the landing page install snippet', async () => {
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
@@ -492,7 +529,7 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect((await get('/launch-poster.jpg')).type).toBe('image/jpeg');
 
     const llms = (await get('/llms.txt')).body.toString();
-    expect(llms).toMatch(/18 KB[\s\S]*GitHub Issues[\s\S]*webhooks/);
+    expect(llms).toMatch(/20 KB[\s\S]*GitHub Issues[\s\S]*webhooks/);
     expect(llms).toContain('XMLHttpRequest');
     expect(llms).not.toMatch(/collect network logs|sync issues/);
 
@@ -510,7 +547,7 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect(html).toContain('<title>BugSnap — Free Open-Source Bug Report Widget for Indie SaaS</title>');
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)?.[1] ?? '');
     const app = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'SoftwareApplication');
-    expect(app).toMatchObject({ url: 'https://bugsnap.example/', offers: { price: '0' }, fileSize: '18KB' });
+    expect(app).toMatchObject({ url: 'https://bugsnap.example/', offers: { price: '0' }, fileSize: '20KB' });
     const faq = schema['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
     expect(faq.mainEntity).toHaveLength(5);
     // Google requires FAQ answers in structured data to match visible page text.
@@ -522,8 +559,8 @@ it('serves robots.txt, sitemap.xml, og-image.png, llms.txt, and SEO/AEO tags on 
     expect(html).toMatch(/id="pricing"[\s\S]*id="faq"[\s\S]*Marker\.io[\s\S]*Jam\.dev[\s\S]*Sentry/);
     expect(html).toContain('<p class="mock-title">');
     expect(html).not.toMatch(/h2 class="mock-title"|~9 KB/);
-    expect(html).toContain('<b>~18 KB</b> minified');
-    expect(html).toContain('<h3>~18 KB, zero deps.</h3>');
+    expect(html).toContain('<b>~20 KB</b> minified');
+    expect(html).toContain('<h3>~20 KB, zero deps.</h3>');
     expect(html).toMatch(/<div class="actions">\s*<a class="button" href="\/signup">start free<\/a>\s*<button type="button" class="button secondary" data-simulate-bug>Try live bug demo<\/button>/);
     expect(html).toContain('<a class="video-link" href="#funnel">');
     expect(html).toContain('<a href="/tools/bug-report-prompt-generator">free tools</a>');
@@ -541,22 +578,22 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     '/blog/silent-bugs': { title: 'Why Visitors Never Click &quot;Report Bug&quot; | BugSnap Blog', types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'] },
     '/blog/bugsnap-vs-marker-jam': { title: 'BugSnap vs Marker.io vs Jam.dev for Indie Founders', types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'] },
     '/blog/auto-masking-screenshots': { title: 'How BugSnap Auto-Masks Passwords, Cards &amp; Stripe Iframes', types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'] },
-    '/alternatives/marker-io': { title: 'BugSnap vs Marker.io — Free Open-Source Alternative (18 KB)', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/alternatives/marker-io': { title: 'BugSnap vs Marker.io — Free Open-Source Alternative (20 KB)', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/alternatives/jam-dev': { title: 'BugSnap vs Jam.dev — 1-Line Widget vs Browser Extension', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/guides/privacy-safe-bug-widget': { title: 'How to Collect Bug Reports Without Leaking User Secrets', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/alternatives/usersnap': { title: 'BugSnap vs Usersnap — Free Open-Source Usersnap Alternative', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
-    '/alternatives/sentry-user-feedback': { title: 'BugSnap vs Sentry User Feedback — 18 KB Widget vs Full SDK', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
+    '/alternatives/sentry-user-feedback': { title: 'BugSnap vs Sentry User Feedback — 20 KB Widget vs Full SDK', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/guides/ai-coding-agent-bug-reports': { title: 'Turn Bug Reports into AI Prompts for Claude Code, Cursor, Codex', types: ['TechArticle', 'FAQPage', 'BreadcrumbList'] },
     '/tools/bug-report-prompt-generator': { title: 'Free Bug Report to AI Prompt Generator (Markdown) | BugSnap', types: ['WebApplication', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
-    '/guides/nextjs-bug-report-widget': { title: 'Add a Free Bug Report Widget to Next.js (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
-    '/guides/react-vite-bug-report-widget': { title: 'Free Bug Report Widget for React &amp; Vite (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/nextjs-bug-report-widget': { title: 'Add a Free Bug Report Widget to Next.js (20 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/react-vite-bug-report-widget': { title: 'Free Bug Report Widget for React &amp; Vite (20 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/guides/webflow-bug-report-widget': { title: 'Free Bug Report Widget for Webflow (No Per-Seat) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
-    '/guides/astro-bug-report-widget': { title: 'Add an 18 KB Bug Report Widget to Astro (0 Deps) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/astro-bug-report-widget': { title: 'Add a 20 KB Bug Report Widget to Astro (0 Deps) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/tools/log-privacy-redactor': { title: 'Free Console &amp; Network Log Privacy Redactor | BugSnap', types: ['WebApplication', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
-    '/alternatives/bugherd': { title: 'Best Free BugHerd Alternative (MIT, 18 KB) | BugSnap', types: ['WebPage', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/alternatives/bugherd': { title: 'Best Free BugHerd Alternative (MIT, 20 KB) | BugSnap', types: ['WebPage', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/alternatives/logrocket': { title: 'LogRocket Alternative for Lightweight Bug Reports | BugSnap', types: ['WebPage', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
-    '/guides/nuxt-vue-bug-report-widget': { title: 'Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
-    '/guides/sveltekit-bug-report-widget': { title: 'Free Bug Report Widget for SvelteKit (18 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/nuxt-vue-bug-report-widget': { title: 'Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (20 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/guides/sveltekit-bug-report-widget': { title: 'Free Bug Report Widget for SvelteKit (20 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
   };
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
@@ -581,7 +618,7 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     const home = homePage.body;
     // The Product Hunt badge image is the only third-party image the HTML policy allows.
     expect(homePage.csp).toContain("img-src 'self' data: https://api.producthunt.com;");
-    const embed = '<a href="https://www.producthunt.com/products/bugsnap-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-bugsnap-2" target="_blank" rel="noopener noreferrer"><img alt="BugSnap - Invisible 18 KB bug widget with auto privacy masking | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1344264&amp;theme=light&amp;t=1796719471509"></a>';
+    const embed = '<a href="https://www.producthunt.com/products/bugsnap-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-bugsnap-2" target="_blank" rel="noopener noreferrer"><img alt="BugSnap - Invisible 20 KB bug widget with auto privacy masking | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1344264&amp;theme=light&amp;t=1796719471509"></a>';
     // The badge sits in the right hero column directly above the inbox mockup, not between the proof line and the install strip.
     expect(home).toContain(`<div class="hero-visual">\n      <div class="ph-badge">${embed}</div>\n    <figure class="mock" aria-label="BugSnap inbox preview">`);
     expect(home.match(/class="ph-badge"/g)).toHaveLength(1);

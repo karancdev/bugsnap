@@ -60,7 +60,7 @@ describe('persistent auth rate limits', () => {
   it('limits failed sign-ins per email even when each attempt comes from a new IP, and keeps working for others', async () => {
     const store = d1Storage(sqliteD1());
     const call = await start({ store, ...edge });
-    const ada = await call('/api/auth/register', { method: 'POST', headers: viaWorker('192.0.2.1'), data: { email: 'ada@example.test', password: 'correct horse battery' } });
+    const ada = await call('/api/auth/register', { method: 'POST', headers: viaWorker('192.0.2.1'), data: { ageConfirmed: true, email: 'ada@example.test', password: 'correct horse battery' } });
     expect(ada.status).toBe(201);
     for (let i = 0; i < 10; i++) {
       expect((await call('/api/auth/login', { method: 'POST', headers: viaWorker(`203.0.113.${i + 1}`),
@@ -69,7 +69,7 @@ describe('persistent auth rate limits', () => {
     const blocked = await call('/api/auth/login', { method: 'POST', headers: viaWorker('203.0.113.99'), data: { email: 'ada@example.test', password: 'correct horse battery' } });
     expect(blocked.status).toBe(429);
     expect(blocked.headers['retry-after']).toBeDefined();
-    expect((await call('/api/auth/register', { method: 'POST', headers: viaWorker('203.0.113.99'), data: { email: 'bob@example.test', password: 'correct horse battery' } })).status).toBe(201);
+    expect((await call('/api/auth/register', { method: 'POST', headers: viaWorker('203.0.113.99'), data: { ageConfirmed: true, email: 'bob@example.test', password: 'correct horse battery' } })).status).toBe(201);
   });
 
   it('limits failed owner-key sign-ins per IP', async () => {
@@ -90,7 +90,7 @@ describe('persistent auth rate limits', () => {
     const isolates = await Promise.all([start({ store, ...edge }), start({ store, ...edge })]);
     const now = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 3, 10, 20, 0));
     const signUp = (i: number) => isolates[i % 2]!('/api/auth/register', { method: 'POST', headers: viaWorker('198.51.100.20'),
-      data: { email: `new${i}@example.test`, password: 'correct horse battery' } });
+      data: { ageConfirmed: true, email: `new${i}@example.test`, password: 'correct horse battery' } });
     for (let i = 0; i < 5; i++) expect((await signUp(i)).status).toBe(201);
     const blocked = await signUp(5);
     expect(blocked.status).toBe(429);
@@ -144,7 +144,7 @@ describe('Worker capabilities and headers', () => {
   it('reports webhooks as supported on Workers and shows the webhook form', async () => {
     const store = d1Storage(sqliteD1());
     const call = await start({ store, ...edge });
-    const session = await call('/api/auth/register', { method: 'POST', headers: viaWorker('192.0.2.10'), data: { email: 'ada@example.test', password: 'correct horse battery' } });
+    const session = await call('/api/auth/register', { method: 'POST', headers: viaWorker('192.0.2.10'), data: { ageConfirmed: true, email: 'ada@example.test', password: 'correct horse battery' } });
     const cookie = cookieOf(session);
     expect(JSON.parse((await call('/api/me', { headers: { Cookie: cookie } })).text)).toMatchObject({ webhooksSupported: true });
     const html = (await call('/dashboard', { headers: { Cookie: cookie } })).text;

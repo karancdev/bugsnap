@@ -1,14 +1,16 @@
+import { redactPath } from '../shared/url-path.js';
+
 const luhn = (digits: string) => [...digits].reverse()
   .reduce((sum, d, i) => sum + (i % 2 ? (+d * 2 > 9 ? +d * 2 - 9 : +d * 2) : +d), 0) % 10 === 0;
 
-/** Redacts credentials, card numbers, emails, and URL query strings that pages often log in error text. */
+/** Redacts credentials, card numbers, emails, URL query strings, and token-like URL path segments that pages often log in error text. */
 export function scrub(message: string): string {
   return message
     .replace(/\b([\w-]*?(?:authorization|cookie|api[_-]?key|token|secret|passw\w*|pwd|cv[cv]|card[_-]?number|ssn|session[_-]?id))(["']?\s*[:=]\s*)(bearer\s+|basic\s+)?("[^"]*"|'[^']*'|[^\s,;&})\]]+)/gi,
       (_, key: string, separator: string, _scheme, value: string) => `${key}${separator}${/^["']/.test(value) ? `${value[0]}[redacted]${value[0]}` : '[redacted]'}`)
     .replace(/\bbearer\s+[\w.~+/-]+=*/gi, 'Bearer [redacted]')
     .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]')
-    .replace(/(https?:\/\/[^\s?#"']+)[?#][^\s"']*/gi, '$1')
+    .replace(/(https?:\/\/[^\s/?#"']+)([^\s?#"')]*)(?:[?#][^\s"']*)?/gi, (_, origin: string, path: string) => origin + redactPath(path))
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
     .replace(/\b\d(?:[ -]?\d){12,18}\b/g, match => luhn(match.replace(/\D/g, '')) ? '[card]' : match);
 }
@@ -100,6 +102,11 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
   const own = (url: URL) => !!endpoint && url.origin === endpoint.origin &&
     (url.pathname === endpoint.pathname || url.pathname.startsWith('/api/widget/'));
   let requests = 0;
+  // Start times of requests still in flight. Clicks while one is working are impatience, not a dead control,
+  // but requests open for 10 s or more (streams, long polls, hung calls) stop counting.
+  const jobs = new Set<{ t: number }>();
+  const busy = () => [...jobs].some(job => Date.now() - job.t < 10_000);
+  const begin = () => { const job = { t: Date.now() }; jobs.add(job); return job; };
 
   const original = console.error;
   console.error = function (...args: unknown[]) {
@@ -130,9 +137,9 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
       const click = { t: now, x: event.clientX, y: event.clientY, href: href(), target };
       pressed = { t: now, target };
       clicks = clicks.filter(other => now - other.t <= 2500);
-      const repeat = clicks.some(other => near(other, click) && other.target === target && other.href === click.href);
+      const first = clicks.find(other => near(other, click) && other.target === target && other.href === click.href);
       clicks.push(click);
-      if (!repeat || reported(click)) return;
+      if (!first || reported(click) || busy()) return;
       clicks = clicks.filter(other => !near(other, click));
       rage.add(click);
       record(`Dead/rage click detected (2x on ${label(target)})`, true, target);
@@ -161,7 +168,7 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
           const active = document.activeElement;
           const focused = active !== before.active && active !== target && !!active?.closest?.(`${interactive},dialog`);
           // A lost focus means a new tab, file picker, or print dialog opened.
-          if (changed || focused || href() !== before.href || requests !== before.requests || scrollX !== before.x ||
+          if (changed || focused || busy() || href() !== before.href || requests !== before.requests || scrollX !== before.x ||
             scrollY !== before.y || document.querySelectorAll('dialog[open]').length > before.dialogs || !document.hasFocus()) return;
           // Keyboard clicks have no real pointer position, so they match by control only.
           const spot = { t: Date.now(), x: event.detail ? event.clientX : NaN, y: event.detail ? event.clientY : NaN, target };
@@ -184,10 +191,11 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
         const url = new URL(request ? request.url : String(input), href());
         if (!own(url)) {
           requests++;
+          const job = begin();
           const name = `${(init?.method || request?.method || 'GET').toUpperCase()} ${where(url)}`;
           result.then(
-            response => { if (failed(response.status, url.pathname)) record(`Network error: ${name} (HTTP ${response.status})`); },
-            (error: unknown) => { if ((error as Error)?.name !== 'AbortError') record(`Network error: ${name} (request failed)`); },
+            response => { jobs.delete(job); if (failed(response.status, url.pathname)) record(`Network error: ${name} (HTTP ${response.status})`); },
+            (error: unknown) => { jobs.delete(job); if ((error as Error)?.name !== 'AbortError') record(`Network error: ${name} (request failed)`); },
           );
         }
       } catch { /* an unparseable URL is the page's own problem */ }
@@ -199,6 +207,8 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
     const { open, send } = XHR.prototype;
     const targets = new WeakMap<XMLHttpRequest, { name: string; path: string }>();
     const watched = new WeakSet<XMLHttpRequest>();
+    const inflight = new WeakMap<XMLHttpRequest, { t: number }>();
+    const settle = (xhr: XMLHttpRequest) => { jobs.delete(inflight.get(xhr)!); inflight.delete(xhr); };
     XHR.prototype.open = function (this: XMLHttpRequest, ...args: unknown[]) {
       try {
         const url = new URL(String(args[1]), href());
@@ -211,8 +221,11 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
       try {
         if (targets.has(this)) {
           requests++;
+          settle(this);
+          inflight.set(this, begin());
           if (!watched.has(this)) {
             watched.add(this);
+            this.addEventListener('loadend', () => settle(this));
             const report = (problem: (target: { name: string; path: string }) => string | undefined) => () => {
               try {
                 const target = targets.get(this);
@@ -226,7 +239,9 @@ export function captureErrors(onError?: (rage: boolean) => void, endpoint?: URL)
           }
         }
       } catch { /* never break the host's request */ }
-      return (send as (...rest: unknown[]) => void).apply(this, args);
+      try { return (send as (...rest: unknown[]) => void).apply(this, args); }
+      // A send that throws fires no loadend, so it must not stay pending.
+      catch (error) { settle(this); throw error; }
     };
   }
 

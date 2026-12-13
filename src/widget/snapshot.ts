@@ -21,7 +21,10 @@ export function cropArea(rect: { left: number; top: number; right: number; botto
 const fields = /^(INPUT|TEXTAREA|SELECT)$/;
 const sensitiveField = /passw|cc-|card|cvc|cvv|csc|billing|iban|ssn|secret|token/i;
 const paymentFrame = /stripe|braintree|paypal|adyen|squareup|klarna|checkout\.com|razorpay|paddle/i;
-const paymentWidget = /StripeElement|braintree-hosted|adyen-checkout|paypal-button/;
+// Containers that payment SDKs mount card fields into, by SDK class name, documented default id, or SDK data attribute.
+const paymentWidget = /StripeElement|braintree-hosted|braintree-dropin|adyen-checkout|paypal-button|recurly-element|(?:^|\s)(?:sq-card|card-frame(?:\s|$))/;
+const paymentId = /^(?:card|payment|card-number|card-expiry|card-cvc|iban)-element$|^dropin-container$|^bt-dropin$/;
+const paymentData = ['data-stripe', 'data-braintree-name', 'data-recurly'];
 
 /** True when an element must be drawn as a solid redaction block instead of its content. */
 export function isMasked(el: Element, custom: string, unmasked: boolean, allInputs = false): boolean {
@@ -30,12 +33,13 @@ export function isMasked(el: Element, custom: string, unmasked: boolean, allInpu
   if (el.hasAttribute('data-bugsnap-mask') || el.hasAttribute('data-bugsnap-private') || type === 'password') return true;
   if (custom && el.matches(custom)) return true;
   if (unmasked) return false;
+  if (paymentData.some(name => el.hasAttribute(name))) return true;
   if (fields.test(el.tagName)) {
     return allInputs && !/^(hidden|submit|button|reset|image)$/.test(type) || type === 'email' || type === 'tel'
       || sensitiveField.test(`${attr('autocomplete')} ${attr('name')} ${attr('id')} ${attr('placeholder')}`);
   }
   if (el.tagName === 'IFRAME') return paymentFrame.test(`${attr('src')} ${attr('name')} ${attr('title')}`);
-  return paymentWidget.test(attr('class'));
+  return paymentWidget.test(attr('class')) || paymentId.test(attr('id'));
 }
 
 function validSelectors(selectors: string[]): string {

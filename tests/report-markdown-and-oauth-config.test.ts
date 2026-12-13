@@ -27,7 +27,7 @@ async function start(options: Partial<Parameters<typeof createBugSnapServer>[0]>
     fetch(`${base}${path}`, { method, headers: { ...(data !== undefined && { 'Content-Type': 'application/json' }), ...(cookie && { Cookie: cookie }), ...headers },
       body: data === undefined ? undefined : JSON.stringify(data) });
   const register = async (email: string) => {
-    const response = await call('/api/auth/register', { method: 'POST', data: { email, password: 'correct horse battery' } });
+    const response = await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email, password: 'correct horse battery' } });
     expect(response.status).toBe(201);
     return response.headers.get('set-cookie')!.split(';')[0]!;
   };

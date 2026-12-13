@@ -50,7 +50,7 @@ const token = 'github_pat_' + 'A1b2C3d4E5'.repeat(4);
 
 async function signedIn(options: Options & { store: Storage }) {
   const call = await start(options);
-  const cookie = cookieOf(await call('/api/auth/register', { method: 'POST', data: { email: 'ada@example.test', password: 'correct horse battery' } }));
+  const cookie = cookieOf(await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'ada@example.test', password: 'correct horse battery' } }));
   const project = JSON.parse((await call('/api/projects', { method: 'POST', headers: { Cookie: cookie }, data: { name: 'Shop' } })).text);
   return { call, cookie, project };
 }
@@ -107,7 +107,7 @@ describe.each([
     if (raw) expect(raw.prepare('SELECT github_repo, github_token FROM projects WHERE key = ?').get(project.projectKey))
       .toEqual({ github_repo: null, github_token: null });
     // Other accounts cannot see or change the connection.
-    const other = cookieOf(await call('/api/auth/register', { method: 'POST', headers: { 'X-BugSnap-Client-IP': '192.0.2.45' }, data: { email: 'bob@example.test', password: 'correct horse battery' } }));
+    const other = cookieOf(await call('/api/auth/register', { method: 'POST', headers: { 'X-BugSnap-Client-IP': '192.0.2.45' }, data: { ageConfirmed: true, email: 'bob@example.test', password: 'correct horse battery' } }));
     expect((await call(path, { method: 'PATCH', headers: { Cookie: other }, data: { repo: 'evil/repo', token } })).status).toBe(404);
     expect((await call(path, { method: 'PATCH', data: { repo: 'evil/repo', token } })).status).toBe(401);
     expect((await call(path, { method: 'GET', headers: { Cookie: cookie } })).status).toBe(405);
@@ -153,7 +153,7 @@ describe('GitHub REST call', () => {
   });
   it('ends the issue body with a BugSnap attribution link next to the report ID', () => {
     const { body } = githubIssueFor('acme/web', token, report);
-    expect(body.endsWith('\n_Filed automatically by [BugSnap](https://getbugsnap.pages.dev?ref=github-issue) (free 18 KB MIT bug widget) · report `r1`_\n')).toBe(true);
+    expect(body.endsWith('\n_Filed automatically by [BugSnap](https://getbugsnap.pages.dev?ref=github-issue) (free 20 KB MIT bug widget) · report `r1`_\n')).toBe(true);
   });
   it('fails on other errors without retrying', async () => {
     let count = 0;

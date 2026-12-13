@@ -13,21 +13,24 @@ export function safeNext(value: string | null | undefined): string {
 
 const sign = (value: string, secret: string) => createHmac('sha256', secret).update(`bugsnap-github-state:${value}`).digest('base64url');
 
-/** Builds the signed state cookie value: state, the next path and an expiry, so the callback needs no server storage. */
-export function makeGithubState(secret: string, next: string, now = Math.floor(Date.now() / 1000)) {
+/**
+ * Builds the signed state cookie value: state, the next path, whether the visitor confirmed they are 13 or older,
+ * and an expiry, so the callback needs no server storage.
+ */
+export function makeGithubState(secret: string, next: string, ageConfirmed = false, now = Math.floor(Date.now() / 1000)) {
   const state = randomBytes(24).toString('base64url');
-  const value = `${state}.${Buffer.from(safeNext(next)).toString('base64url')}.${now + githubStateSeconds}`;
+  const value = `${state}.${Buffer.from(safeNext(next)).toString('base64url')}.${ageConfirmed ? 1 : 0}.${now + githubStateSeconds}`;
   return { state, cookie: `${value}.${sign(value, secret)}` };
 }
 
 export function readGithubState(cookieHeader: string | undefined, queryState: string | null, secret: string, now = Math.floor(Date.now() / 1000)) {
   const prefix = `${githubStateCookie}=`;
   const token = cookieHeader?.split(';').map(part => part.trim()).find(part => part.startsWith(prefix))?.slice(prefix.length);
-  const [, state, next, expiry, signature] = /^([\w-]{32})\.([\w-]{1,300})\.(\d{10,12})\.([\w-]{43})$/.exec(token ?? '') ?? [];
-  if (!state || !next || !expiry || !signature || !queryState || Number(expiry) <= now) return undefined;
+  const [, state, next, age, expiry, signature] = /^([\w-]{32})\.([\w-]{1,300})\.([01])\.(\d{10,12})\.([\w-]{43})$/.exec(token ?? '') ?? [];
+  if (!state || !next || !age || !expiry || !signature || !queryState || Number(expiry) <= now) return undefined;
   const equal = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-  if (!equal(signature, sign(`${state}.${next}.${expiry}`, secret)) || !equal(state, queryState)) return undefined;
-  return { next: safeNext(Buffer.from(next, 'base64url').toString()) };
+  if (!equal(signature, sign(`${state}.${next}.${age}.${expiry}`, secret)) || !equal(state, queryState)) return undefined;
+  return { next: safeNext(Buffer.from(next, 'base64url').toString()), ageConfirmed: age === '1' };
 }
 
 export const githubRedirectUri = (origin: string) => `${origin}${callbackPath}`;

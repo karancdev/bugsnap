@@ -1,4 +1,5 @@
 import { categories, type Context } from '../shared/model.js';
+import { redactPath } from '../shared/url-path.js';
 import { captureErrors, label } from './errors.js';
 import { cropArea, screenshotMode, snapshot } from './snapshot.js';
 import { noteError, triggerMode, triggerView } from './trigger.js';
@@ -66,8 +67,9 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
       const open = () => {
         if (dialog.open) return;
         const width = Math.max(1, innerWidth), height = Math.max(1, innerHeight);
-        const url = new URL(location.href);
-        url.search = ''; url.hash = ''; url.username = ''; url.password = '';
+        // Query, hash, credentials, and token-like path segments (reset links, invites) never leave the page.
+        const page = new URL(location.href);
+        const url = `${page.origin}${redactPath(page.pathname)}`;
         const extra = (window as { BugSnapConfig?: { mask?: unknown; maskAllInputs?: unknown; screenshotMode?: unknown } }).BugSnapConfig;
         const mode = screenshotMode(extra?.screenshotMode ?? config.screenshotMode);
         const target = errors.target();
@@ -79,7 +81,7 @@ if (script instanceof HTMLScriptElement && script.dataset.projectKey && !documen
         take = value => snapshot(width, height, value === 'crop' ? { ...options, area, highlight: target } : options);
         shots = {};
         caption = area ? `Cropped around ${label(target!)}` : '';
-        context = { url: url.href, viewport: { width, height }, userAgent: navigator.userAgent.slice(0, 512),
+        context = { url, viewport: { width, height }, userAgent: navigator.userAgent.slice(0, 512),
           capturedAt: new Date().toISOString(), errors: errors.read() };
         form.reset();
         choice('crop').disabled = !area;

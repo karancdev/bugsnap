@@ -66,7 +66,7 @@
         <div class="actions"><button type="button" id="prompt-copy" disabled>Copy Markdown prompt</button><button class="secondary" type="button" id="prompt-download" disabled>Download .md</button></div>
         <p class="tool-status muted" id="prompt-status" role="status" aria-live="polite"></p>
         <aside class="tool-callout">
-          <p><strong>Tired of asking users for console errors?</strong> Drop BugSnap's 18 KB MIT script on your site and get this Markdown block plus a privacy-masked screenshot automatically when a visitor hits a bug.</p>
+          <p><strong>Tired of asking users for console errors?</strong> Drop BugSnap's 20 KB MIT script on your site and get this Markdown block plus a privacy-masked screenshot automatically when a visitor hits a bug.</p>
           <code class="tool-snippet">&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code>
           <a class="button compact" href="/signup">Get your free 1-line script →</a>
         </aside>
@@ -78,7 +78,7 @@
 <p>Pasting "checkout is broken" into Cursor or Claude Code wastes tokens on back-and-forth questions. Including the failing route, expected vs. actual behavior, browser and viewport, and the exact console or network error lets the agent find the right file on the first pass.</p>
 <p>The agent formats end with clear instructions: find the responsible code, explain the root cause before editing, make the minimal fix, then one agent-specific step (a test for Claude Code, a list of changed files for Cursor, a test run for Codex). See the full workflow in <a href="/guides/ai-coding-agent-bug-reports">how to turn bug reports into AI prompts</a>. Pasting real production logs? <a href="/tools/log-privacy-redactor">Scrub secrets from your logs first</a> with the free log privacy redactor.</p>
 <h2>automate this on your live site in 1 line</h2>
-<p>Copying complaints into a template works for your own testing, but real visitors rarely send console logs or URLs. <a href="/">BugSnap</a> is an 18 KB (about 8 KB gzipped), MIT open-source widget that stays invisible until a visitor hits a crash, failed API call or dead click, then captures a privacy-masked screenshot and the recent errors and exports them as Markdown with one click.</p>
+<p>Copying complaints into a template works for your own testing, but real visitors rarely send console logs or URLs. <a href="/">BugSnap</a> is a 20 KB (about 8.5 KB gzipped), MIT open-source widget that stays invisible until a visitor hits a crash, failed API call or dead click, then captures a privacy-masked screenshot and the recent errors and exports them as Markdown with one click.</p>
 <pre><code class="language-html">&lt;script src=&quot;__BUGSNAP_ORIGIN__/widget.js&quot; data-project-key=&quot;YOUR_PROJECT_KEY&quot; data-trigger=&quot;on-error&quot; defer&gt;&lt;/script&gt;</code></pre>
 <p>Using Next.js? Follow the <a href="/guides/nextjs-bug-report-widget">Next.js bug report widget guide</a>. Ready to try it? <a href="/signup">Create a free project</a>, $0 forever.</p>
     </div>

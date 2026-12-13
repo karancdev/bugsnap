@@ -6,6 +6,7 @@ const forgotForm = get<HTMLFormElement>('forgot-form');
 const resetForm = get<HTMLFormElement>('reset-form');
 const submit = get<HTMLButtonElement>('account-submit');
 const password = form.querySelector<HTMLInputElement>('input[name=password]')!;
+const age = form.querySelector<HTMLInputElement>('input[name=ageConfirmed]')!;
 const toggles = { signup: get<HTMLButtonElement>('mode-signup'), signin: get<HTMLButtonElement>('mode-signin') };
 const copy: Record<Mode, [title: string, intro: string, doc: string]> = {
   signup: ['Create your account', 'Start free. Add the widget to your app in two minutes.', 'Sign up'],
@@ -18,6 +19,7 @@ const githubErrors: Record<string, string> = {
   github_denied: 'GitHub sign-in was cancelled. Try again or use email.',
   github_failed: 'GitHub sign-in did not finish. Try again or use email.',
   github_unavailable: 'GitHub sign-in is not available right now. Use email instead.',
+  github_age: 'To create an account, confirm you are at least 13 years old, then continue with GitHub.',
 };
 let githubEnabled = false;
 let resetToken = '';
@@ -55,7 +57,8 @@ function setMode(next: Mode, updateUrl = true) {
   submit.textContent = signup ? 'Create free account' : 'Sign in';
   password.autocomplete = signup ? 'new-password' : 'current-password';
   password.minLength = signup ? 6 : 0;
-  get('password-hint').hidden = get('signup-note').hidden = !signup;
+  get('password-hint').hidden = get('signup-note').hidden = get('age-row').hidden = get('oauth-age').hidden = !signup;
+  age.required = signup;
   for (const target of [form, forgotForm, resetForm]) clearStatus(target);
   if (next === 'reset' && !resetToken) {
     const status = resetForm.querySelector('[role=status]')!;
@@ -90,6 +93,19 @@ async function signIn(target: HTMLFormElement, path: string, data: Record<string
   if (await post(target, path, data, pending, fallback)) location.replace('/dashboard');
 }
 
+// A new GitHub account needs the same 13+ confirmation as email sign-up; returning users in Sign in mode skip it.
+get<HTMLAnchorElement>('github-login').onclick = event => {
+  const link = event.currentTarget as HTMLAnchorElement;
+  const url = new URL(link.href);
+  url.searchParams.delete('ageConfirmed');
+  if (mode === 'signup' && !age.checked) {
+    event.preventDefault();
+    age.reportValidity();
+    return;
+  }
+  if (mode === 'signup') url.searchParams.set('ageConfirmed', '1');
+  link.href = url.pathname + url.search;
+};
 toggles.signup.onclick = () => setMode('signup');
 toggles.signin.onclick = () => setMode('signin');
 get('show-forgot').onclick = () => setMode('forgot', false);
@@ -98,7 +114,8 @@ form.onsubmit = event => {
   event.preventDefault();
   const values = new FormData(form);
   void signIn(form, mode === 'signup' ? '/api/auth/register' : '/api/auth/login',
-    { email: values.get('email'), password: values.get('password') }, 'Could not sign in with those details.');
+    { email: values.get('email'), password: values.get('password'), ...(mode === 'signup' && { ageConfirmed: age.checked }) },
+    'Could not sign in with those details.');
 };
 ownerForm.onsubmit = event => {
   event.preventDefault();

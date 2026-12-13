@@ -530,6 +530,9 @@ textarea { width: 100%; resize: vertical; }
 .login-card h1 { font-size: clamp(1.8rem, 6vw, 2.25rem); margin-bottom: .35rem; }
 .login-card label { display: block; margin-top: .95rem; }
 .login-card input, .login-card button { width: 100%; margin-top: .45rem; }
+.login-card .age-check { display: flex; align-items: flex-start; gap: .55rem; font-weight: 550; color: var(--muted); }
+.login-card .age-check[hidden] { display: none; }
+.login-card .age-check input { width: 1rem; height: 1rem; margin: .1rem 0 0; flex: none; accent-color: var(--emerald); }
 .login-card button { margin-top: .9rem; }
 .login-card form { margin-bottom: 1rem; }
 .auth-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin-bottom: 1.4rem; background: var(--surface-2); border-radius: 999px; }

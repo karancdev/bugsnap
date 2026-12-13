@@ -141,6 +141,24 @@ describe('screenshot privacy masking', () => {
     for (const node of yes) expect(isMasked(node as unknown as Element, '', false), JSON.stringify(node.attrs)).toBe(true);
     for (const node of no) expect(isMasked(node as unknown as Element, '', false), JSON.stringify(node.attrs)).toBe(false);
     expect(isMasked(el('input', { name: 'search' }) as unknown as Element, '', false, true)).toBe(true);
+  });
+
+  it('masks card containers that payment SDKs mount into, but not look-alike class names', () => {
+    const yes = [
+      el('div', { class: '__PrivateStripeElement' }), el('div', { id: 'card-element' }), el('div', { id: 'payment-element' }),
+      el('div', { class: 'braintree-hosted-fields-focused' }), el('div', { id: 'dropin-container' }), el('div', { class: 'braintree-dropin' }),
+      el('div', { class: 'adyen-checkout__card-input' }), el('div', { class: 'sq-card-wrapper' }), el('div', { class: 'card-frame' }),
+      el('div', { class: 'recurly-element recurly-element-card' }), el('input', { 'data-stripe': 'number' }),
+      el('div', { 'data-recurly': 'number' }), el('input', { 'data-braintree-name': 'cvv' }),
+    ];
+    const no = [
+      el('div', { class: 'card-grid' }), el('div', { class: 'product-card-frame' }), el('div', { class: 'faq-card' }),
+      el('div', { id: 'card-list' }), el('div', { id: 'my-payment-element-help' }), el('div', { class: 'checkout-summary' }),
+      el('p', { class: 'card' }), el('div', { 'data-card': 'x' }),
+    ];
+    for (const node of yes) expect(isMasked(node as unknown as Element, '', false), JSON.stringify(node.attrs)).toBe(true);
+    for (const node of no) expect(isMasked(node as unknown as Element, '', false), JSON.stringify(node.attrs)).toBe(false);
+    expect(isMasked(el('div', { id: 'card-element' }) as unknown as Element, '', true)).toBe(false);
     expect(isMasked(el('input', { type: 'submit' }) as unknown as Element, '', false, true)).toBe(false);
   });
 });

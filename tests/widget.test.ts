@@ -155,6 +155,46 @@ describe('dead-click and network failure detection', () => {
     expect(onError).toHaveBeenCalledOnce();
   });
 
+  it('does not count repeat clicks while a request is in flight, unless it has hung for 10 s', async () => {
+    let finish: (value: unknown) => void = () => {};
+    let fail: (error: unknown) => void = () => {};
+    const native = vi.fn((input: unknown) => new Promise((resolve, reject) => {
+      if (String(input).includes('fail')) fail = reject; else finish = resolve;
+    }));
+    const { onError, click, window } = setup(native);
+    const pay = element({ tagName: 'BUTTON', textContent: 'Pay' });
+    click(100, 100, pay);
+    const slow = window.fetch('/api/pay');
+    click(100, 100, pay, 1500);
+    click(100, 100, pay, 500);
+    expect(onError).not.toHaveBeenCalled();
+    finish({ status: 200 });
+    await slow;
+    click(100, 100, pay, 3000);
+    click(100, 100, pay);
+    expect(onError).toHaveBeenCalledOnce();
+
+    const save = element({ tagName: 'BUTTON', textContent: 'Save' });
+    const reused = window.fetch('/api/fail').catch(() => {});
+    click(300, 300, save, 6000);
+    click(300, 300, save);
+    expect(onError).toHaveBeenCalledOnce();
+    click(300, 300, save, 4000);
+    click(300, 300, save);
+    expect(onError).toHaveBeenCalledTimes(2);
+    fail(new TypeError('Failed to fetch'));
+    await reused;
+
+    const retry = element({ tagName: 'BUTTON', textContent: 'Retry' });
+    click(500, 500, retry, 6000);
+    const failed = window.fetch('/api/fail').catch(() => {});
+    fail(new TypeError('Failed to fetch'));
+    await failed;
+    click(500, 500, retry);
+    expect(onError).toHaveBeenCalledWith(true);
+    expect(onError.mock.calls.filter(([rage]) => rage)).toHaveLength(3);
+  });
+
   it('labels inputs by aria-label only, never by their value', () => {
     const { buffer, click } = setup();
     const input = element({ tagName: 'INPUT', textContent: 'hunter2', attrs: { 'aria-label': 'Apply coupon' } });
@@ -371,6 +411,57 @@ describe('unresponsive button detection', () => {
     });
     await Promise.resolve();
     expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when a tap reuses a fetch or XHR that is already pending, until it hangs for 10 s', async () => {
+    let finish: (value: unknown) => void = () => {};
+    const native = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    const { buffer, onError, press, wait, window } = setup(native);
+    const save = element({}, 'Load more');
+    press(save);
+    const shared = window.fetch('/api/items?page=2');
+    wait(900);
+    press(save, 100, 100, 3000);
+    wait(900);
+    expect(onError).not.toHaveBeenCalled();
+    finish({ status: 200 });
+    await shared;
+    press(save, 100, 100, 3000);
+    wait(900);
+    expect(buffer.read()).toEqual(['Unresponsive button: button "Load more" (no UI, URL, or network response)']);
+
+    const hung = window.fetch('/api/stream');
+    const other = element({}, 'Refresh');
+    press(other, 400, 400, 3000);
+    wait(900);
+    expect(onError).toHaveBeenCalledOnce();
+    press(other, 400, 400, 10_000);
+    wait(900);
+    expect(onError).toHaveBeenCalledTimes(2);
+    void hung;
+  });
+
+  it('stays quiet while an XHR from an earlier tap is still pending, and counts it again after loadend', () => {
+    class FakeXHR {
+      listeners: Record<string, (() => void)[]> = {};
+      addEventListener(type: string, listener: () => void) { (this.listeners[type] ??= []).push(listener); }
+      fire(type: string) { for (const listener of this.listeners[type] ?? []) listener(); }
+      open() {}
+      send() {}
+    }
+    vi.stubGlobal('XMLHttpRequest', FakeXHR);
+    const { onError, press, wait } = setup();
+    const xhr = new FakeXHR() as unknown as XMLHttpRequest & FakeXHR;
+    xhr.open('GET', '/api/report');
+    xhr.send();
+    const save = element({}, 'Export');
+    press(save, 100, 100, 1000);
+    wait(900);
+    expect(onError).not.toHaveBeenCalled();
+    xhr.fire('loadend');
+    press(save, 100, 100, 3000);
+    wait(900);
+    expect(onError).toHaveBeenCalledOnce();
   });
 
   it("ignores mutations inside BugSnap's own widget", () => {

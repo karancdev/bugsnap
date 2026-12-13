@@ -32,7 +32,7 @@ async function start(options: Partial<Parameters<typeof createBugSnapServer>[0]>
   });
   const cookieOf = (response: Response) => response.headers.get('set-cookie')!.split(';')[0]!;
   const register = async (email: string, password = 'correct horse battery') => {
-    const response = await call('/api/auth/register', { method: 'POST', data: { email, password } });
+    const response = await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email, password } });
     expect(response.status).toBe(201);
     return cookieOf(response);
   };
@@ -51,15 +51,26 @@ describe('accounts', () => {
 
   it('registers an account with a session cookie and rejects weak or duplicate sign-ups', async () => {
     const { call, cookieOf } = await start();
-    const response = await call('/api/auth/register', { method: 'POST', data: { email: 'Ada@Example.test', password: 'correct horse battery' } });
+    const response = await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'Ada@Example.test', password: 'correct horse battery' } });
     expect(response.status).toBe(201);
     expect(response.headers.get('set-cookie')).toMatch(/bugsnap_session=.+HttpOnly; SameSite=Strict/);
     const me = await (await call('/api/me', { cookie: cookieOf(response) })).json();
     expect(me).toMatchObject({ email: 'ada@example.test', owner: false, projectCount: 0, projectLimit: 5, reportsThisMonth: 0, monthlyReportLimit: 100 });
-    expect((await call('/api/auth/register', { method: 'POST', data: { email: 'ada@example.test', password: 'another password' } })).status).toBe(409);
-    expect((await call('/api/auth/register', { method: 'POST', data: { email: 'bob@example.test', password: 'short' } })).status).toBe(400);
-    expect((await call('/api/auth/register', { method: 'POST', data: { email: 'not-an-email', password: 'correct horse battery' } })).status).toBe(400);
+    expect((await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'ada@example.test', password: 'another password' } })).status).toBe(409);
+    expect((await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'bob@example.test', password: 'short' } })).status).toBe(400);
+    expect((await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'not-an-email', password: 'correct horse battery' } })).status).toBe(400);
     expect((await call('/api/me')).status).toBe(401);
+  });
+
+  it('requires the age confirmation on email sign-up and creates no account without it', async () => {
+    const { call } = await start();
+    for (const ageConfirmed of [undefined, false, 'yes']) {
+      const underage = await call('/api/auth/register', { method: 'POST', data: { ageConfirmed, email: 'kid@example.test', password: 'correct horse battery' } });
+      expect(underage.status).toBe(400);
+      expect((await underage.json()).error).toBe('Confirm you are at least 13 years old to create an account.');
+    }
+    expect((await call('/api/auth/login', { method: 'POST', data: { email: 'kid@example.test', password: 'correct horse battery' } })).status).toBe(401);
+    expect((await call('/api/auth/login', { method: 'POST', data: { email: 'kid@example.test', password: 'correct horse battery', ageConfirmed: true } })).status).toBe(400);
   });
 
   it('signs in with email and password and rejects a wrong password or unknown email', async () => {
@@ -77,7 +88,7 @@ describe('accounts', () => {
   it('rate-limits registration attempts', async () => {
     const { call } = await start();
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) statuses.push((await call('/api/auth/register', { method: 'POST', data: { email: `u${i}@example.test`, password: 'x' } })).status);
+    for (let i = 0; i < 6; i++) statuses.push((await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: `u${i}@example.test`, password: 'x' } })).status);
     expect(statuses.slice(0, 5).every(status => status === 400)).toBe(true);
     expect(statuses[5]).toBe(429);
   });
@@ -97,6 +108,8 @@ describe('accounts', () => {
       const html = await (await call(path)).text();
       expect(html).toContain('id="account-form"');
       expect(html).toContain('Owner key');
+      expect(html).toContain('<label class="age-check" id="age-row" hidden><input type="checkbox" name="ageConfirmed" value="yes"> <span>I confirm I am at least 13 years old</span></label>');
+      expect(html).toContain('New account? Tick the age confirmation below, then continue with GitHub.');
     }
   });
 });
@@ -219,7 +232,7 @@ describe('launch hardening', () => {
     await register('ada@example.test');
 
     const other = await start();
-    const badSignup = () => other.call('/api/auth/register', { method: 'POST', data: { email: 'bad', password: 'x' } });
+    const badSignup = () => other.call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'bad', password: 'x' } });
     for (let i = 0; i < 5; i++) expect((await badSignup()).status).toBe(400);
     expect((await badSignup()).status).toBe(429);
     expect((await other.call('/api/session', { method: 'POST', data: { password: 'synthetic-owner-key' } })).status).toBe(204);
@@ -236,8 +249,8 @@ describe('password reset', () => {
 
   it('accepts 6-character passwords and rejects 5-character ones', async () => {
     const { call } = await start();
-    expect((await call('/api/auth/register', { method: 'POST', data: { email: 'six@example.test', password: 'abcdef' } })).status).toBe(201);
-    const short = await call('/api/auth/register', { method: 'POST', data: { email: 'five@example.test', password: 'abcde' } });
+    expect((await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'six@example.test', password: 'abcdef' } })).status).toBe(201);
+    const short = await call('/api/auth/register', { method: 'POST', data: { ageConfirmed: true, email: 'five@example.test', password: 'abcde' } });
     expect(short.status).toBe(400);
     expect((await short.json()).error).toContain('6');
   });

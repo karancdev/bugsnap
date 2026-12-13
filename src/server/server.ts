@@ -267,7 +267,8 @@ export function createBugSnapServer({
         if (!githubEnabled) return redirect('/login?error=github_unavailable');
         const publicBase = configuredOrigin ?? origin;
         if (path === '/api/auth/github') {
-          const { state, cookie } = makeGithubState(secret, safeNext(url.searchParams.get('next')));
+          const { state, cookie } = makeGithubState(secret, safeNext(url.searchParams.get('next')),
+            ['1', 'true'].includes(url.searchParams.get('ageConfirmed') ?? ''));
           return redirect(githubAuthorizeUrl(githubClientId!, publicBase, state),
             [`${githubStateCookie}=${cookie}; ${stateAttributes}; Max-Age=${githubStateSeconds}`]);
         }
@@ -280,10 +281,13 @@ export function createBugSnapServer({
           return redirect(`/login?error=${githubError === 'access_denied' ? 'github_denied' : 'github_failed'}`, [clearState]);
         }
         let account: User | undefined;
+        let unconfirmed = false;
         try {
           const email = accountEmail(await githubAccountEmail(githubFetch, githubClientId!, githubClientSecret!, code, publicBase));
           account = await store.getUserByEmail(email);
-          if (!account) {
+          // Returning users sign in as before; only a new account needs the 13+ confirmation from the sign-up form.
+          if (!account && !checked.ageConfirmed) unconfirmed = true;
+          else if (!account) {
             // OAuth-only accounts get an unguessable password; "Forgot password" can set a real one later.
             const created: User = { id: randomUUID(), email, passwordHash: await hashPassword(randomBytes(32).toString('base64url')), createdAt: new Date().toISOString() };
             account = await store.addUser(created) ? created : await store.getUserByEmail(email);
@@ -291,6 +295,7 @@ export function createBugSnapServer({
         } catch {
           account = undefined;
         }
+        if (unconfirmed) return redirect('/signup?error=github_age', [clearState]);
         if (!account) return redirect('/login?error=github_failed', [clearState]);
         res.setHeader('Set-Cookie', [clearState, `bugsnap_session=${makeSession(secret, account.id)}; ${attributes}; Max-Age=${sessionSeconds}`]);
         // The session cookie is SameSite=Strict, and browsers withhold it on a redirect chain that GitHub started.
@@ -350,10 +355,12 @@ export function createBugSnapServer({
             tooMany(res, window.retryAfter, 'Too many sign-ups from this network. Try again later.');
           }
         }
-        const data = object(await body(req), path === '/api/session' ? ['password'] : ['email', 'password']);
-        if (path === '/api/auth/register') {
+        const register = path === '/api/auth/register';
+        const data = object(await body(req), path === '/api/session' ? ['password'] : register ? ['email', 'password', 'ageConfirmed'] : ['email', 'password']);
+        if (register) {
           const email = accountEmail(data.email);
           const password = newPassword(data.password);
+          if (data.ageConfirmed !== true) throw new ApiError(400, 'Confirm you are at least 13 years old to create an account.');
           const user: User = { id: randomUUID(), email, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() };
           if (!await store.addUser(user)) throw new ApiError(409, 'An account with this email already exists. Sign in instead.');
           startSession(user.id);

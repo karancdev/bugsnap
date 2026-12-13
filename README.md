@@ -4,7 +4,7 @@
 
 BugSnap is a free, open-source bug-report button for any website. Visitors click it, describe the problem, and send. You get the report in an inbox with a page snapshot, browser details, and the last 20 JavaScript errors, ready to copy as Markdown into an issue.
 
-No SDK, no build step, no tracking. One 18 KB script tag (about 8 KB gzipped) with zero dependencies.
+No SDK, no build step, no tracking. One 20 KB script tag (about 8.5 KB gzipped) with zero dependencies.
 
 ## Embed
 

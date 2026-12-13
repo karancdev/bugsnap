@@ -22,9 +22,9 @@ it('runs accounts, project limits, isolation, and project deletion on the D1 sch
   });
   const cookieOf = (response: Response) => response.headers.get('set-cookie')!.split(';')[0]!;
   try {
-    const ada = cookieOf(await call('/api/auth/register', 'POST', { email: 'ada@example.test', password: 'correct horse battery' }));
-    const bob = cookieOf(await call('/api/auth/register', 'POST', { email: 'bob@example.test', password: 'correct horse battery' }));
-    expect((await call('/api/auth/register', 'POST', { email: 'ada@example.test', password: 'correct horse battery' })).status).toBe(409);
+    const ada = cookieOf(await call('/api/auth/register', 'POST', { ageConfirmed: true, email: 'ada@example.test', password: 'correct horse battery' }));
+    const bob = cookieOf(await call('/api/auth/register', 'POST', { ageConfirmed: true, email: 'bob@example.test', password: 'correct horse battery' }));
+    expect((await call('/api/auth/register', 'POST', { ageConfirmed: true, email: 'ada@example.test', password: 'correct horse battery' })).status).toBe(409);
     expect((await call('/api/auth/login', 'POST', { email: 'ada@example.test', password: 'wrong horse battery' })).status).toBe(401);
     const created = await call('/api/projects', 'POST', { name: 'Ada app' }, ada);
     expect(created.status).toBe(201);
@@ -77,7 +77,7 @@ it('keeps the account monthly cap across project delete and recreate on D1', asy
   const report = (projectKey: string) => call('/api/reports', 'POST', { projectKey, description: 'Example', category: 'bug', context: {
     url: 'https://example.test/', viewport: { width: 800, height: 600 }, capturedAt: '2026-12-03T00:00:00.000Z', userAgent: 'Test', errors: [] } });
   try {
-    const cookie = (await call('/api/auth/register', 'POST', { email: 'ada@example.test', password: 'correct horse battery' }))
+    const cookie = (await call('/api/auth/register', 'POST', { ageConfirmed: true, email: 'ada@example.test', password: 'correct horse battery' }))
       .headers.get('set-cookie')!.split(';')[0]!;
     const first = (await (await call('/api/projects', 'POST', { name: 'One' }, cookie)).json()).projectKey;
     expect([(await report(first)).status, (await report(first)).status, (await report(first)).status]).toEqual([201, 201, 429]);
@@ -100,7 +100,7 @@ it('runs the password reset flow on the D1 schema', async () => {
   const call = (path: string, data: unknown) => fetch(`http://127.0.0.1:${address.port}${path}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   try {
-    expect((await call('/api/auth/register', { email: 'ada@example.test', password: 'abcdef' })).status).toBe(201);
+    expect((await call('/api/auth/register', { ageConfirmed: true, email: 'ada@example.test', password: 'abcdef' })).status).toBe(201);
     expect((await call('/api/auth/forgot-password', { email: 'ada@example.test' })).status).toBe(200);
     expect((await call('/api/auth/forgot-password', { email: 'ada@example.test' })).status).toBe(200);
     const [first, second] = sent.map(email => new URL(email.link).searchParams.get('token'));
