@@ -68,6 +68,7 @@ const contentPages: Record<string, string> = {
   '/alternatives/logrocket': 'alternatives-logrocket.html',
   '/guides/nuxt-vue-bug-report-widget': 'guide-nuxt-vue-bug-report-widget.html',
   '/guides/sveltekit-bug-report-widget': 'guide-sveltekit-bug-report-widget.html',
+  '/privacy': 'privacy.html', '/contact': 'contact.html',
 };
 for (const [path, file] of Object.entries(contentPages)) assets[path] = [file, 'text/html'];
 const resetPaths = ['/api/auth/forgot-password', '/api/auth/reset-password'];

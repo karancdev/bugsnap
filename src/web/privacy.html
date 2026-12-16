@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy Policy | BugSnap</title>
+  <meta name="description" content="What hosted BugSnap collects, what it never captures, where data is stored on Cloudflare Workers + D1, and how to delete your projects and bug reports.">
+  <link rel="canonical" href="__BUGSNAP_ORIGIN__/privacy">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BugSnap">
+  <meta property="og:title" content="Privacy Policy | BugSnap">
+  <meta property="og:description" content="What hosted BugSnap collects, what it never captures, where data is stored on Cloudflare Workers + D1, and how to delete your projects and bug reports.">
+  <meta property="og:url" content="__BUGSNAP_ORIGIN__/privacy">
+  <meta property="og:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BugSnap pixel bug mascot and 1-line script tag sending bug reports to GitHub and AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy | BugSnap">
+  <meta name="twitter:description" content="What hosted BugSnap collects, what it never captures, where data is stored on Cloudflare Workers + D1, and how to delete your projects and bug reports.">
+  <meta name="twitter:image" content="__BUGSNAP_ORIGIN__/og-image.png">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230f172a' d='M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z'/%3E%3Cpath fill='%23fff' d='M4 4h1v2H4zM7 4h1v2H7z'/%3E%3Cpath fill='%2310b981' d='M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z'/%3E%3Cpath fill='%236ee7b7' d='M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"BugSnap Privacy Policy","description":"What hosted BugSnap collects, what it never captures, where data is stored on Cloudflare Workers + D1, and how to delete your projects and bug reports.","url":"__BUGSNAP_ORIGIN__/privacy","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","publisher":{"@type":"Organization","name":"BugSnap","url":"__BUGSNAP_ORIGIN__/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"home","item":"__BUGSNAP_ORIGIN__/"},{"@type":"ListItem","position":2,"name":"privacy","item":"__BUGSNAP_ORIGIN__/privacy"}]}]}</script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "75419f0c1b694529bfacfc762364edfc"}'></script>
+</head>
+<body class="doc-page">
+<header class="masthead">
+  <div class="shell bar">
+    <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+    <nav aria-label="Main navigation"><a href="/#how">how it works</a><a href="/blog">blog</a><a href="/#faq">compare</a><a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a></nav>
+    <div class="toolbar"><a class="nav-signin" href="/login">sign in</a><a class="button compact" href="/signup">start free</a></div>
+  </div>
+</header>
+
+<main class="shell doc">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">privacy</span></nav>
+  <article>
+    <header class="doc-head">
+      <p class="eyebrow">privacy policy</p>
+      <h1>BugSnap Privacy Policy</h1>
+      <p class="lead">This policy covers the free hosted BugSnap service at <a href="https://getbugsnap.pages.dev">getbugsnap.pages.dev</a>: the website, the dashboard, and the widget script it serves. BugSnap collects only what a bug report needs, and masks sensitive data in the visitor's browser before anything is captured.</p>
+      <p class="doc-meta">Last updated <time datetime="2026-12-16">December 16, 2026</time></p>
+    </header>
+    <div class="prose card">
+<h2>What we collect</h2>
+<h3>When you create an account</h3>
+<ul>
+<li><strong>Account email.</strong> The email address you sign up with, plus a salted password hash (PBKDF2-SHA256). We never store your password in plain text.</li>
+<li><strong>GitHub OAuth sign-in.</strong> If you choose "Continue with GitHub", BugSnap asks GitHub for your account identity and verified email, and uses that email (or a GitHub noreply address based on your GitHub account ID) as your BugSnap sign-in.</li>
+<li><strong>Your projects.</strong> Project names, settings, and any webhook URL or GitHub repository and token you connect. Tokens and webhook URLs are never returned by the API.</li>
+<li><strong>Session cookie.</strong> A signed, HTTP-only, first-party cookie keeps you signed in for up to eight hours.</li>
+</ul>
+<h3>When a visitor sends a bug report through the widget</h3>
+<ul>
+<li><strong>The bug report note</strong> the visitor types, the category they pick, and an email address only if they choose to add one.</li>
+<li><strong>The page URL with query strings and fragments removed</strong>, and token-like URL path segments redacted.</li>
+<li><strong>Browser and viewport metadata:</strong> user agent, viewport size, and the capture time.</li>
+<li><strong>Up to 20 scrubbed error entries:</strong> recent JavaScript errors and failed network requests. Network entries record only the method, origin, path, and status, never headers or bodies.</li>
+<li><strong>A masked screenshot, unless the visitor turns it off.</strong> By default the report form preselects a masked Cropped capture around the element tied to the latest problem, or a masked Full capture of the visible page when there is no such element, unless the site owner has set the screenshot mode to none. The visitor sees the masked preview and can switch to No screenshot before sending. The screenshot is redrawn from the page's DOM, not copied from screen pixels.</li>
+</ul>
+<h3>What the widget does before a report is sent</h3>
+<ul>
+<li><strong>Loads public project settings.</strong> When a page with the widget loads, the widget fetches the project's public settings (currently whether to show the "Powered by BugSnap" badge) from BugSnap. This request includes the project key in its URL and no cookies, and it happens before any report is sent.</li>
+<li><strong>Watches clicks locally to spot broken buttons.</strong> The widget listens for clicks in the visitor's browser to detect dead clicks, such as the same control clicked twice with no response, or a button that changes nothing. Clicks are not sent anywhere on their own. When a dead click is detected, the widget adds a line with the element's tag and up to 40 characters of its button or element label (for example <code>Dead/rage click detected (2x on button "Save")</code>) to the error entries kept in the page. In on-error mode, this also shows the "Something broke?" prompt. That line leaves the browser only as part of a report the visitor chooses to send.</li>
+</ul>
+<p>To enforce rate limits, BugSnap keeps short-lived counters keyed by hashes of IP addresses and sign-in emails, not the raw values.</p>
+
+<h2>What we never collect</h2>
+<ul>
+<li><strong>No session replay.</strong> The widget does not record or upload a stream of visitors' clicks, scrolling, keystrokes, or page changes. No report or error entry is sent until a visitor presses "Send report".</li>
+<li><strong>No third-party tracking or advertising cookies.</strong> BugSnap does not sell data or share it with advertisers. The public pages use Cloudflare Web Analytics, which is cookieless, and the password reset page does not load it.</li>
+<li><strong>Masked before capture:</strong> passwords, email and phone fields, card and checkout inputs, Stripe, Braintree, PayPal, and other payment iframes, and anything marked <code>data-bugsnap-mask</code> are drawn as solid blocks. Form values, images, and frames are never copied.</li>
+<li><strong>Scrubbed from error text:</strong> Authorization and Cookie headers, Bearer tokens, JWTs, API keys, passwords, card numbers, emails, and URL path tokens are replaced before the report leaves the browser.</li>
+</ul>
+<p>Masking cannot catch everything: other text visible on the page can still appear in a screenshot. Site owners can mask more with <code>data-bugsnap-mask</code>, <code>data-mask</code>, or <code>data-mask-all-inputs</code>, and visitors can always pick "No screenshot". The <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a> explains every rule.</p>
+
+<h2>Where data is stored</h2>
+<p>Hosted BugSnap runs on <strong>Cloudflare Workers</strong>, and accounts, projects, and reports are stored in a <strong>Cloudflare D1</strong> database. If a project owner connects a webhook, Slack, Discord, or GitHub Issues, each new report is also sent to that destination, which the project owner controls.</p>
+
+<h2>Data retention and deletion</h2>
+<ul>
+<li>Reports are kept until the project owner deletes them.</li>
+<li>Project owners can delete individual reports or whole projects at any time in the <a href="/dashboard">dashboard</a>. Deleting a project deletes its reports.</li>
+<li>To delete your account, or if you sent a bug report to a site and want it removed, <a href="/contact">contact the maintainer</a> with the details and we will handle the request.</li>
+<li>Copies already sent to a connected webhook, Slack, Discord, or GitHub repository are outside BugSnap and must be deleted there.</li>
+</ul>
+
+<h2>Self-hosting (MIT)</h2>
+<p>BugSnap is open source under the MIT license. You can <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">self-host it</a> on your own Cloudflare Workers + D1 account or a Node 24 server, so reports never touch the hosted service. A self-hosted install is run by whoever deploys it, and this policy does not cover it.</p>
+
+<h2>Changes and questions</h2>
+<p>We will update this page and its date when the policy changes. For privacy, security, or deletion requests, see the <a href="/contact">contact page</a>.</p>
+    </div>
+  </article>
+</main>
+
+<footer class="shell footer">
+  <a class="brand" href="/"><svg viewBox="0 0 12 12" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f172a" d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM3 2h6v1H3zM2 3h8v3H2zM1 6h10v5H1zM0 7h12v3H0zM2 11h1v1H2zM4 11h1v1H4zM7 11h1v1H7zM9 11h1v1H9z"/><path fill="#fff" d="M4 4h1v2H4zM7 4h1v2H7z"/><path fill="#10b981" d="M2 6h3v5H2zM7 6h3v5H7zM1 7h1v3H1zM10 7h1v3h-1z"/><path fill="#6ee7b7" d="M2 7h1v1H2zM9 8h1v1H9zM3 9h1v1H3z"/></svg> bugsnap</a>
+  <div class="footer-links">
+    <a href="/#how">how it works</a>
+    <a href="/#pricing">open source</a>
+    <a href="/blog">blog</a>
+    <a href="/alternatives/marker-io">marker.io alternative</a>
+    <a href="/alternatives/jam-dev">jam.dev alternative</a>
+    <a href="/guides/privacy-safe-bug-widget">privacy masking guide</a>
+    <a href="/alternatives/usersnap">usersnap alternative</a>
+    <a href="/alternatives/sentry-user-feedback">sentry feedback alternative</a>
+    <a href="/guides/ai-coding-agent-bug-reports">ai coding agent guide</a>
+    <a href="/tools/bug-report-prompt-generator">bug report prompt generator</a>
+    <a href="/tools/log-privacy-redactor">log privacy redactor</a>
+    <a href="/guides/nextjs-bug-report-widget">next.js guide</a>
+    <a href="/guides/react-vite-bug-report-widget">react &amp; vite guide</a>
+    <a href="/guides/webflow-bug-report-widget">webflow guide</a>
+    <a href="/guides/astro-bug-report-widget">astro guide</a>
+    <a href="/guides/nuxt-vue-bug-report-widget">nuxt &amp; vue guide</a>
+    <a href="/guides/sveltekit-bug-report-widget">sveltekit guide</a>
+    <a href="/alternatives/bugherd">bugherd alternative</a>
+    <a href="/alternatives/logrocket">logrocket alternative</a>
+    <a href="https://github.com/karancdev/bugsnap" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="/privacy">privacy</a>
+    <a href="/contact">contact</a>
+    <a href="/llms.txt">product facts</a>
+  </div>
+  <p class="footer-note">MIT licensed. Private by default: masked screenshots, scrubbed logs, no session replay. Made for indie makers who'd rather fix bugs than chase screenshots.</p>
+</footer>
+</body>
+</html>

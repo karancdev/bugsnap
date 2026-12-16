@@ -1,6 +1,6 @@
 # BugSnap
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/karancdev/bugsnap)
 
 BugSnap is a free, open-source bug-report button for any website. Visitors click it, describe the problem, and send. You get the report in an inbox with a page snapshot, browser details, and the last 20 JavaScript errors, ready to copy as Markdown into an issue.
 
@@ -71,6 +71,15 @@ Open `http://127.0.0.1:3000/signup` to create an account, or sign in with the ow
 For a local demo with fictional data, run `BUGSNAP_PUBLIC_ORIGIN=http://127.0.0.1:3000 BUGSNAP_DEMO_MODE=true npm start`. This turns on the homepage widget and skips sign-in. It is refused unless the origin is plain HTTP on `localhost` or `127.0.0.1`.
 
 ## Quickstart: Cloudflare Workers + D1
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/karancdev/bugsnap)
+
+The button copies the repository into your Git account and deploys it to your Cloudflare account. `wrangler.toml` ships with `workers_dev = false` and no route, so the deployed Worker is not reachable until you give it a URL. In your copy of `wrangler.toml`, do one of the following and redeploy:
+
+- Enable the free `workers.dev` URL by setting `workers_dev = true`. The Worker is then served at `https://bugsnap.<your-subdomain>.workers.dev`.
+- Or serve it on your own domain (in a zone on the same Cloudflare account) by adding a custom domain route at the top level, above `[assets]`: `routes = [{ pattern = "bugs.example.com", custom_domain = true }]`.
+
+Then set `BUGSNAP_PUBLIC_ORIGIN` to that HTTPS origin (for example `https://bugsnap.<your-subdomain>.workers.dev` or `https://bugs.example.com`), set the secrets, and apply the D1 migrations, as described below. To deploy by hand:
 
 ```sh
 npm ci && npm run build

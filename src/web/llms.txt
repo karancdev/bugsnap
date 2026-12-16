@@ -19,6 +19,8 @@ BugSnap adds a single deferred `<script>` tag with zero runtime dependencies. In
 - [Free & open-source details](https://getbugsnap.pages.dev/#pricing)
 - [Create a free account](https://getbugsnap.pages.dev/signup)
 - [GitHub repository (MIT)](https://github.com/karancdev/bugsnap)
+- [Privacy policy: what hosted BugSnap collects, stores on Cloudflare Workers + D1, and how to delete it](https://getbugsnap.pages.dev/privacy)
+- [Contact & maintainer info (Karan Choudhary): GitHub Issues, X, and email for privacy, security, or deletion requests](https://getbugsnap.pages.dev/contact)
 
 ## Comparisons & Guides
 - [BugSnap vs Marker.io: free open-source alternative](https://getbugsnap.pages.dev/alternatives/marker-io)

@@ -594,6 +594,8 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     '/alternatives/logrocket': { title: 'LogRocket Alternative for Lightweight Bug Reports | BugSnap', types: ['WebPage', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/guides/nuxt-vue-bug-report-widget': { title: 'Free Bug Report Widget for Vue 3 &amp; Nuxt 3 (20 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
     '/guides/sveltekit-bug-report-widget': { title: 'Free Bug Report Widget for SvelteKit (20 KB) | BugSnap', types: ['TechArticle', 'FAQPage', 'BreadcrumbList', 'Organization', 'WebSite'] },
+    '/privacy': { title: 'Privacy Policy | BugSnap', types: ['WebPage', 'BreadcrumbList'] },
+    '/contact': { title: 'Contact &amp; Maintainer Info | BugSnap', types: ['WebPage', 'BreadcrumbList'] },
   };
   const store = await openStorage();
   const server = createBugSnapServer({ store, assets: resolve('dist'), publicOrigin: 'https://bugsnap.example' }).listen(0, '127.0.0.1');
@@ -675,7 +677,7 @@ it('serves blog, comparison, and guide pages with origin-specific SEO tags, craw
     // Reset links carry a token in the query string, so that page must not load third-party analytics.
     expect((await get('/reset-password?token=abc')).body).not.toContain('cloudflareinsights');
 
-    expect(sitemap.match(/<loc>/g)).toHaveLength(22);
+    expect(sitemap.match(/<loc>/g)).toHaveLength(24);
     const tool = (await get('/tools/bug-report-prompt-generator')).body;
     expect(tool).toContain('<script type="module" src="/prompt-tool.js"></script>');
     for (const id of ['prompt-form', 'prompt-output', 'prompt-copy', 'prompt-download', 'prompt-detect']) expect(tool).toContain(`id="${id}"`);

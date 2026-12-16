@@ -546,6 +546,8 @@ textarea { width: 100%; resize: vertical; }
 .owner-key summary:hover { color: var(--ink); }
 .owner-key form { margin: .25rem 0 0; }
 .back-link { font-size: .86rem; text-decoration: none; }
+.login-footer { gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.login-footer a { font-size: .82rem; }
 .forgot-row { margin: .75rem 0 0; text-align: center; }
 .oauth { margin-bottom: .2rem; }
 .github-button { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 2.9rem; margin-top: 1rem; padding: .7rem 1rem; border-radius: 12px; background: #0f172a; color: #fff; font-weight: 650; text-decoration: none; box-shadow: 0 1px 2px rgba(15, 23, 42, .18); transition: background .15s ease, transform .15s ease; }
@@ -668,14 +670,14 @@ button.danger:not(:disabled):hover { background: #fee2e2; border-color: #fca5a5;
 .faq-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* Blog, comparison and guide pages */
 .doc { padding-bottom: 1rem; }
-.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding-top: clamp(1.25rem, 3vw, 2rem); margin: 0 0 1.25rem; color: var(--dim); font: 600 .74rem var(--mono); }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding-top: clamp(1.25rem, 3vw, 2rem); margin: 0 0 1.25rem; color: #475569; font: 600 .74rem var(--mono); }
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--ink); }
 .crumbs [aria-current] { overflow: hidden; max-width: 28ch; text-overflow: ellipsis; white-space: nowrap; }
 .doc-head { max-width: 52rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .doc-head h1 { margin: .5rem 0 1rem; font-size: clamp(2rem, 4.2vw, 3rem); }
 .doc-head .lead { max-width: 62ch; margin-bottom: .9rem; }
-.doc-meta { margin: 0; color: var(--dim); font: .76rem var(--mono); }
+.doc-meta { margin: 0; color: #475569; font: .76rem var(--mono); }
 .prose { max-width: 50rem; padding: clamp(1.4rem, 4.2vw, 3rem); color: #334155; font-size: 1.02rem; line-height: 1.72; }
 .prose > :last-child { margin-bottom: 0; }
 .prose h2 { margin: 2.25rem 0 .8rem; font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
